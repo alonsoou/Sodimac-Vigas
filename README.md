@@ -6,6 +6,7 @@ App web de una sola página para armar el plano de vigas de un rack arrastrando 
 
 Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni internet.
 
+- **Barra de piezas**: arriba del rack, en una franja horizontal, están *Modelos de ejemplo*, *Vigas*, *Vigas traseras*, *Aditamentos* y *Atajos* (Atajos se oculta en pantallas angostas). Al pasar el mouse sobre una pieza se ve su medida.
 - **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Inicio 10, Viga 7, Viga 10, Término 10), **Vigas traseras** (término 10 al 70% de opacidad) y **Aditamentos** (panel, canasto con ruedas, carrito, frente, fondo, fondo perforado 120 x 30, charola (lisa, con rejilla o con divisores; sus brazos ocupan 4 ranuras y no se enciman), gancheras de precios y barra adelantada).
 - **Duplicar / eliminar**: la pieza seleccionada muestra dos iconos pequeños (duplicar y eliminar) junto a ella y en el panel *Selección*.
 - **Tarima**: al seleccionar una viga, en *Sobre la viga* elige Nada o Tarima (apoyada directo sobre la viga).
