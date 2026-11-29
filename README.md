@@ -6,7 +6,7 @@ App web de una sola página para armar el plano de vigas de un rack arrastrando 
 
 Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni internet.
 
-- **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Inicio 10, Viga 7, Viga 10, Término 10), **Vigas traseras** (término 10 al 70% de opacidad) y **Aditamentos** (panel, canasto con ruedas, carrito, viga + tarima, frente, fondo, fondo perforado 120 x 30, bandeja metálica con charola lisa, con rejilla o con divisores, gancheras de precios y barra adelantada).
+- **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Inicio 10, Viga 7, Viga 10, Término 10), **Vigas traseras** (término 10 al 70% de opacidad) y **Aditamentos** (panel, canasto con ruedas, carrito, viga + tarima, frente, fondo, fondo perforado 120 x 30, charola (lisa, con rejilla o con divisores; sus brazos ocupan 4 ranuras y no se enciman), gancheras de precios y barra adelantada).
 - **Duplicar / eliminar**: la pieza seleccionada muestra dos iconos pequeños (duplicar y eliminar) junto a ella y en el panel *Selección*.
 - **Mover**: arrastra una pieza desde cualquier parte. Las asas para estirar aparecen solo en la pieza seleccionada, y la pieza seleccionada se puede arrastrar aunque esté detrás de otra. En *Piezas en el rack* puedes seleccionar cualquier pieza de la lista.
 - **Ancho del rack**: 1.22 m (lo más común con fondo: una columna) o 2.50 m (dos columnas de 120 cm). Se elige en *Datos del rack*.

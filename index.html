@@ -43,6 +43,7 @@
     --stage: #1b1e23; --header-bg: #16191d; --header-ink: #f1f3f5; --header-line: #2a2f36; --btn: #23272d;
     --tip: #000000; --ok: #81c784; --logo-house: #f1f3f5; --on-accent: #0b1020; color-scheme: dark; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; }
   body {
     background: var(--bg);
@@ -113,6 +114,30 @@
   .icon-btn { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
   .icon-btn svg { width: 16px; height: 16px; }
   .icon-btn.del { color: var(--danger); }
+  section.compact { padding: 10px 12px; }
+  section.compact h2 { margin-bottom: 8px; }
+  section.compact .fields { gap: 6px 8px; }
+  section.compact .fields label { font-size: 11px; gap: 2px; }
+  section.compact input, section.compact select { padding: 4px 6px; font-size: 13px; }
+  section.compact button { padding: 5px 8px; font-size: 12.5px; }
+  section.compact .stepper button { width: 28px; font-size: 16px; padding: 2px 0; }
+  section.compact .stepper input { font-size: 13px; }
+  section.compact .hint { font-size: 11.5px; margin-bottom: 6px; }
+  section.compact .check { font-size: 12px; margin: 2px 0 8px; }
+  section.compact .qsearch { padding: 1px 10px; }
+  section.compact .qresults { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  section.compact .qcard { padding: 3px; font-size: 10px; }
+  section.compact .browse { gap: 7px; margin-top: 10px; }
+  section.compact .chip { padding: 2px 8px; font-size: 12px; }
+  section.compact .seg button { padding: 2px 10px; font-size: 12px; }
+  section.compact .metro-grid { grid-template-columns: repeat(auto-fill, minmax(28px, 1fr)); gap: 4px; }
+  section.compact .mt { font-size: 11px; border-radius: 6px; }
+  section.compact .rack-card { grid-template-columns: 64px 1fr; gap: 10px; padding: 8px; margin-top: 10px; }
+  section.compact .rack-card h3 { font-size: 13px; }
+  section.compact .rack-card .meta { font-size: 11px; margin-bottom: 6px; }
+  section.compact .row { gap: 6px; }
+  section.compact .row[style] { margin-top: 8px !important; }
+  section.compact .msg { margin-top: 4px; font-size: 11.5px; }
   .qsearch { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; background: var(--field); }
   .qsearch:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; }
   .qsearch svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
@@ -322,7 +347,7 @@
         </label>
       </div>
     </section>
-    <section id="savedSec">
+    <section id="savedSec" class="compact">
       <h2>Racks guardados</h2>
       <div class="fields" id="saveFields">
         <label>Pasillo<span class="stepper"><button type="button" data-mstep="-1" data-for="pasillo" aria-label="Menos">−</button><input data-meta="pasillo" inputmode="numeric"><button type="button" data-mstep="1" data-for="pasillo" aria-label="Más">+</button></span></label>
@@ -333,7 +358,7 @@
       <p class="hint" id="saveHint" style="margin-top:8px"></p>
       <button class="primary" id="btnSave" style="width:100%">Guardar rack</button>
     </section>
-    <section id="searchSec">
+    <section id="searchSec" class="compact">
       <h2>Buscar racks</h2>
       <div class="qsearch">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -353,7 +378,7 @@
       </div>
       <input type="file" id="fileBackup" accept=".json,application/json" hidden>
     </section>
-    <section>
+    <section class="compact">
       <h2>Imagen</h2>
       <label class="check"><input type="checkbox" id="chkTable"> Incluir tabla Pasillo / Lado / Metro / Bays</label>
       <div class="row">
@@ -384,7 +409,7 @@ const KINDS = {
   cart:   { name: 'Carrito con ruedas',  sub: 'carro móvil',           h: 7,  defaults: { count: 2 } },
   fondop: { name: 'Fondo perforado',     sub: 'paneles de 120 x 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
   fondo:  { name: 'Fondo',               sub: 'paneles de 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
-  bandeja:{ name: 'Bandeja metálica',    sub: 'charola lisa, con rejilla o con divisores', h: 2, defaults: { side: 'L', tray: 'lisa' }, sided: true },
+  bandeja:{ name: 'Charola',             sub: 'lisa, con rejilla o con divisores', h: 4, fixedH: true, defaults: { side: 'L', tray: 'lisa' }, sided: true },
   barra:  { name: 'Gancheras de precios', sub: 'barra con gancheras y etiquetero', h: 3, defaults: { side: 'L', hooks: 8 }, sided: true },
   barraad:{ name: 'Barra adelantada',    sub: 'barra sola, sin gancheras',  h: 2, defaults: { side: 'L' }, sided: true },
   board:  { name: 'Frente',              sub: 'va detrás de los aditamentos', h: 24, defaults: { color: '#1f5f8b', l: 0, r: 100 }, wide: true },
@@ -446,6 +471,7 @@ let undoStack = [], redoStack = [];
 // Ajusta dibujos guardados con reglas anteriores (frente fuera del rack, traseras de otro tipo)
 function normalizeItem(it, N) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));   // se usa antes de declarar el clamp global
+  if (it.kind === 'bandeja') { it.top = clamp(it.top, 4, N); it.bottom = it.top - 3; }   // los brazos ocupan 4 ranuras
   if (it.kind === 'board') {
     it.top = clamp(it.top, 1, N); it.bottom = clamp(it.bottom, 1, it.top);
     it.l = clamp(it.l ?? 0, 0, 90); it.r = clamp(it.r ?? 100, it.l + 10, 100);
@@ -508,6 +534,23 @@ const isFondo = k => k === 'fondo' || k === 'fondop';
 // así que la viga solo puede ir donde sus 3 gotas existan.
 const posMin = (type, N = S.N) => Math.max(TYPES[type].slots, 3 - TYPES[type].up);
 const posMax = (type, N = S.N) => N - TYPES[type].up;
+// Las charolas (brazos de 4 ranuras) no pueden encimarse con otra charola del mismo lado
+const sidesOf = it => (oneCol() || it.side === 'B') ? ['L', 'R'] : [it.side];
+function canPlaceRange(it, top, bottom, side, ignoreId) {
+  if (it.kind !== 'bandeja') return true;
+  const mine = sidesOf({ side: side ?? it.side });
+  return !S.items.some(o => o.kind === 'bandeja' && o.id !== ignoreId && o.id !== it.id
+    && top >= o.bottom && o.top >= bottom && sidesOf(o).some(sd => mine.includes(sd)));
+}
+function freeRangeTop(it, from) {
+  const h = it.top - it.bottom;
+  for (let d = 0; d <= S.N; d++) {
+    for (const t of [from - d, from + d]) {
+      if (t - h >= 1 && t <= maxTop(it.kind) && canPlaceRange(it, t, t - h, it.side, -1)) return t;
+    }
+  }
+  return null;
+}
 function beamRange(type, pos) { return [pos - TYPES[type].slots + 1, pos]; }
 // Las vigas delanteras y las traseras solo chocan entre las de su mismo plano
 function canPlaceBeam(type, pos, ignoreId, rear) {
@@ -587,7 +630,9 @@ function buildSVG(W, H, interactive) {
   out.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="${P.bg}"/>`);
 
   // Números azules de perforación
+  // números resaltados: perforación de cada viga y ranuras donde se ancla cada aditamento
   const occupiedTops = new Set(beams().map(b => b.pos));
+  for (const it of S.items) if (it.kind !== 'beam') for (const sl of anchorSlots(it)) occupiedTops.add(sl);
   const fsNum = clamp(u * 0.74, 5, 15);
   for (let p = 1; p <= N; p++) {
     const y = g.slotTop(p) + u / 2;
@@ -797,7 +842,7 @@ function rangeSVG(it, g, interactive) {
 // Ganchos de un aditamento de góndola: desde el borde de la pieza hasta la ranura interior de cada parante,
 // metidos en la ranura de las perforaciones donde cuelga.
 const HANG_SLOTS = {
-  bandeja: it => [it.top],
+  bandeja: it => [it.top, it.top - 1, it.top - 2, it.top - 3],
   barra: it => [it.top],
   barraad: it => [it.top],
   panel: it => [it.top, it.bottom + 1],
@@ -851,7 +896,13 @@ function rangeBox(it, g) {
   return { x1, x2, y1, y2 };
 }
 
+function anchorSlots(it) {
+  if (it.kind === 'bandeja') return [it.top, it.top - 1, it.top - 2, it.top - 3];
+  const fn = HANG_SLOTS[it.kind];
+  return fn ? fn(it) : [it.top];
+}
 function rangeTag(it, interactive, isPrev, x2, y1, y2) {
+  return '';   // el anclaje se indica resaltando el número al costado
   if (!interactive || isPrev) return '';
   const tag = `${it.top} – ${it.bottom}`;
   const ty = Math.max(y1 + 2, y2 - 22);
@@ -905,6 +956,10 @@ function duplicateItem(it) {
     let top = it.bottom - 1;                                   // justo debajo
     if (top - h < 1) top = it.top + h + 1;                     // o justo arriba
     top = clamp(top, h + 1, maxTop(it.kind));
+    if (it.kind === 'bandeja') {
+      top = freeRangeTop(copy, top);
+      if (top == null) { flash('No hay espacio libre para duplicar esa charola.', true); return; }
+    }
     copy.top = top; copy.bottom = top - h;
   }
   S.items.push(copy); sel = copy.id;
@@ -919,7 +974,7 @@ function rangeHandles(it, g, interactive, isSel, isPrev, x1, x2, y1, y2) {
   const hh = Math.max(34, u * 2.2);
   const inside = Math.min(hh * 0.3, (y2 - y1) * 0.25);
   const gw = Math.min(130, (x2 - x1) * 0.45), gh = 20;
-  for (const [name, yy] of [['top', y1], ['bottom', y2]]) {
+  for (const [name, yy] of (KINDS[it.kind].fixedH ? [] : [['top', y1], ['bottom', y2]])) {
     const hy = name === 'top' ? yy - (hh - inside) : yy - inside;
     parts.push(`<rect data-handle="${name}" x="${f(x1 + (x2 - x1) * 0.2)}" y="${f(hy)}" width="${f((x2 - x1) * 0.6)}" height="${f(hh)}" fill="transparent"/>`);
     parts.push(`<g data-handle="${name}">`
@@ -1105,7 +1160,7 @@ function sideSpans(it, x1, x2) {
 function bandejaShapes(it, x1, x2, y1, y2, u) {
   const p = [];
   const th = Math.max(3, u * 0.55);
-  const yS = y2 - th;
+  const yS = y1 + u * 0.45;            // la charola va en la ranura superior; los brazos bajan las 4 ranuras
   for (const [a, b] of sideSpans(it, x1, x2)) {
     p.push(`<rect x="${f(a)}" y="${f(yS)}" width="${f(b - a)}" height="${f(th)}" fill="#b9bec5" stroke="#5b616a" stroke-width="1"/>`);
     p.push(`<rect x="${f(a)}" y="${f(yS)}" width="${f(b - a)}" height="${f(Math.max(1, th * 0.28))}" fill="#e3e5e8"/>`);
@@ -1130,11 +1185,11 @@ function bandejaShapes(it, x1, x2, y1, y2, u) {
       }
     }
     // dos brazos metálicos: enganchan en la cremallera del pilar y sostienen la charola por debajo
-    const armH = Math.max(7, u * 1.5), armW = Math.max(10, Math.min(u * 2.4, (b - a) * 0.2));
-    for (const [hx, dir] of [[a - 4, 1], [b + 4, -1]]) {
-      p.push(`<path d="M${f(hx)} ${f(yS - u * 0.4)}h${f(4 * dir)}V${f(y2)}H${f(hx + armW * dir)}L${f(hx + 4 * dir)} ${f(y2 + armH)}H${f(hx)}Z" fill="#7d8188" stroke="#3a3d42" stroke-width="0.9" stroke-linejoin="round"/>`);
-      // ganchos del brazo metidos en los hoyos rectangulares
-      for (const k of [0, 1]) p.push(`<rect x="${f(hx - (dir > 0 ? 2.5 : 0.5))}" y="${f(yS - u * 0.3 + k * u * 0.55)}" width="3" height="${f(Math.max(1.4, u * 0.22))}" fill="#3a3d42"/>`);
+    const armW = Math.max(12, Math.min(u * 3, (b - a) * 0.28));
+    const yA = yS + th, yB = y2 - u * 0.1;
+    for (const [hx, dir] of [[a, 1], [b, -1]]) {
+      // brazo: placa vertical de 4 ranuras con escuadra diagonal bajo la charola
+      p.push(`<path d="M${f(hx)} ${f(y1 + u * 0.1)}h${f(5 * dir)}V${f(yA)}H${f(hx + armW * dir)}L${f(hx + 5 * dir)} ${f(yB)}H${f(hx)}Z" fill="#7d8188" stroke="#3a3d42" stroke-width="0.9" stroke-linejoin="round"/>`);
     }
   }
   return p.join('');
@@ -1341,7 +1396,8 @@ function makePreview(kind, type, v, rear) {
     return { id: -1, kind, type, pos, ...(rear ? { rear: true } : {}), invalid: !canPlaceBeam(type, pos, undefined, rear) };
   }
   const h = Math.min(KINDS[kind].h, maxTop(kind)) - 1;
-  return { ...newRangeItem(kind, Math.round(v + h / 2)), invalid: false };
+  const pv = newRangeItem(kind, Math.round(v + h / 2));
+  return { ...pv, invalid: !canPlaceRange(pv, pv.top, pv.bottom, pv.side, -1) };
 }
 
 function quickAdd(kind, type, rear) {
@@ -1353,7 +1409,12 @@ function quickAdd(kind, type, rear) {
     it = { id: nextId++, kind, type, pos, ...(rear ? { rear: true } : {}) };
   } else {
     const h = KINDS[kind].h - 1;
-    const top = (kind === 'cart' || KINDS[kind].floor) ? h + 1 : KINDS[kind].wide ? maxTop(kind) : Math.round(S.N / 2 + h / 2);
+    let top = (kind === 'cart' || KINDS[kind].floor) ? h + 1 : KINDS[kind].wide ? maxTop(kind) : Math.round(S.N / 2 + h / 2);
+    const tmp = newRangeItem(kind, top);
+    if (kind === 'bandeja') {
+      top = freeRangeTop(tmp, tmp.top);
+      if (top == null) { flash('No hay espacio libre para otra charola.', true); return; }
+    }
     it = { ...newRangeItem(kind, top), id: nextId++ };
   }
   S.items.push(it); sel = it.id;
@@ -1424,6 +1485,7 @@ window.addEventListener('pointermove', e => {
         const l = clamp(drag.orig.l + dx, X_MIN, X_MAX - w);
         if (l !== it.l) { it.l = l; it.r = l + w; drag.changed = true; }
       }
+      drag.invalid = !canPlaceRange(it, it.top, it.bottom, it.side, it.id);
     } else if (drag.handle === 'left') {
       const l = clamp(drag.orig.l + dx, X_MIN, it.r - X_MIN_W);
       if (l !== it.l) { it.l = l; drag.changed = true; }
@@ -1438,7 +1500,7 @@ window.addEventListener('pointermove', e => {
       if (bottom !== it.bottom) { it.bottom = bottom; drag.changed = true; }
     }
     if (drag.removing) showTip('Suelta para eliminar', true);
-    else if (drag.invalid) showTip('Choca con otra viga', true);
+    else if (drag.invalid) showTip(it.kind === 'bandeja' ? 'Choca con otra charola' : 'Choca con otra viga', true);
     else if (drag.handle === 'left' || drag.handle === 'right') showTip(`Ancho ${it.l}% – ${it.r}%`);
     else showTip(it.kind === 'beam' ? `Perforación ${it.pos}` : `${KINDS[it.kind].name} ${it.top} – ${it.bottom}`);
     render();
@@ -1546,6 +1608,7 @@ function moveBy(it, d) {
     const h = it.top - it.bottom;
     const top = clamp(it.top + d, h + 1, maxTop(it.kind));
     if (top === it.top) return;
+    if (!canPlaceRange(it, top, top - h, it.side, it.id)) { flash('Choca con otra charola.', true); return; }
     it.top = top; it.bottom = top - h;
   }
   pushHistory(before); save(); render();
@@ -1643,7 +1706,7 @@ function renderProps(force) {
       <p class="sel-title"><span>${esc(K.name)}</span>${SEL_ICONS}</p>
       <div class="fields">
         <label>Arriba (perf.) <input data-prop="top" type="number" min="1" max="${maxTop(it.kind)}" step="1" value="${it.top}"></label>
-        <label>Abajo (perf.) <input data-prop="bottom" type="number" min="1" max="${maxTop(it.kind)}" step="1" value="${it.bottom}"></label>${extra}
+        <label>Abajo (perf.) <input data-prop="bottom" type="number" min="1" max="${maxTop(it.kind)}" step="1" value="${it.bottom}"${KINDS[it.kind].fixedH ? ' disabled' : ''}></label>${extra}
       </div>
       ${isFondo(it.kind) ? `<div class="fields" style="margin-top:8px">
         <label class="full">Columnas ${stepper('cols', fondoCols(it), 1, 4)}</label>
@@ -1689,7 +1752,11 @@ propsEl.addEventListener('change', e => {
       if (rear) it.rear = true; else delete it.rear;
     }
   } else {
-    if (prop === 'top') it.top = clamp(Math.round(+raw || 0), it.bottom, maxTop(it.kind));
+    if (prop === 'top' && KINDS[it.kind].fixedH) {
+      const h = it.top - it.bottom, top = clamp(Math.round(+raw || 0), h + 1, maxTop(it.kind));
+      if (!canPlaceRange(it, top, top - h, it.side, it.id)) { flash('Choca con otra charola.', true); render(true); return; }
+      it.top = top; it.bottom = top - h;
+    } else if (prop === 'top') it.top = clamp(Math.round(+raw || 0), it.bottom, maxTop(it.kind));
     if (prop === 'bottom') it.bottom = clamp(Math.round(+raw || 0), 1, it.top);
     if (prop === 'bars') it.bars = clamp(Math.round(+raw || 1), 1, 20);
     if (prop === 'spacing') it.spacing = clamp(+raw || 3.7, 0.5, 20);
@@ -1734,6 +1801,7 @@ propsEl.addEventListener('click', e => {
   if (sideBtn) {
     const it = sel != null ? byId(sel) : null;
     if (!it || it.side === sideBtn.dataset.side) return;
+    if (!canPlaceRange(it, it.top, it.bottom, sideBtn.dataset.side, it.id)) { flash('Choca con otra charola en ese lado.', true); return; }
     const before = snapshot();
     it.side = sideBtn.dataset.side;
     pushHistory(before); save(); render(true);
