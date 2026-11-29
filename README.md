@@ -7,7 +7,7 @@ App web de una sola página para armar el plano de vigas de un rack arrastrando 
 Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni internet.
 
 - **Barra lateral izquierda**: *Modelos de ejemplo*, *Vigas* y *Aditamentos*, uno debajo del otro; cada pieza muestra solo su icono y su nombre (la medida aparece al pasar el mouse).
-- **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Inicio 10, Viga 7, Viga 10, Término 10) y **Aditamentos** (panel, canasto con ruedas, carrito, frente, fondo, fondo perforado 120 x 30, charola (lisa, con rejilla o con divisores; sus brazos ocupan 4 ranuras y no se enciman), gancheras de precios y barra adelantada).
+- **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Viga 7 cm y Viga 10 cm; la de arriba se vuelve de término y la de abajo de inicio solas) y **Aditamentos** (panel, canasto con ruedas, carrito, frente, fondo, fondo perforado 120 x 30, charola (lisa, con rejilla o con divisores; sus brazos ocupan 4 ranuras y no se enciman), gancheras de precios y barra adelantada).
 - **Nombre automático de las vigas**: la viga más alta es de término y la más baja de inicio; las de en medio son intermedias (7 o 10 cm, se elige en *Tipo*). Si arrastras una viga hasta arriba se vuelve de término, y hasta abajo, de inicio. Las traseras se nombran aparte, entre ellas.
 - **Vigas traseras**: selecciona una viga y marca *Convertir en viga trasera*. Se dibuja al 50% de opacidad y su número se resalta en rojo en la numeración de la derecha (las delanteras se resaltan en amarillo a la izquierda).
 - **Duplicar / eliminar**: la pieza seleccionada muestra dos iconos pequeños (duplicar y eliminar) junto a ella y en el panel *Selección*.
@@ -32,4 +32,4 @@ Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni int
 
 ## Imagen
 
-- **Descargar PNG** o **Copiar imagen** (para pegarla con Ctrl+V). Opcionalmente incluye la tabla Pasillo / Lado / Metro / Bays.
+- **Descargar PNG** o **Copiar imagen** (para pegarla con Ctrl+V). La imagen lleva solo el rack: la tabla Pasillo / Lado / Metro / Bays se ve siempre en pantalla pero no se copia ni se descarga.

@@ -83,6 +83,12 @@
   aside.left .pal-item small { display: none; }
   aside.left .models { gap: 6px; }
   aside.left .models button { padding: 6px 8px; }
+  /* vigas: dos botones grandes lado a lado */
+  aside.left #paletteBeams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  aside.left #paletteBeams .pal-item { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 10px; text-align: center; border-radius: 8px; }
+  aside.left #paletteBeams .pal-item .pal-swatch { width: 100%; max-height: none; border-radius: 3px; }
+  aside.left #paletteBeams .pal-item b { font-size: 13.5px; white-space: nowrap; }
+  aside.left #paletteBeams .pal-item small { display: block; font-size: 11px; }
   section {
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 12px 14px;
@@ -387,7 +393,6 @@
     </section>
     <section class="compact">
       <h2>Imagen</h2>
-      <label class="check"><input type="checkbox" id="chkTable"> Incluir tabla Pasillo / Lado / Metro / Bays</label>
       <div class="row">
         <button class="primary" id="btnPng">Descargar PNG</button>
         <button id="btnCopy">Copiar imagen</button>
@@ -666,7 +671,9 @@ function buildSVG(W, H, interactive) {
   const N = S.N;
   const items = preview ? [...S.items, preview] : S.items;
   autoName(items);
-  const g = geometry(W, H, N, S.opts.table, 0);
+  // la tabla Pasillo / Lado / Metro / Bays solo se ve en pantalla; la imagen lleva solo el rack
+  const withTable = !!interactive;
+  const g = geometry(W, H, N, withTable, 0);
   const out = [];
   const u = g.u;
 
@@ -748,7 +755,7 @@ function buildSVG(W, H, interactive) {
   if (interactive) out.push(selectionOverlay(g));
 
   // Tabla inferior
-  if (S.opts.table) out.push(tableSVG(g, P));
+  if (withTable) out.push(tableSVG(g, P));
   return { inner: out.join(''), geo: g };
 }
 
@@ -1416,9 +1423,9 @@ function showTip(text, bad) {
 /* ---------- Paleta ---------- */
 const palette = document.querySelector('aside.left');
 function buildPalette() {
-  document.getElementById('paletteBeams').innerHTML = TYPE_ORDER.map(k => {
+  document.getElementById('paletteBeams').innerHTML = ['v7', 'v10'].map(k => {
     const t = TYPES[k];
-    return `<div class="pal-item" data-kind="beam" data-type="${k}" title="${t.cm} cm · ${t.slots} perf."><div class="pal-swatch beam" style="height:${t.cm === 10 ? 14 : 10}px"></div><div><b>${esc(t.short)}</b><small>${t.cm} cm · ${t.slots} perf.</small></div></div>`;
+    return `<div class="pal-item" data-kind="beam" data-type="${k}" title="${t.cm} cm · ${t.slots} perf."><div class="pal-swatch beam" style="height:${t.cm === 10 ? 20 : 14}px"></div><div><b>Viga ${t.cm} cm</b><small>${t.slots} perf.</small></div></div>`;
   }).join('');
   document.getElementById('paletteAcc').innerHTML = KIND_ORDER.map(k => {
     const K = KINDS[k];
@@ -1900,7 +1907,6 @@ let inputBefore = null;
 function syncInputs() {
   document.querySelectorAll('[data-meta]').forEach(i => { i.value = S.meta[i.dataset.meta] ?? ''; });
   document.getElementById('inpN').value = S.N;
-  document.getElementById('chkTable').checked = !!S.opts.table;
   document.getElementById('selRackColor').value = S.opts.rackColor || 'gris';
   syncWidthLock();
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
@@ -1930,7 +1936,6 @@ document.querySelectorAll('[data-meta]:not([data-meta="alto"])').forEach(el => b
   // al cambiar el ancho, los fondos de 120 cm pasan a 1 columna (1.22 m) o 2 columnas (2.50 m)
   if (e.dataset.meta === 'largo') for (const it of S.items) if (isFondo(it.kind)) it.cols = oneCol() ? 1 : 2;
 }));
-bindInput(document.getElementById('chkTable'), e => { S.opts.table = e.checked; });
 bindInput(document.getElementById('selRackColor'), e => {
   S.opts.rackColor = e.value;
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
