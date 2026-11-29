@@ -6,7 +6,7 @@ App web de una sola página para armar el plano de vigas de un rack arrastrando 
 
 Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni internet.
 
-- **Barra de piezas**: arriba del rack, en una franja horizontal, están *Modelos de ejemplo*, *Vigas*, *Aditamentos* y *Atajos* (Atajos se oculta en pantallas angostas). Al pasar el mouse sobre una pieza se ve su medida.
+- **Barra lateral izquierda**: *Modelos de ejemplo*, *Vigas* y *Aditamentos*, uno debajo del otro.
 - **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Inicio 10, Viga 7, Viga 10, Término 10) y **Aditamentos** (panel, canasto con ruedas, carrito, frente, fondo, fondo perforado 120 x 30, charola (lisa, con rejilla o con divisores; sus brazos ocupan 4 ranuras y no se enciman), gancheras de precios y barra adelantada).
 - **Nombre automático de las vigas**: la viga más alta es de término y la más baja de inicio; las de en medio son intermedias (7 o 10 cm, se elige en *Tipo*). Si arrastras una viga hasta arriba se vuelve de término, y hasta abajo, de inicio. Las traseras se nombran aparte, entre ellas.
 - **Vigas traseras**: selecciona una viga y marca *Convertir en viga trasera*. Se dibuja al 50% de opacidad y su número se resalta en rojo en la numeración de la derecha (las delanteras se resaltan en amarillo a la izquierda).

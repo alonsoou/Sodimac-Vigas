@@ -67,29 +67,11 @@
 
   main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: 250px minmax(0, 1fr) 300px;
     gap: 14px; padding: 14px;
     height: calc(100vh - 52px);
   }
   aside { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
-  /* barra horizontal: modelos, vigas, traseras, aditamentos y atajos */
-  aside.left { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 10px; overflow: visible; }
-  aside.left section { flex: none; padding: 8px 10px; }
-  aside.left section h2 { margin-bottom: 6px; white-space: nowrap; }
-  aside.left .hint { display: none; }
-  aside.left #gondolaHint:not([hidden]) { display: block; margin: 0 0 6px; }
-  aside.left .palette { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); gap: 5px; }
-  aside.left #paletteAcc { grid-template-rows: repeat(3, auto); }
-  aside.left .pal-item { gap: 7px; padding: 4px 8px; border-radius: 6px; }
-  aside.left .pal-item .pal-swatch { width: 28px; height: 16px; }
-  aside.left .pal-item b { font-size: 12px; white-space: nowrap; }
-  aside.left .pal-item small { display: none; }
-  aside.left .models { display: flex; flex-direction: column; gap: 5px; }
-  aside.left .models button { padding: 4px 12px; white-space: nowrap; }
-  aside.left .sec-acc { flex: 1 0 auto; }
-  aside.left .sec-keys { flex: 0 1 220px; min-width: 170px; }
-  aside.left .sec-keys .hint { display: block; font-size: 11px; line-height: 1.5; }
   section {
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 12px 14px;
@@ -282,11 +264,8 @@
     border-radius: 4px; padding: 0 4px; background: var(--soft);
   }
 
-  @media (max-width: 1399px) { aside.left .sec-keys { display: none; } }
   @media (max-width: 1100px) {
-    main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; }
-    aside.left { flex-wrap: wrap; }
-    aside.left .sec-keys { display: none; }
+    main { grid-template-columns: 230px minmax(0, 1fr); height: auto; }
     aside.right { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
     aside.right section { flex: 1 1 280px; }
     .stage { height: 80vh; }
@@ -294,11 +273,10 @@
   @media (max-width: 700px) {
     main { grid-template-columns: 1fr; padding: 10px 16px; }
     aside.left { display: contents; }
-    .sec-pal { order: 1; } .stage { order: 2; } .sec-data { order: 3; } .sec-keys { display: none; }
+    .sec-pal { order: 1; } .stage { order: 2; } .sec-data { order: 3; }
     aside.right { order: 4; flex-direction: column; }
     header { padding: 8px 16px; } header button { padding: 5px 9px; font-size: 13px; }
-    .palette, aside.left .palette, aside.left #paletteAcc { display: grid; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr 1fr; }
-    aside.left section { flex: auto; }
+    .palette { display: grid; grid-template-columns: 1fr 1fr; }
     .stage { height: 85vh; }
   }
 </style>
@@ -332,18 +310,10 @@
       <p class="hint">Arrastra una pieza al rack, o tócala para agregarla en el primer espacio libre.</p>
       <div class="palette" id="paletteBeams"></div>
     </section>
-    <section class="sec-pal sec-acc">
+    <section class="sec-pal">
       <h2>Aditamentos</h2>
       <p class="hint" id="gondolaHint" hidden>La góndola no lleva vigas: solo aditamentos.</p>
       <div class="palette" id="paletteAcc"></div>
-    </section>
-    <section class="sec-keys">
-      <h2>Atajos</h2>
-      <p class="hint" style="margin:0">
-        <kbd>↑</kbd> <kbd>↓</kbd> mover 1 perforación (<kbd>Shift</kbd> = 5)<br>
-        <kbd>Supr</kbd> eliminar · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer<br>
-        Arrastra una pieza fuera del rack para eliminarla.
-      </p>
     </section>
   </aside>
 
