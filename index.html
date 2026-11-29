@@ -67,11 +67,22 @@
 
   main {
     display: grid;
-    grid-template-columns: 250px minmax(0, 1fr) 300px;
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
     gap: 14px; padding: 14px;
     height: calc(100vh - 52px);
   }
   aside { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+  /* barra izquierda compacta: solo icono y nombre */
+  aside.left { gap: 10px; }
+  aside.left section { padding: 10px 12px; }
+  aside.left section h2 { margin-bottom: 8px; }
+  aside.left .palette { gap: 5px; }
+  aside.left .pal-item { padding: 5px 8px; gap: 9px; border-radius: 6px; }
+  aside.left .pal-item .pal-swatch { width: 34px; max-height: 18px; }
+  aside.left .pal-item b { font-size: 12.5px; }
+  aside.left .pal-item small { display: none; }
+  aside.left .models { gap: 6px; }
+  aside.left .models button { padding: 6px 8px; }
   section {
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 12px 14px;
@@ -100,7 +111,6 @@
   .pal-swatch.tray { height: 10px; background: #c3c7cc; border: 1px solid #6b6f75; }
   .pal-swatch.dtray { height: 22px; background: linear-gradient(#c3c7cc, #c3c7cc) bottom/100% 35% no-repeat, repeating-linear-gradient(90deg, transparent 0 9px, #8b9097 9px 11px); border-bottom: 1px solid #6b6f75; }
   .pal-swatch.hbasket { height: 24px; background: linear-gradient(90deg, transparent 18%, #8b9097 18% 21%, transparent 21% 79%, #8b9097 79% 82%, transparent 82%) top/100% 35% no-repeat, repeating-linear-gradient(90deg, #b3b8be 0 1px, #eceef1 1px 4px) bottom/100% 65% no-repeat; }
-  .pal-swatch.rear { opacity: .7; }
   .pal-swatch.bandeja { height: 12px; background: linear-gradient(#e3e5e8, #e3e5e8) top/100% 30% no-repeat, #b9bec5; border: 1px solid #5b616a; }
   .pal-swatch.barraad { height: 10px; background: linear-gradient(#7d8188, #7d8188) center/100% 4px no-repeat; }
   .pal-swatch.barra { height: 26px; background: linear-gradient(#7d8188, #7d8188) top 4px left 0/100% 3px no-repeat, repeating-linear-gradient(90deg, transparent 0 6px, #c3c7cc 6px 7px, transparent 7px 12px) top 7px left 0/100% 13px no-repeat; }
@@ -158,6 +168,11 @@
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; align-self: flex-start; }
   .seg:empty { display: none; }
   .seg-full { display: flex; align-self: stretch; }
+  .lado-field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); }
+  .lado-field { min-width: 0; }
+  .lado-field .seg { padding: 2px; width: 100%; min-width: 0; }
+  #ladoSeg button { padding: 4px 1px; font-size: 11.5px; flex: 1; min-width: 0; }
+  #ladoSeg button[data-lado="Cabecera"] { flex: 2.6; }
   .seg-full button { flex: 1; min-width: 0; white-space: nowrap; padding: 5px 4px; font-size: 12px; }
   .seg button { border: none; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; background: transparent; }
   .seg button.on { background: var(--accent); color: var(--on-accent); }
@@ -255,13 +270,15 @@
   .msg { font-size: 12px; margin-top: 6px; min-height: 1em; }
   .msg.ok { color: var(--ok); }
   .msg.err { color: var(--danger); }
+  .rack-code { margin: 6px 0 10px; font-size: 12px; color: var(--muted); }
+  .rack-code b { color: var(--ink); font-variant-numeric: tabular-nums; }
   kbd {
     font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px;
     border-radius: 4px; padding: 0 4px; background: var(--soft);
   }
 
   @media (max-width: 1100px) {
-    main { grid-template-columns: 230px minmax(0, 1fr); height: auto; }
+    main { grid-template-columns: 220px minmax(0, 1fr); height: auto; }
     aside.right { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
     aside.right section { flex: 1 1 280px; }
     .stage { height: 80vh; }
@@ -269,7 +286,7 @@
   @media (max-width: 700px) {
     main { grid-template-columns: 1fr; padding: 10px 16px; }
     aside.left { display: contents; }
-    .sec-pal { order: 1; } .stage { order: 2; } .sec-data { order: 3; } .sec-keys { display: none; }
+    .sec-pal { order: 1; } .stage { order: 2; } .sec-data { order: 3; }
     aside.right { order: 4; flex-direction: column; }
     header { padding: 8px 16px; } header button { padding: 5px 9px; font-size: 13px; }
     .palette { display: grid; grid-template-columns: 1fr 1fr; }
@@ -295,7 +312,6 @@
   <aside class="left">
     <section class="sec-pal">
       <h2>Modelos de ejemplo</h2>
-      <p class="hint">Carga el modelo y ajústalo. Se puede deshacer.</p>
       <div class="models">
         <button data-model="default">Rack Default</button>
         <button data-model="gondola">Góndola</button>
@@ -303,26 +319,11 @@
     </section>
     <section class="sec-pal" id="secBeams">
       <h2>Vigas</h2>
-      <p class="hint">Arrastra una pieza al rack, o tócala para agregarla en el primer espacio libre.</p>
       <div class="palette" id="paletteBeams"></div>
-    </section>
-    <section class="sec-pal" id="secRear">
-      <h2>Vigas traseras</h2>
-      <p class="hint">Viga de término 10, dibujada al 70% de opacidad.</p>
-      <div class="palette" id="paletteRear"></div>
     </section>
     <section class="sec-pal">
       <h2>Aditamentos</h2>
-      <p class="hint" id="gondolaHint" hidden>La góndola no lleva vigas: solo aditamentos.</p>
       <div class="palette" id="paletteAcc"></div>
-    </section>
-    <section class="sec-keys">
-      <h2>Atajos</h2>
-      <p class="hint" style="margin:0">
-        <kbd>↑</kbd> <kbd>↓</kbd> mover 1 perforación (<kbd>Shift</kbd> = 5)<br>
-        <kbd>Supr</kbd> eliminar · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer<br>
-        Arrastra una pieza fuera del rack para eliminarla.
-      </p>
     </section>
   </aside>
 
@@ -338,13 +339,17 @@
     </section>
     <section class="sec-data">
       <h2>Datos del rack</h2>
-      <div class="fields">
-        <label class="full">Rack <input data-meta="rack"></label>
-        <label>Ancho del rack
-          <select data-meta="largo"><option value="122">1.22 m</option><option value="250">2.50 m</option></select>
+      <div class="fields three">
+        <label>Fondo (cm) <input data-meta="fondo" type="number" min="1" step="1" inputmode="numeric" title="Profundidad en cm"></label>
+        <label>Largo (cm)
+          <select data-meta="largo" title="Ancho en cm"><option value="122">122</option><option value="250">250</option></select>
         </label>
+        <label>Alto (cm) <input data-meta="alto" type="number" min="1" step="1" inputmode="numeric" title="Cada perforación mide 7.62 cm (3 pulgadas)"></label>
+      </div>
+      <p class="rack-code" id="rackCode"></p>
+      <div class="fields">
         <label>Perforaciones <input id="inpN" type="number" min="10" max="120" step="1"></label>
-        <label class="full">Color del rack
+        <label>Color del rack
           <select id="selRackColor"><option value="gris">Gris</option><option value="amarillo">Amarillo</option></select>
         </label>
       </div>
@@ -353,7 +358,7 @@
       <h2>Racks guardados</h2>
       <div class="fields" id="saveFields">
         <label>Pasillo<span class="stepper"><button type="button" data-mstep="-1" data-for="pasillo" aria-label="Menos">−</button><input data-meta="pasillo" inputmode="numeric"><button type="button" data-mstep="1" data-for="pasillo" aria-label="Más">+</button></span></label>
-        <label>Lado<span class="stepper"><button type="button" data-mstep="-1" data-for="lado" aria-label="Menos">−</button><input data-meta="lado" inputmode="numeric"><button type="button" data-mstep="1" data-for="lado" aria-label="Más">+</button></span></label>
+        <div class="lado-field">Lado<div class="seg seg-full" id="ladoSeg"><button type="button" data-lado="1">1</button><button type="button" data-lado="2">2</button><button type="button" data-lado="Cabecera">Cabecera</button></div></div>
         <label>Metro<span class="stepper"><button type="button" data-mstep="-1" data-for="metro" aria-label="Menos">−</button><input data-meta="metro" inputmode="numeric"><button type="button" data-mstep="1" data-for="metro" aria-label="Más">+</button></span></label>
         <label>Bays<span class="stepper"><button type="button" data-mstep="-1" data-for="bays" aria-label="Menos">−</button><input data-meta="bays" inputmode="numeric"><button type="button" data-mstep="1" data-for="bays" aria-label="Más">+</button></span></label>
       </div>
@@ -364,7 +369,7 @@
       <h2>Buscar racks</h2>
       <div class="qsearch">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-        <input id="qSearch" type="search" placeholder="Pasillo lado metro · ej. 18 1 4" autocomplete="off">
+        <input id="qSearch" type="search" placeholder="Pasillo lado metro · ej. 18 1 4 o 18 cab 2" autocomplete="off">
       </div>
       <div class="qresults" id="qResults"></div>
       <div class="browse">
@@ -397,10 +402,10 @@
 
 /* ---------- Modelo ---------- */
 const TYPES = {
-  termino: { name: 'Viga Término 10',     label: 'VIGA DE TERMINO 10 CM', short: 'Término 10', cm: 10, slots: 2, up: 1 },
-  v10:     { name: 'Viga Intermedia 10',  label: 'VIGA DE 10 CMS',        short: 'Viga 10',    cm: 10, slots: 2, up: 1 },
-  v7:      { name: 'Viga Intermedia 7',   label: 'VIGA DE 7 CMS',         short: 'Viga 7',     cm: 7,  slots: 1, up: 1 },
-  inicio:  { name: 'Viga Inicio 10',      label: 'VIGA DE INICIO 10 cm',  short: 'Inicio 10',  cm: 10, slots: 2, up: 1 },
+  termino: { name: 'Viga Término 10',     label: 'VIGA DE TERMINO 10 CM', short: 'Término 10', cm: 10, slots: 2, up: 0 },
+  v10:     { name: 'Viga Intermedia 10',  label: 'VIGA DE 10 CMS',        short: 'Viga 10',    cm: 10, slots: 2, up: 0 },
+  v7:      { name: 'Viga Intermedia 7',   label: 'VIGA DE 7 CMS',         short: 'Viga 7',     cm: 7,  slots: 1, up: 0 },
+  inicio:  { name: 'Viga Inicio 10',      label: 'VIGA DE INICIO 10 cm',  short: 'Inicio 10',  cm: 10, slots: 2, up: 0 },
 };
 const TYPE_ORDER = ['inicio', 'v7', 'v10', 'termino'];
 // Piezas que ocupan un rango de perforaciones (arriba / abajo)
@@ -421,7 +426,7 @@ const KINDS = {
   dtray:  { name: 'Charola con divisores', sub: 'divisores de alambre',   h: 4, defaults: { count: 2, dividers: 4 } },
   hbasket:{ name: 'Canastilla colgante', sub: 'cuelga de la viga',        h: 5, defaults: { count: 3 } },
 };
-const KIND_ORDER = ['panel', 'wbasket', 'cart', 'pallet', 'board', 'fondo', 'fondop', 'bandeja', 'barra', 'barraad'];
+const KIND_ORDER = ['panel', 'wbasket', 'cart', 'board', 'fondo', 'fondop', 'bandeja', 'barra', 'barraad'];
 const SIDES = { L: 'Izquierda', R: 'Derecha', B: 'Ambas' };
 const TRAYS = { lisa: 'Lisa', rejilla: 'Rejilla', divisores: 'Divisores' };
 const CM_PER_SLOT = 7.5;            // paso entre perforaciones (aprox.)
@@ -434,7 +439,24 @@ const TRAY_KINDS = { basket: 'Con rejilla', tray: 'Lisa', dtray: 'Con divisores'
 const maxTop = () => S.N;  // ninguna pieza sale del rack
 const STORE_KEY = 'editorVigas.v1';
 
-const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', rack: '61/365/122', largo: '122' };
+// Medida del rack: Fondo / Largo / Alto en cm (profundidad x ancho x altura)
+const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/122/365' };
+const rackCodeOf = m => `${m.fondo}/${m.largo}/${m.alto}`;
+// Alto según perforaciones: cada gota del rack mide 7.62 cm (3 pulgadas). 48 gotas = 365 cm.
+// La góndola (ranuras) conserva su paso de 7.5 cm: 24 ranuras = 180 cm.
+const pitchCm = () => S.opts.rackType === 'gondola' ? 7.5 : 7.62;
+const altoFor = n => String(Math.floor(n * pitchCm() + 1e-6));
+// Junta los datos guardados con los de fábrica. Los guardados antes traían "rack" como fondo/alto/largo.
+function mergeMeta(raw) {
+  const m = { ...DEFAULT_META, ...(raw || {}) };
+  if (raw && raw.fondo == null && raw.rack) {
+    const [a, b] = String(raw.rack).split('/').map(x => x.trim());
+    if (a) m.fondo = a;
+    if (b) m.alto = b;
+  }
+  m.rack = rackCodeOf(m);
+  return m;
+}
 function defaultState() {
   return {
     N: 48,
@@ -450,14 +472,14 @@ function modelState(name) {
   return {
     N: g ? 24 : 48,
     items: g ? [] : modelItems(),
-    meta: { ...S.meta, rack: g ? '56/180/122' : DEFAULT_META.rack, largo: '122' },
+    meta: { ...S.meta, fondo: g ? '56' : DEFAULT_META.fondo, alto: g ? '180' : DEFAULT_META.alto, largo: '122', rack: g ? '56/122/180' : DEFAULT_META.rack },
     opts: { ...S.opts, rackType: g ? 'gondola' : 'rack', table: false },
   };
 }
 function modelItems() {
   return [
-    { id: 1, kind: 'beam', type: 'termino', pos: 47 },
-    { id: 2, kind: 'beam', type: 'inicio', pos: 2 },
+    { id: 1, kind: 'beam', type: 'termino', pos: 48 },
+    { id: 2, kind: 'beam', type: 'inicio', pos: 3 },
   ];
 }
 
@@ -478,7 +500,12 @@ function normalizeItem(it, N) {
     it.top = clamp(it.top, 1, N); it.bottom = clamp(it.bottom, 1, it.top);
     it.l = clamp(it.l ?? 0, 0, 90); it.r = clamp(it.r ?? 100, it.l + 10, 100);
   }
-  if (it.kind === 'beam' && it.rear && it.type !== 'termino') it.type = 'termino';
+  if (it.kind === 'pallet') {
+    const id = it.id, pos = it.bottom + 1;
+    for (const k of Object.keys(it)) delete it[k];
+    Object.assign(it, { id, kind: 'beam', type: 'v7', pos, acc: 'tarima' });
+  }
+  if (it.kind === 'beam' && it.acc && it.acc !== 'tarima') delete it.acc;   // ya no existe la opción de brazos
   if (it.kind === 'beam' && TYPES[it.type]) {
     const t = TYPES[it.type];
     it.pos = clamp(it.pos, Math.max(t.slots, 3 - t.up), N - t.up);
@@ -493,7 +520,7 @@ function load() {
     if (!s || !Array.isArray(s.items)) return null;
     const d = defaultState();
     const N = s.N || d.N;
-    return { N, meta: { ...d.meta, ...s.meta }, opts: { ...d.opts, ...s.opts }, items: s.items.map(it => normalizeItem(it, N)) };
+    return { N, meta: mergeMeta(s.meta), opts: { ...d.opts, ...s.opts }, items: s.items.map(it => normalizeItem(it, N)) };
   } catch (e) { return null; }
 }
 function save() {
@@ -553,9 +580,9 @@ function freeRangeTop(it, from) {
   }
   return null;
 }
-// La viga va en medio de los 3 agujeros de su conector: ocupa del agujero de abajo al de arriba,
-// así dos vigas nunca comparten agujeros.
-function beamRange(type, pos) { return [pos - 1, pos + 1]; }
+// La viga va en medio de los 3 agujeros de su conector. Su número es la PRIMERA gota (la de arriba):
+// el conector toma pos, pos-1 y pos-2, y la viga queda centrada en pos-1. Dos vigas nunca comparten agujeros.
+function beamRange(type, pos) { return [pos - 2, pos]; }
 // Las vigas delanteras y las traseras solo chocan entre las de su mismo plano
 function canPlaceBeam(type, pos, ignoreId, rear) {
   const [a, b] = beamRange(type, pos);
@@ -565,6 +592,18 @@ function canPlaceBeam(type, pos, ignoreId, rear) {
     const [c, d] = beamRange(o.type, o.pos);
     return a <= d && c <= b;
   });
+}
+// Nombre automático según la altura: en cada plano (delantero / trasero) la viga más alta es de
+// término y la más baja de inicio; las de en medio son intermedias (7 o 10 cm, lo que se eligió).
+function autoName(list) {
+  for (const rear of [false, true]) {
+    const bs = list.filter(i => i.kind === 'beam' && !!i.rear === rear).sort((a, b) => b.pos - a.pos);
+    bs.forEach((b, i) => {
+      if (!b.mid) b.mid = b.type === 'v7' ? 'v7' : 'v10';
+      if (bs.length === 1) b.type = b.pos > S.N / 2 ? 'termino' : 'inicio';
+      else b.type = i === 0 ? 'termino' : i === bs.length - 1 ? 'inicio' : b.mid;
+    });
+  }
 }
 function firstFreePos(type, rear) {
   for (let p = posMax(type); p >= posMin(type); p--) if (canPlaceBeam(type, p, undefined, rear)) return p;
@@ -626,6 +665,7 @@ function geometry(W, H, N, withTable, extra) {
 function buildSVG(W, H, interactive) {
   const N = S.N;
   const items = preview ? [...S.items, preview] : S.items;
+  autoName(items);
   const g = geometry(W, H, N, S.opts.table, 0);
   const out = [];
   const u = g.u;
@@ -635,10 +675,10 @@ function buildSVG(W, H, interactive) {
 
   // Números azules de perforación
   // números resaltados: perforación de cada viga y ranuras donde se ancla cada aditamento
-  const occupiedTops = new Set(beams().map(b => b.pos));
+  const occupiedTops = new Set(beams().filter(b => !b.rear).map(b => b.pos));
+  const rearTops = new Set(beams().filter(b => b.rear).map(b => b.pos));
   for (const it of S.items) {
     if (it.kind === 'bandeja') occupiedTops.add(it.top);        // charola: su primer anclaje
-    if (it.kind === 'pallet') occupiedTops.add(it.bottom);      // viga + tarima: donde va su viga
   }
   const fsNum = clamp(u * 0.74, 5, 15);
   for (let p = 1; p <= N; p++) {
@@ -646,6 +686,11 @@ function buildSVG(W, H, interactive) {
     const hot = interactive && occupiedTops.has(p);
     if (hot) out.push(`<rect x="${f(g.upL - 34)}" y="${f(g.slotTop(p) + u * 0.06)}" width="30" height="${f(u * 0.88)}" rx="3" fill="#f2d600"/>`);
     out.push(`<text x="${f(g.upL - 7)}" y="${f(y)}" text-anchor="end" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${f(fsNum)}" fill="${hot ? '#1d2126' : P.num}">${p}</text>`);
+    // numeración de la derecha: el highlight rojo marca las vigas traseras
+    const xr = g.upR + g.upW;
+    const hotR = interactive && rearTops.has(p);
+    if (hotR) out.push(`<rect x="${f(xr + 4)}" y="${f(g.slotTop(p) + u * 0.06)}" width="30" height="${f(u * 0.88)}" rx="3" fill="#e53935"/>`);
+    out.push(`<text x="${f(xr + 7)}" y="${f(y)}" text-anchor="start" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${f(fsNum)}" fill="${hotR ? '#ffffff' : P.num}">${p}</text>`);
   }
 
   // Parantes (uprights) con perforaciones
@@ -679,7 +724,7 @@ function buildSVG(W, H, interactive) {
   // Fondos: detrás de todo
   out.push(`<defs><pattern id="perf" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.8" fill="#000000" fill-opacity="0.6"/></pattern></defs>`);
   for (const it of items.filter(i => isFondo(i.kind))) out.push(rangeSVG(it, g, interactive));
-  // Vigas traseras (al 70%)
+  // Vigas traseras (al 50%)
   for (const it of items.filter(i => i.kind === 'beam' && i.rear)) out.push(beamSVG(it, g, interactive));
   // Góndola de 2.50 m: soporte central con ranuras rectangulares
   if (isGondola() && !oneCol()) {
@@ -786,11 +831,11 @@ function beamSVG(it, g, interactive) {
   const t = TYPES[it.type];
   const u = g.u;
   const h = (t.cm / 7) * 0.92 * u;
-  const y = g.slotTop(it.pos) + u / 2 - h / 2;   // centrada en el agujero del medio
+  const y = g.slotTop(it.pos - 1) + u / 2 - h / 2;   // centrada en el agujero del medio del conector
   const x1 = g.innerL, x2 = g.innerR, w = x2 - x1;
   const { isSel, isPrev, bad } = stateOf(it);
   const parts = [];
-  const op = (drag && drag.id === it.id && drag.removing) ? ' opacity="0.4"' : it.rear ? ' opacity="0.7"' : isPrev ? ' opacity="0.65"' : '';
+  const op = (drag && drag.id === it.id && drag.removing) ? ' opacity="0.4"' : it.rear ? ' opacity="0.5"' : isPrev ? ' opacity="0.65"' : '';
   parts.push(`<g${interactive && !isPrev ? ` data-id="${it.id}"` : ''}${op}>`);
   parts.push(connectorSVG(g, it.pos, t.up));
   const yellow = S.opts.rackColor === 'amarillo';
@@ -798,6 +843,11 @@ function beamSVG(it, g, interactive) {
   const sw = bad || isSel ? 3 : 1;
   parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${rc().beam}" stroke="${stroke}" stroke-width="${sw}"/>`);
   parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(Math.max(1, h * 0.12))}" fill="${rc().beamTop}"/>`);
+  // tarima: franja café apoyada directo sobre la viga
+  if (it.acc === 'tarima') {
+    const th = Math.max(2.2, u * 0.32);
+    parts.push(`<rect x="${f(x1 + 2)}" y="${f(y - th)}" width="${f(w - 4)}" height="${f(th)}" fill="#9a6a3a" stroke="#5e3d1d" stroke-width="1"/>`);
+  }
   // arista del perfil, como en la viga real
   parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.22)}" x2="${f(x2)}" y2="${f(y + h * 0.22)}" stroke="${rc().beamTop}" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
   parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.82)}" x2="${f(x2)}" y2="${f(y + h * 0.82)}" stroke="${rc().beamStroke}" stroke-opacity="0.5" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
@@ -808,8 +858,8 @@ function beamSVG(it, g, interactive) {
     // etiqueta con la perforación
     const pw = 26, ph = Math.max(10, Math.min(h * 0.8, 16));
     const px = x2 - pw - 6, py = y + (h - ph) / 2;
-    parts.push(`<rect x="${f(px)}" y="${f(py)}" width="${pw}" height="${f(ph)}" rx="4" fill="${bad ? '#c62828' : '#f2d600'}"/>`);
-    parts.push(`<text x="${f(px + pw / 2)}" y="${f(py + ph / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="${f(ph * 0.7)}" fill="${bad ? '#fff' : '#1d2126'}">${it.pos}</text>`);
+    parts.push(`<rect x="${f(px)}" y="${f(py)}" width="${pw}" height="${f(ph)}" rx="4" fill="${bad ? '#c62828' : it.rear ? '#e53935' : '#f2d600'}"/>`);
+    parts.push(`<text x="${f(px + pw / 2)}" y="${f(py + ph / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="${f(ph * 0.7)}" fill="${bad || it.rear ? '#fff' : '#1d2126'}">${it.pos}</text>`);
   }
   parts.push('</g>');
   return parts.join('');
@@ -923,7 +973,7 @@ function selectionOverlay(g) {
   if (!it || (drag && drag.removing)) return '';
   if (it.kind === 'beam') {
     const t = TYPES[it.type];
-    const h = (t.cm / 7) * 0.92 * g.u, y = g.slotTop(it.pos) + g.u / 2 - h / 2;
+    const h = (t.cm / 7) * 0.92 * g.u, y = g.slotTop(it.pos - 1) + g.u / 2 - h / 2;
     return `<g data-id="${it.id}"><rect x="${f(g.innerL)}" y="${f(y)}" width="${f(g.innerR - g.innerL)}" height="${f(h)}" fill="transparent"/></g>`
       + (drag ? '' : itemTools(g, g.innerR, y, y + h));
   }
@@ -1349,9 +1399,9 @@ function render(forceProps) {
   svg.innerHTML = inner;
   renderProps(forceProps);
   document.getElementById('secBeams').hidden = isGondola();
-  document.getElementById('secRear').hidden = isGondola();
-  document.getElementById('gondolaHint').hidden = !isGondola();
   syncWidthLock();
+  document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.largo)} / ${esc(S.meta.alto)}</b> cm · ${S.N} perf. × ${String(pitchCm()).replace(/0$/, '')} cm`;
+  document.querySelectorAll('#ladoSeg [data-lado]').forEach(b => b.classList.toggle('on', b.dataset.lado === norm(S.meta.lado)));
   renderSaved();
   document.getElementById('btnUndo').disabled = !undoStack.length;
   document.getElementById('btnRedo').disabled = !redoStack.length;
@@ -1368,15 +1418,11 @@ const palette = document.querySelector('aside.left');
 function buildPalette() {
   document.getElementById('paletteBeams').innerHTML = TYPE_ORDER.map(k => {
     const t = TYPES[k];
-    return `<div class="pal-item" data-kind="beam" data-type="${k}"><div class="pal-swatch beam" style="height:${t.cm === 10 ? 14 : 10}px"></div><div><b>${esc(t.short)}</b><small>${t.cm} cm · ${t.slots} perf.</small></div></div>`;
-  }).join('');
-  document.getElementById('paletteRear').innerHTML = ['termino'].map(k => {
-    const t = TYPES[k];
-    return `<div class="pal-item" data-kind="beam" data-type="${k}" data-rear="1"><div class="pal-swatch beam rear" style="height:${t.cm === 10 ? 14 : 10}px"></div><div><b>${esc(t.short)} trasera</b><small>${t.cm} cm · ${t.slots} perf.</small></div></div>`;
+    return `<div class="pal-item" data-kind="beam" data-type="${k}" title="${t.cm} cm · ${t.slots} perf."><div class="pal-swatch beam" style="height:${t.cm === 10 ? 14 : 10}px"></div><div><b>${esc(t.short)}</b><small>${t.cm} cm · ${t.slots} perf.</small></div></div>`;
   }).join('');
   document.getElementById('paletteAcc').innerHTML = KIND_ORDER.map(k => {
     const K = KINDS[k];
-    return `<div class="pal-item" data-kind="${k}"><div class="pal-swatch ${k}"></div><div><b>${esc(K.palName || K.name)}</b><small>${esc(K.palSub || K.sub)}</small></div></div>`;
+    return `<div class="pal-item" data-kind="${k}" title="${esc(K.palSub || K.sub)}"><div class="pal-swatch ${k}"></div><div><b>${esc(K.palName || K.name)}</b><small>${esc(K.palSub || K.sub)}</small></div></div>`;
   }).join('');
 }
 
@@ -1398,7 +1444,7 @@ function insideRack(e) {
 function makePreview(kind, type, v, rear) {
   if (kind === 'beam') {
     const t = TYPES[type];
-    const pos = clamp(Math.ceil(v), posMin(type), posMax(type));
+    const pos = clamp(Math.ceil(v) + 1, posMin(type), posMax(type));
     return { id: -1, kind, type, pos, ...(rear ? { rear: true } : {}), invalid: !canPlaceBeam(type, pos, undefined, rear) };
   }
   const h = Math.min(KINDS[kind].h, maxTop(kind)) - 1;
@@ -1664,11 +1710,17 @@ function renderProps(force) {
       <p class="sel-title"><span>${esc(t.name)}${it.rear ? ' (trasera)' : ''}</span>${SEL_ICONS}</p>
       <div class="fields">
         <label class="full">Tipo
-          <select data-prop="type"${it.rear ? ' disabled title="Las vigas traseras son siempre de término 10"' : ''}>${TYPE_ORDER.map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPES[k].name)}</option>`).join('')}</select>
+          ${it.type === 'termino' || it.type === 'inicio'
+            ? `<input value="${esc(t.name)}" disabled title="La viga más alta es de término y la más baja de inicio">`
+            : `<select data-prop="type">${['v7', 'v10'].map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPES[k].name)}</option>`).join('')}</select>`}
         </label>
+        <p class="hint full" style="margin:0">El nombre cambia solo: arriba de todas es de término y abajo de todas es de inicio.</p>
         <label>Perforación <input data-prop="pos" type="number" min="${posMin(it.type)}" max="${posMax(it.type)}" step="1" value="${it.pos}"></label>
-        <label>Conector <input value="${it.pos - 1} – ${it.pos + 1}" disabled title="Agujeros del conector; la viga va en el del medio"></label>
-        ${it.type === 'termino' ? `<label class="check full" style="flex-direction:row"><input data-prop="rear" type="checkbox"${it.rear ? ' checked' : ''}> Viga trasera (70% opacidad)</label>` : ''}
+        <label>Conector <input value="${it.pos} – ${it.pos - 2}" disabled title="Agujeros del conector; la viga va en el del medio"></label>
+        <div class="full" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Sobre la viga
+          <div class="seg seg-full">${[['', 'Nada'], ['tarima', 'Tarima']].map(([k, n]) => `<button type="button" title="${n}" data-acc="${k}" class="${(it.acc || '') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+        </div>
+        <label class="check full" style="flex-direction:row"><input data-prop="rear" type="checkbox"${it.rear ? ' checked' : ''}> Convertir en viga trasera (50% opacidad)</label>
       </div>
       <div class="row" style="margin-top:10px">
         <button data-act="up">▲ Subir</button><button data-act="down">▼ Bajar</button>
@@ -1747,7 +1799,7 @@ propsEl.addEventListener('change', e => {
     if (prop === 'type') {
       const pos = clamp(it.pos, posMin(raw), posMax(raw));
       if (!canPlaceBeam(raw, pos, it.id, it.rear)) { flash('Ese tipo no cabe en esa posición.', true); render(true); return; }
-      it.type = raw; it.pos = pos;
+      it.type = raw; it.mid = raw; it.pos = pos;
     } else if (prop === 'pos') {
       const pos = clamp(Math.round(+raw || 0), posMin(it.type), posMax(it.type));
       if (!canPlaceBeam(it.type, pos, it.id, it.rear)) { flash('Choca con otra viga.', true); render(true); return; }
@@ -1792,6 +1844,15 @@ propsEl.addEventListener('click', e => {
     inp.value = v;
     propBefore = snapshot();
     inp.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
+  const accBtn = e.target.closest('[data-acc]');
+  if (accBtn) {
+    const it = sel != null ? byId(sel) : null;
+    if (!it || (it.acc || '') === accBtn.dataset.acc) return;
+    const before = snapshot();
+    if (accBtn.dataset.acc) it.acc = accBtn.dataset.acc; else delete it.acc;
+    pushHistory(before); save(); render(true);
     return;
   }
   const trayBtn = e.target.closest('[data-tray]');
@@ -1847,10 +1908,10 @@ function syncInputs() {
 function syncWidthLock() {
   const selW = document.querySelector('select[data-meta="largo"]');
   const g = S.opts.rackType === 'gondola';
-  if (g && S.meta.largo !== '122') S.meta.largo = '122';
+  if (g && S.meta.largo !== '122') { S.meta.largo = '122'; S.meta.rack = rackCodeOf(S.meta); }
   selW.value = S.meta.largo;
   selW.disabled = g;
-  selW.title = g ? 'La góndola solo existe de 1.22 m' : '';
+  selW.title = g ? 'La góndola solo existe de 122 cm' : 'Ancho en cm';
 }
 function bindInput(el, apply) {
   el.addEventListener('focus', () => { inputBefore = snapshot(); });
@@ -1863,8 +1924,9 @@ function bindInput(el, apply) {
     save(); render();
   });
 }
-document.querySelectorAll('[data-meta]').forEach(el => bindInput(el, e => {
+document.querySelectorAll('[data-meta]:not([data-meta="alto"])').forEach(el => bindInput(el, e => {
   S.meta[e.dataset.meta] = e.value;
+  S.meta.rack = rackCodeOf(S.meta);
   // al cambiar el ancho, los fondos de 120 cm pasan a 1 columna (1.22 m) o 2 columnas (2.50 m)
   if (e.dataset.meta === 'largo') for (const it of S.items) if (isFondo(it.kind)) it.cols = oneCol() ? 1 : 2;
 }));
@@ -1873,20 +1935,32 @@ bindInput(document.getElementById('selRackColor'), e => {
   S.opts.rackColor = e.value;
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
 });
+// Cambiar perforaciones recalcula el alto, y cambiar el alto recalcula las perforaciones
+function setN(n) {
+  n = clamp(Math.round(n), 10, 120);
+  S.N = n;
+  // reubicar piezas que quedan fuera
+  for (const it of S.items) {
+    if (it.kind === 'beam') it.pos = clamp(it.pos, posMin(it.type, n), posMax(it.type, n));
+    else { it.top = clamp(it.top, 1, n); it.bottom = clamp(it.bottom, 1, it.top); }
+  }
+  S.meta.alto = altoFor(n);
+  S.meta.rack = rackCodeOf(S.meta);
+}
 (() => {
   const el = document.getElementById('inpN');
-  el.addEventListener('focus', () => { inputBefore = snapshot(); });
+  const alto = document.querySelector('[data-meta="alto"]');
+  for (const inp of [el, alto]) inp.addEventListener('focus', () => { inputBefore = snapshot(); });
   el.addEventListener('change', () => {
-    const n = clamp(Math.round(+el.value || 48), 10, 120);
     const before = inputBefore || snapshot();
-    S.N = n;
-    // reubicar piezas que quedan fuera
-    for (const it of S.items) {
-      if (it.kind === 'beam') it.pos = clamp(it.pos, posMin(it.type, n), posMax(it.type, n));
-      else { it.top = clamp(it.top, 1, n); it.bottom = clamp(it.bottom, 1, it.top); }
-    }
-    el.value = n;
-    pushHistory(before); save(); render(true);
+    setN(+el.value || 48);
+    pushHistory(before); syncInputs(); save(); render(true);
+  });
+  alto.addEventListener('change', () => {
+    const before = inputBefore || snapshot();
+    const cm = +alto.value;
+    setN(cm > 0 ? cm / pitchCm() : S.N);
+    pushHistory(before); syncInputs(); save(); render(true);
   });
 })();
 
@@ -1896,8 +1970,7 @@ document.querySelectorAll('[data-model]').forEach(btn => btn.addEventListener('c
   const m = modelState(btn.dataset.model);
   S.N = m.N;
   S.items = m.items;
-  S.meta.rack = m.meta.rack;
-  S.meta.largo = m.meta.largo;
+  for (const k of ['fondo', 'largo', 'alto', 'rack']) S.meta[k] = m.meta[k];
   S.opts.rackType = m.opts.rackType;
   nextId = Math.max(0, ...S.items.map(i => i.id)) + 1;
   sel = null;
@@ -1999,7 +2072,8 @@ function storeSaved(list) {
 }
 const norm = v => String(v ?? '').trim();
 const rackKey = m => [m.pasillo, m.lado, m.metro].map(v => norm(v).toUpperCase()).join('|');
-const rackName = m => `Pasillo ${norm(m.pasillo)} · Lado ${norm(m.lado)} · Metro ${norm(m.metro)}`;
+const ladoName = l => norm(l).toUpperCase() === 'CABECERA' ? 'Cabecera' : `Lado ${norm(l)}`;
+const rackName = m => `Pasillo ${norm(m.pasillo)} · ${ladoName(m.lado)} · Metro ${norm(m.metro)}`;
 const natural = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
 function fmtDate(t) {
   try { return new Date(t).toLocaleDateString('es', { day: '2-digit', month: 'short' }); } catch (e) { return ''; }
@@ -2014,7 +2088,7 @@ function thumbSVG(state, cacheKey) {
   try {
     const d = defaultState();
     const N = state.N || d.N;
-    S = { N, meta: { ...d.meta, ...state.meta }, opts: { ...d.opts, ...state.opts, table: false }, items: (state.items || []).map(it => normalizeItem(JSON.parse(JSON.stringify(it)), N)) };
+    S = { N, meta: mergeMeta(state.meta), opts: { ...d.opts, ...state.opts, table: false }, items: (state.items || []).map(it => normalizeItem(JSON.parse(JSON.stringify(it)), N)) };
     sel = null; preview = null;
     const W = 600, H = 800;
     out = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${buildSVG(W, H, false).inner}</svg>`;
@@ -2049,11 +2123,12 @@ function renderBrowser(list) {
   const q = norm(document.getElementById('qSearch').value);
   const qr = document.getElementById('qResults');
   if (q) {
-    const tok = q.toUpperCase().replace(/[PLM]/g, ' ').split(/[\s,\-\/·]+/).filter(Boolean);
+    const tok = q.toUpperCase().replace(/CABECERA|CAB/g, ' CABECERA ').replace(/(^|\s)[PLM](?=\d)/g, ' ').split(/[\s,\-\/·]+/).filter(Boolean)
+      .map((t, i) => (i === 1 && t.startsWith('C')) ? 'CABECERA' : t);
     const hits = list.filter(e => [e.pasillo, e.lado, e.metro].every((v, i) => !tok[i] || norm(v).toUpperCase() === tok[i]))
       .sort((a, b) => natural(a.pasillo, b.pasillo) || natural(a.lado, b.lado) || natural(a.metro, b.metro));
     qr.innerHTML = hits.length
-      ? hits.slice(0, 6).map(e => `<button type="button" class="qcard" data-pick="${esc(e.key)}"><span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>P${esc(e.pasillo)} · L${esc(e.lado)} · M${esc(e.metro)}</button>`).join('')
+      ? hits.slice(0, 6).map(e => `<button type="button" class="qcard" data-pick="${esc(e.key)}"><span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>P${esc(e.pasillo)} · ${norm(e.lado).toUpperCase() === 'CABECERA' ? 'Cab.' : 'L' + esc(e.lado)} · M${esc(e.metro)}</button>`).join('')
         + (hits.length > 6 ? `<p class="hint" style="grid-column:1/-1;margin:0">y ${hits.length - 6} más. Escribe lado y metro para afinar.</p>` : '')
       : `<p class="hint" style="grid-column:1/-1;margin:0">No hay racks guardados con esos datos.</p>`;
   } else qr.innerHTML = '';
@@ -2068,7 +2143,7 @@ function renderBrowser(list) {
   const sides = [...new Set(inAisle.map(e => e.lado))].sort(natural);
   if (browse.pasillo && !sides.includes(browse.lado)) browse.lado = sides[0] || null;
   document.getElementById('sideTabs').innerHTML = browse.pasillo
-    ? sides.map(l => `<button type="button" class="${l === browse.lado ? 'on' : ''}" data-side-tab="${esc(l)}">Lado ${esc(l)}</button>`).join('') : '';
+    ? sides.map(l => `<button type="button" class="${l === browse.lado ? 'on' : ''}" data-side-tab="${esc(l)}">${esc(ladoName(l))}</button>`).join('') : '';
   const here = inAisle.filter(e => e.lado === browse.lado);
   const nums = here.map(e => parseInt(e.metro, 10)).filter(n => !isNaN(n));
   const byMetro = new Map(here.map(e => [norm(e.metro), e]));
@@ -2090,7 +2165,7 @@ function renderBrowser(list) {
   card.hidden = !e;
   if (e) {
     card.innerHTML = `<span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>
-      <div><h3>Pasillo ${esc(e.pasillo)} · Lado ${esc(e.lado)} · Metro ${esc(e.metro)}</h3>
+      <div><h3>Pasillo ${esc(e.pasillo)} · ${esc(ladoName(e.lado))} · Metro ${esc(e.metro)}</h3>
         <div class="meta">${esc((e.state.meta && e.state.meta.bays) ? 'Bays ' + e.state.meta.bays + ' · ' : '')}Guardado ${esc(fmtDate(e.savedAt))}${e.key === cur ? ' · abierto' : ''}</div>
         <div class="row"><button type="button" class="primary" data-open="${esc(e.key)}">Abrir</button><button type="button" class="danger${delArmed === e.key ? ' armed' : ''}" data-del="${esc(e.key)}">${delArmed === e.key ? '¿Borrar?' : 'Borrar'}</button></div>
       </div>`;
@@ -2128,7 +2203,7 @@ function openSaved(key) {
   const d = defaultState();
   const st = e.state || {};
   const N = st.N || d.N;
-  S = { N, meta: { ...d.meta, ...st.meta }, opts: { ...d.opts, ...st.opts }, items: (st.items || []).map(it => normalizeItem({ ...it }, N)) };
+  S = { N, meta: mergeMeta(st.meta), opts: { ...d.opts, ...st.opts }, items: (st.items || []).map(it => normalizeItem({ ...it }, N)) };
   nextId = Math.max(0, ...S.items.map(it => it.id)) + 1;
   sel = null;
   pushHistory(before); syncInputs(); save(); render(true);
@@ -2158,7 +2233,15 @@ document.getElementById('searchSec').addEventListener('click', ev => {
 });
 document.getElementById('qSearch').addEventListener('input', () => renderBrowser());
 
-// botones − / + de pasillo, lado, metro y bays
+// lado del pasillo: 1, 2 o Cabecera
+document.getElementById('ladoSeg').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-lado]');
+  if (!b || norm(S.meta.lado) === b.dataset.lado) return;
+  const before = snapshot();
+  S.meta.lado = b.dataset.lado;
+  pushHistory(before); save(); render();
+});
+// botones − / + de pasillo, metro y bays
 document.getElementById('saveFields').addEventListener('click', ev => {
   const b = ev.target.closest('[data-mstep]');
   if (!b) return;
