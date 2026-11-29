@@ -344,7 +344,7 @@
         <label>Largo (cm)
           <select data-meta="largo" title="Ancho en cm"><option value="122">122</option><option value="250">250</option></select>
         </label>
-        <label>Alto (cm) <input data-meta="alto" type="number" min="1" step="1" inputmode="numeric" title="Altura en cm"></label>
+        <label>Alto (cm) <input data-meta="alto" type="number" min="1" step="1" inputmode="numeric" title="Cada perforación mide 7.62 cm (3 pulgadas)"></label>
       </div>
       <p class="rack-code" id="rackCode"></p>
       <div class="fields">
@@ -442,6 +442,10 @@ const STORE_KEY = 'editorVigas.v1';
 // Medida del rack: Fondo / Largo / Alto en cm (profundidad x ancho x altura)
 const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/122/365' };
 const rackCodeOf = m => `${m.fondo}/${m.largo}/${m.alto}`;
+// Alto según perforaciones: cada gota del rack mide 7.62 cm (3 pulgadas). 48 gotas = 365 cm.
+// La góndola (ranuras) conserva su paso de 7.5 cm: 24 ranuras = 180 cm.
+const pitchCm = () => S.opts.rackType === 'gondola' ? 7.5 : 7.62;
+const altoFor = n => String(Math.floor(n * pitchCm() + 1e-6));
 // Junta los datos guardados con los de fábrica. Los guardados antes traían "rack" como fondo/alto/largo.
 function mergeMeta(raw) {
   const m = { ...DEFAULT_META, ...(raw || {}) };
@@ -1396,7 +1400,7 @@ function render(forceProps) {
   renderProps(forceProps);
   document.getElementById('secBeams').hidden = isGondola();
   syncWidthLock();
-  document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.largo)} / ${esc(S.meta.alto)}</b> cm`;
+  document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.largo)} / ${esc(S.meta.alto)}</b> cm · ${S.N} perf. × ${String(pitchCm()).replace(/0$/, '')} cm`;
   document.querySelectorAll('#ladoSeg [data-lado]').forEach(b => b.classList.toggle('on', b.dataset.lado === norm(S.meta.lado)));
   renderSaved();
   document.getElementById('btnUndo').disabled = !undoStack.length;
@@ -1920,7 +1924,7 @@ function bindInput(el, apply) {
     save(); render();
   });
 }
-document.querySelectorAll('[data-meta]').forEach(el => bindInput(el, e => {
+document.querySelectorAll('[data-meta]:not([data-meta="alto"])').forEach(el => bindInput(el, e => {
   S.meta[e.dataset.meta] = e.value;
   S.meta.rack = rackCodeOf(S.meta);
   // al cambiar el ancho, los fondos de 120 cm pasan a 1 columna (1.22 m) o 2 columnas (2.50 m)
@@ -1931,20 +1935,32 @@ bindInput(document.getElementById('selRackColor'), e => {
   S.opts.rackColor = e.value;
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
 });
+// Cambiar perforaciones recalcula el alto, y cambiar el alto recalcula las perforaciones
+function setN(n) {
+  n = clamp(Math.round(n), 10, 120);
+  S.N = n;
+  // reubicar piezas que quedan fuera
+  for (const it of S.items) {
+    if (it.kind === 'beam') it.pos = clamp(it.pos, posMin(it.type, n), posMax(it.type, n));
+    else { it.top = clamp(it.top, 1, n); it.bottom = clamp(it.bottom, 1, it.top); }
+  }
+  S.meta.alto = altoFor(n);
+  S.meta.rack = rackCodeOf(S.meta);
+}
 (() => {
   const el = document.getElementById('inpN');
-  el.addEventListener('focus', () => { inputBefore = snapshot(); });
+  const alto = document.querySelector('[data-meta="alto"]');
+  for (const inp of [el, alto]) inp.addEventListener('focus', () => { inputBefore = snapshot(); });
   el.addEventListener('change', () => {
-    const n = clamp(Math.round(+el.value || 48), 10, 120);
     const before = inputBefore || snapshot();
-    S.N = n;
-    // reubicar piezas que quedan fuera
-    for (const it of S.items) {
-      if (it.kind === 'beam') it.pos = clamp(it.pos, posMin(it.type, n), posMax(it.type, n));
-      else { it.top = clamp(it.top, 1, n); it.bottom = clamp(it.bottom, 1, it.top); }
-    }
-    el.value = n;
-    pushHistory(before); save(); render(true);
+    setN(+el.value || 48);
+    pushHistory(before); syncInputs(); save(); render(true);
+  });
+  alto.addEventListener('change', () => {
+    const before = inputBefore || snapshot();
+    const cm = +alto.value;
+    setN(cm > 0 ? cm / pitchCm() : S.N);
+    pushHistory(before); syncInputs(); save(); render(true);
   });
 })();
 
