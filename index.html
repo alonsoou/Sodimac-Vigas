@@ -163,9 +163,6 @@
   .stepper button:last-child { border-radius: 0 7px 7px 0; }
   .stepper input { text-align: center; border-radius: 0; border-left: none; border-right: none; font-size: 16px; font-weight: 700; color: var(--ink); -moz-appearance: textfield; }
   .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-  .model-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; }
-  .model-btn .thumb { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
-  .model-btn .thumb svg { width: 100%; height: 100%; display: block; }
   .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
   .pal-item b { display: block; font-size: 13px; }
   .pal-item small { color: var(--muted); }
@@ -273,8 +270,8 @@
       <h2>Modelos de ejemplo</h2>
       <p class="hint">Carga el modelo y ajústalo. Se puede deshacer.</p>
       <div class="models">
-        <button data-model="default" class="model-btn"><span class="thumb" id="thumbDefault"></span><span>Rack Default</span></button>
-        <button data-model="gondola" class="model-btn"><span class="thumb" id="thumbGondola"></span><span>Góndola</span></button>
+        <button data-model="default">Rack Default</button>
+        <button data-model="gondola">Góndola</button>
       </div>
     </section>
     <section class="sec-pal" id="secBeams">
@@ -322,9 +319,6 @@
         <label>Perforaciones <input id="inpN" type="number" min="10" max="120" step="1"></label>
         <label class="full">Color del rack
           <select id="selRackColor"><option value="gris">Gris</option><option value="amarillo">Amarillo</option></select>
-        </label>
-        <label class="full">Tipo de parante
-          <select id="selRackType"><option value="rack">Rack (gotas)</option><option value="gondola">Góndola (ranuras rectangulares)</option></select>
         </label>
       </div>
     </section>
@@ -560,7 +554,7 @@ function drawPal(interactive) {
 
 // 1.22 m se dibuja más angosto que 2.50 m, centrado (proporción visual, no a escala)
 const oneCol = () => String(S.meta.largo).trim() !== '250';
-const rackWidthFactor = () => (oneCol() && S.opts.rackType !== 'gondola') ? 0.62 : 1;   // la góndola (180 cm) es más baja, se dibuja a todo el ancho
+const rackWidthFactor = () => oneCol() ? 0.62 : 1;
 
 function geometry(W, H, N, withTable, extra) {
   const tableH = withTable ? 74 : 0;
@@ -569,7 +563,7 @@ function geometry(W, H, N, withTable, extra) {
   const floorY = H - 16 - tableH - tableGap - 12;
   const T = N + (extra || 0);
   const u = (floorY - topY) / T;
-  const upW = S.opts.rackType === 'gondola' ? 12 : 22;   // la góndola tiene el parante más delgado
+  const upW = S.opts.rackType === 'gondola' ? 16 : 22;   // la góndola tiene el parante más delgado
   const innerFull = W - 2 * 52 - 2 * upW;
   const innerW = innerFull * rackWidthFactor();
   const upL = 52 + (innerFull - innerW) / 2, upR = upL + upW + innerW;
@@ -606,21 +600,16 @@ function buildSVG(W, H, interactive) {
   const upTop = g.slotTop(N) - 4;
   for (const x of [g.upL, g.upR]) {
     out.push(`<rect x="${x}" y="${f(upTop)}" width="${g.upW}" height="${f(g.floorY - upTop)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="1"/>`);
-    // cara frontal: arista central y una columna de gotas con un barreno redondo entre cada una
-    const cx = x + g.upW / 2;
+    // cara frontal: aristas y dos filas verticales de perforaciones (gotas en rack, ranuras en góndola)
+    const cols = holeCols(g, x);
     out.push(`<line x1="${f(x + 3)}" y1="${f(upTop)}" x2="${f(x + 3)}" y2="${f(g.floorY)}" stroke="${rc().upStroke}" stroke-opacity="0.45" stroke-width="1"/>`);
     out.push(`<line x1="${f(x + g.upW - 3)}" y1="${f(upTop)}" x2="${f(x + g.upW - 3)}" y2="${f(g.floorY)}" stroke="${rc().upStroke}" stroke-opacity="0.45" stroke-width="1"/>`);
-    const { hw, hh } = dropDims(u);
-    const rr = Math.max(0.7, Math.min(2, u * 0.11));
-    let drops = '', rounds = '';
+    let drops = '';
     for (let p = 1; p <= N; p++) {
       const top = g.slotTop(p);
-      drops += holePath(cx, top, u);
-      if (isGondola()) continue;   // la góndola solo lleva ranuras rectangulares
-      const ry = top + u * 0.86;
-      rounds += `M${f(cx - rr)} ${f(ry)}a${f(rr)} ${f(rr)} 0 1 0 ${f(rr * 2)} 0a${f(rr)} ${f(rr)} 0 1 0 ${f(-rr * 2)} 0`;
+      for (const cx of cols) drops += holePath(cx, top, u);
     }
-    out.push(`<path d="${drops}${rounds}" fill="${rc().hole}"/>`);
+    out.push(`<path d="${drops}" fill="${rc().hole}"/>`);
     out.push(`<rect x="${x - 10}" y="${f(g.floorY - 4)}" width="${g.upW + 20}" height="5" fill="${rc().foot}"/>`);
   }
   if (isGondola()) {
@@ -678,11 +667,15 @@ const isGondola = () => S.opts.rackType === 'gondola';
 function holePath(cx, top, u) {
   const { hw, hh } = dropDims(u);
   if (!isGondola()) return dropPath(cx, top + u * 0.06, hw, hh);
-  const w = Math.max(2.4, hw * 0.5), h = hh * 0.9, y = top + u * 0.08;
+  const { w, h, y } = slotRect(top, u);
   return `M${f(cx - w / 2)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}Z`;
 }
+function slotRect(top, u) { return { w: 2.8, h: Math.max(2.2, u * 0.6), y: top + u * 0.12 }; }
+// las dos filas verticales de perforaciones de un parante; la "interior" es la que mira al hueco del rack
+function holeCols(g, x) { return [x + g.upW * 0.3, x + g.upW * 0.7]; }
+function innerCol(g, side) { return side === 'L' ? holeCols(g, g.upL)[1] : holeCols(g, g.upR)[0]; }
 // medidas de la gota del parante, compartidas por el parante y el conector
-function dropDims(u) { return { hw: Math.min(9, Math.max(3.5, u * 0.62)), hh: Math.max(2.4, u * 0.66) }; }
+function dropDims(u) { return { hw: Math.min(6.2, Math.max(3, u * 0.5)), hh: Math.max(2.4, u * 0.66) }; }
 
 function stateOf(it) {
   const isSel = it.id === sel;
@@ -701,9 +694,10 @@ function connectorSVG(g, pos, up) {
   const { hw, hh } = dropDims(u);
   const R = Math.min(hw / 2, hh * 0.36), r0 = R * 0.42;
   const pr = Math.max(1, r0 * 1.15);                     // perno del tamaño de la parte angosta
+  const cL = innerCol(g, 'L'), cR = innerCol(g, 'R');
   const sides = [
-    { cx: g.upL + g.upW / 2, x1: g.upL + g.upW / 2 - hw / 2 - 3, x2: g.innerL + 4 },
-    { cx: g.upR + g.upW / 2, x1: g.innerR - 4, x2: g.upR + g.upW / 2 + hw / 2 + 3 },
+    { cx: cL, x1: cL - hw / 2 - 2.5, x2: g.innerL + 4 },
+    { cx: cR, x1: g.innerR - 4, x2: cR + hw / 2 + 2.5 },
   ];
   for (const sd of sides) {
     const pcx = sd.cx;
@@ -716,8 +710,8 @@ function connectorSVG(g, pos, up) {
       if (!has(k)) continue;
       if (isGondola()) {
         // en la góndola la uña del conector entra en la ranura y queda abajo
-        const w = Math.max(2.4, hw * 0.5) * 0.7, lh = Math.max(1.4, u * 0.22);
-        out.push(`<rect x="${f(pcx - w / 2)}" y="${f(g.slotTop(top - k) + u * 0.08 + hh * 0.9 - lh)}" width="${f(w)}" height="${f(lh)}" fill="${rc().conn}" stroke="${rc().connStroke}" stroke-width="0.6"/>`);
+        const sr = slotRect(g.slotTop(top - k), u), lh = Math.max(1.4, u * 0.22);
+        out.push(`<rect x="${f(pcx - sr.w * 0.35)}" y="${f(sr.y + sr.h - lh)}" width="${f(sr.w * 0.7)}" height="${f(lh)}" fill="${rc().conn}" stroke="${rc().connStroke}" stroke-width="0.6"/>`);
         continue;
       }
       // el perno baja y se traba en la parte angosta de la gota
@@ -791,12 +785,51 @@ function rangeSVG(it, g, interactive) {
   if (it.kind === 'tray') parts.push(trayShapes(it, x1, x2, y1, y2, u));
   if (it.kind === 'dtray') parts.push(dtrayShapes(it, x1, x2, y1, y2, u));
   if (it.kind === 'hbasket') parts.push(hbasketShapes(it, x1, x2, y1, y2, u));
+  if (isGondola()) parts.push(hangHooks(it, g));
   if (interactive && (isSel || bad)) {
     parts.push(`<rect x="${f(x1 - 2)}" y="${f(y1 - 2)}" width="${f(x2 - x1 + 4)}" height="${f(y2 - y1 + 4)}" fill="none" stroke="${bad ? '#c62828' : '#f2d600'}" stroke-width="3" pointer-events="none"/>`);
   }
   parts.push(rangeTag(it, interactive, isPrev, x2, y1, y2));
   parts.push('</g>');
   return parts.join('');
+}
+
+// Ganchos de un aditamento de góndola: desde el borde de la pieza hasta la ranura interior de cada parante,
+// metidos en la ranura de las perforaciones donde cuelga.
+const HANG_SLOTS = {
+  bandeja: it => [it.top],
+  barra: it => [it.top],
+  barraad: it => [it.top],
+  panel: it => [it.top, it.bottom + 1],
+  board: it => [it.top, it.bottom + 1],
+  pallet: it => [it.top],
+  fondo: it => fondoHookSlots(it),
+  fondop: it => fondoHookSlots(it),
+};
+function fondoHookSlots(it) {
+  const rows = fondoPanels(it), out = [];
+  for (let k = 0; k < rows; k++) out.push(Math.round(it.top - k * (it.top - it.bottom + 1) / rows));
+  return out;
+}
+function hangHooks(it, g) {
+  const fn = HANG_SLOTS[it.kind];
+  if (!fn) return '';
+  const u = g.u, out = [];
+  const sides = it.kind === 'bandeja' || it.kind === 'barra' || it.kind === 'barraad'
+    ? (oneCol() || it.side === 'B' ? ['L', 'R'] : [it.side]) : ['L', 'R'];
+  for (const slot of fn(it)) {
+    if (slot < 1 || slot > g.N) continue;
+    const sr = slotRect(g.slotTop(slot), u);
+    for (const sd of sides) {
+      const cx = innerCol(g, sd);
+      const edge = sd === 'L' ? g.innerL + 3 : g.innerR - 3;
+      const xa = Math.min(cx, edge), xb = Math.max(cx, edge);
+      // escuadra del gancho y uña metida en la ranura
+      out.push(`<rect x="${f(xa - 1)}" y="${f(sr.y + sr.h * 0.15)}" width="${f(xb - xa + 2)}" height="${f(Math.max(2, sr.h * 0.7))}" rx="1" fill="#9aa0a7" stroke="#3a3d42" stroke-width="0.7"/>`);
+      out.push(`<rect x="${f(cx - sr.w * 0.45)}" y="${f(sr.y - 0.5)}" width="${f(sr.w * 0.9)}" height="${f(sr.h)}" fill="#2b2e33"/>`);
+    }
+  }
+  return out.join('');
 }
 
 function rangeBox(it, g) {
@@ -809,6 +842,7 @@ function rangeBox(it, g) {
     if (it.side === 'R') x1 = mid + 4; else x2 = mid - 4;
     if (it.side === 'R') x2 = g.innerR - 8; else x1 = g.innerL + 8;
   } else if (KINDS[it.kind].sided) { x1 = g.innerL + 8; x2 = g.innerR - 8; }
+  if (isGondola() && KINDS[it.kind].sided) { x1 = Math.max(x1, g.innerL + 2); x2 = Math.min(x2, g.innerR - 2); if (oneCol() || it.side === 'B') { x1 = g.innerL + 2; x2 = g.innerR - 2; } }
   if (KINDS[it.kind].wide) {
     const span = g.innerR - g.innerL;
     x1 = g.innerL + span * (it.l ?? 0) / 100;
@@ -1187,6 +1221,7 @@ function panelSVG(it, g, interactive) {
   const parts = [];
   const op = isPrev ? ' opacity="0.65"' : (drag && drag.id === it.id && drag.removing ? ' opacity="0.4"' : '');
   parts.push(`<g${interactive && !isPrev ? ` data-id="${it.id}"` : ''}${op}>`);
+  if (isGondola()) parts.push(hangHooks(it, g));
   const stroke = bad ? '#c62828' : (isSel ? '#f2d600' : '#8b8f95');
   parts.push(`<rect x="${f(x1)}" y="${f(y1)}" width="${f(x2 - x1)}" height="${f(y2 - y1)}" fill="#1b1517" stroke="${stroke}" stroke-width="${bad || isSel ? 3 : 1.2}"/>`);
   // poste central
@@ -1732,7 +1767,6 @@ function syncInputs() {
   document.getElementById('inpN').value = S.N;
   document.getElementById('chkTable').checked = !!S.opts.table;
   document.getElementById('selRackColor').value = S.opts.rackColor || 'gris';
-  document.getElementById('selRackType').value = S.opts.rackType || 'rack';
   syncWidthLock();
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
 }
@@ -1761,13 +1795,8 @@ document.querySelectorAll('[data-meta]').forEach(el => bindInput(el, e => {
   if (e.dataset.meta === 'largo') for (const it of S.items) if (isFondo(it.kind)) it.cols = oneCol() ? 1 : 2;
 }));
 bindInput(document.getElementById('chkTable'), e => { S.opts.table = e.checked; });
-bindInput(document.getElementById('selRackType'), e => {
-  S.opts.rackType = e.value;
-  if (e.value === 'gondola') S.meta.largo = '122';   // la góndola solo existe en 1.22 m
-});
 bindInput(document.getElementById('selRackColor'), e => {
   S.opts.rackColor = e.value;
-  setTimeout(paintModelThumbs);
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
 });
 (() => {
@@ -2095,14 +2124,9 @@ document.getElementById('fileBackup').addEventListener('change', async ev => {
 });
 
 /* ---------- Inicio ---------- */
-function paintModelThumbs() {
-  document.getElementById('thumbDefault').innerHTML = thumbSVG(modelState('default'));
-  document.getElementById('thumbGondola').innerHTML = thumbSVG(modelState('gondola'));
-}
 buildPalette();
 syncInputs();
 render(true);
-paintModelThumbs();
 </script>
 </body>
 </html>
