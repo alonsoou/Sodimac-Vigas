@@ -10,7 +10,7 @@ Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni int
 - **Duplicar / eliminar**: la pieza seleccionada muestra dos iconos pequeños (duplicar y eliminar) junto a ella y en el panel *Selección*.
 - **Mover**: arrastra una pieza desde cualquier parte. Las asas para estirar aparecen solo en la pieza seleccionada, y la pieza seleccionada se puede arrastrar aunque esté detrás de otra. En *Piezas en el rack* puedes seleccionar cualquier pieza de la lista.
 - **Ancho del rack**: 1.22 m (lo más común con fondo: una columna) o 2.50 m (dos columnas de 120 cm). Se elige en *Datos del rack*.
-- **Modelos de ejemplo**: "Rack Default" (rack 61/365/122 con parantes de gotas, solo viga de inicio y término) y "Góndola" (parantes con ranuras rectangulares, 2.50 m, fondos de 30 cm, gancheras de precios, barra adelantada y bandejas).
+- **Modelos de ejemplo**: "Rack Default" (parantes de gotas, viga de inicio y término) y "Góndola" (mueble de 180 cm con parantes delgados de ranuras rectangulares, zócalo y travesaño, sin vigas ni aditamentos). Cargar un modelo no cambia pasillo, lado, metro ni bays.
 - **Tipo de parante**: Rack (gotas) o Góndola (ranuras rectangulares), en *Datos del rack*.
 - **Modo noche / modo luz**: botón en el encabezado. La imagen para Excel siempre sale con fondo blanco.
 - **Logo**: el encabezado muestra `logo.svg`; reemplaza ese archivo para cambiarlo.
@@ -22,8 +22,8 @@ Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni int
 
 ## Racks guardados
 
-- Escribe **pasillo, lado y metro** en *Datos del rack* y pulsa **Guardar rack**. Si ya existe uno con esos datos, se reemplaza.
-- La lista agrupa los racks por pasillo. Toca uno para abrirlo, o el bote para borrarlo (pide un segundo toque).
+- En *Racks guardados* escribe **pasillo, lado, metro y bays** y pulsa **Guardar rack**. Si ya existe uno con esos datos, se reemplaza.
+- En *Buscar racks* filtra por pasillo, lado y/o metro. La lista agrupa los racks por pasillo; toca uno para abrirlo, o el bote para borrarlo (pide un segundo toque).
 - Se guardan en el navegador. Usa **Descargar respaldo** para tener una copia o pasarlos a otra computadora, y **Cargar respaldo** para recuperarlos.
 
 ## Imagen

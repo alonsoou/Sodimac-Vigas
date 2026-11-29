@@ -137,6 +137,7 @@
   .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
   .fields label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
   .fields label.full { grid-column: 1 / -1; }
+  .fields.three { grid-template-columns: 1fr 1fr 1fr; }
   input, select {
     font: inherit; color: var(--ink); background: var(--field);
     border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; min-width: 0;
@@ -233,20 +234,6 @@
 <main>
   <aside class="left">
     <section class="sec-pal">
-      <h2>Vigas</h2>
-      <p class="hint">Arrastra una pieza al rack, o tócala para agregarla en el primer espacio libre.</p>
-      <div class="palette" id="paletteBeams"></div>
-    </section>
-    <section class="sec-pal">
-      <h2>Vigas traseras</h2>
-      <p class="hint">Viga de término 10, dibujada al 70% de opacidad.</p>
-      <div class="palette" id="paletteRear"></div>
-    </section>
-    <section class="sec-pal">
-      <h2>Aditamentos</h2>
-      <div class="palette" id="paletteAcc"></div>
-    </section>
-    <section class="sec-pal">
       <h2>Modelos de ejemplo</h2>
       <p class="hint">Carga el modelo y ajústalo. Se puede deshacer.</p>
       <div class="models">
@@ -254,25 +241,20 @@
         <button data-model="gondola">Góndola</button>
       </div>
     </section>
-    <section class="sec-data">
-      <h2>Datos del rack</h2>
-      <div class="fields" id="metaFields">
-        <label>Pasillo <input data-meta="pasillo"></label>
-        <label>Lado <input data-meta="lado"></label>
-        <label>Metro <input data-meta="metro"></label>
-        <label>Cantidad de Bays <input data-meta="bays" type="number" min="1" step="1"></label>
-        <label class="full">Rack <input data-meta="rack"></label>
-        <label>Ancho del rack
-          <select data-meta="largo"><option value="122">1.22 m</option><option value="250">2.50 m</option></select>
-        </label>
-        <label>Perforaciones <input id="inpN" type="number" min="10" max="120" step="1"></label>
-        <label class="full">Color del rack
-          <select id="selRackColor"><option value="gris">Gris</option><option value="amarillo">Amarillo</option></select>
-        </label>
-        <label class="full">Tipo de parante
-          <select id="selRackType"><option value="rack">Rack (gotas)</option><option value="gondola">Góndola (ranuras rectangulares)</option></select>
-        </label>
-      </div>
+    <section class="sec-pal" id="secBeams">
+      <h2>Vigas</h2>
+      <p class="hint">Arrastra una pieza al rack, o tócala para agregarla en el primer espacio libre.</p>
+      <div class="palette" id="paletteBeams"></div>
+    </section>
+    <section class="sec-pal" id="secRear">
+      <h2>Vigas traseras</h2>
+      <p class="hint">Viga de término 10, dibujada al 70% de opacidad.</p>
+      <div class="palette" id="paletteRear"></div>
+    </section>
+    <section class="sec-pal">
+      <h2>Aditamentos</h2>
+      <p class="hint" id="gondolaHint" hidden>La góndola no lleva vigas: solo aditamentos.</p>
+      <div class="palette" id="paletteAcc"></div>
     </section>
     <section class="sec-keys">
       <h2>Atajos</h2>
@@ -294,11 +276,40 @@
       <h2>Selección</h2>
       <div id="props"></div>
     </section>
+    <section class="sec-data">
+      <h2>Datos del rack</h2>
+      <div class="fields">
+        <label class="full">Rack <input data-meta="rack"></label>
+        <label>Ancho del rack
+          <select data-meta="largo"><option value="122">1.22 m</option><option value="250">2.50 m</option></select>
+        </label>
+        <label>Perforaciones <input id="inpN" type="number" min="10" max="120" step="1"></label>
+        <label class="full">Color del rack
+          <select id="selRackColor"><option value="gris">Gris</option><option value="amarillo">Amarillo</option></select>
+        </label>
+        <label class="full">Tipo de parante
+          <select id="selRackType"><option value="rack">Rack (gotas)</option><option value="gondola">Góndola (ranuras rectangulares)</option></select>
+        </label>
+      </div>
+    </section>
     <section id="savedSec">
       <h2>Racks guardados</h2>
-      <p class="hint" id="saveHint"></p>
+      <div class="fields">
+        <label>Pasillo <input data-meta="pasillo"></label>
+        <label>Lado <input data-meta="lado"></label>
+        <label>Metro <input data-meta="metro"></label>
+        <label>Bays <input data-meta="bays" type="number" min="1" step="1"></label>
+      </div>
+      <p class="hint" id="saveHint" style="margin-top:8px"></p>
       <button class="primary" id="btnSave" style="width:100%">Guardar rack</button>
-      <input id="savedSearch" type="search" placeholder="Buscar pasillo, lado o metro" style="margin-top:10px">
+    </section>
+    <section id="searchSec">
+      <h2>Buscar racks</h2>
+      <div class="fields three">
+        <label>Pasillo <input id="srchP" type="search" inputmode="numeric"></label>
+        <label>Lado <input id="srchL" type="search" inputmode="numeric"></label>
+        <label>Metro <input id="srchM" type="search" inputmode="numeric"></label>
+      </div>
       <div class="saved-list" id="savedList"></div>
       <div class="row" style="margin-top:10px">
         <button id="btnBackup" title="Descarga un archivo con todos los racks guardados">Descargar respaldo</button>
@@ -336,7 +347,7 @@ const KINDS = {
             palName: 'Charola', palSub: 'con rejilla, lisa o con divisores' },
   cart:   { name: 'Carrito con ruedas',  sub: 'carro móvil',           h: 7,  defaults: { count: 2 } },
   fondop: { name: 'Fondo perforado',     sub: 'paneles de 120 x 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
-  fondo:  { name: 'Fondo',               sub: 'paneles de 30 cm entre pilares', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
+  fondo:  { name: 'Fondo',               sub: 'paneles de 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
   bandeja:{ name: 'Bandeja metálica',    sub: '2 posiciones 120 x 55, paso 25', h: 2, defaults: { side: 'L' }, sided: true },
   barra:  { name: 'Gancheras de precios', sub: 'barra con gancheras y etiquetero', h: 3, defaults: { side: 'L', hooks: 8 }, sided: true },
   barraad:{ name: 'Barra adelantada',    sub: 'barra sola, sin gancheras',  h: 2, defaults: { side: 'L' }, sided: true },
@@ -369,25 +380,6 @@ function defaultState() {
   };
 }
 // Modelo "Viga Default": solo el rack con viga de inicio y viga de término
-// Modelo "Góndola con fondos": fondos de 30 cm entre pilares, barras de carga y bandejas (pasillo 42, metro 4)
-const GONDOLA_META = { pasillo: '42', lado: '2', metro: '4', bays: '1', rack: '56/365/250', largo: '250' };
-function gondolaItems() {
-  return [
-    { id: 1, kind: 'beam', type: 'termino', pos: 48 },
-    { id: 2, kind: 'beam', type: 'v10', pos: 34 },
-    { id: 3, kind: 'beam', type: 'v10', pos: 28 },
-    { id: 4, kind: 'beam', type: 'inicio', pos: 2 },
-    { id: 5, kind: 'fondo', top: 27, bottom: 4, color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: false },
-    { id: 6, kind: 'barra', top: 26, bottom: 24, side: 'B', hooks: 17 },
-    { id: 7, kind: 'barraad', top: 21, bottom: 20, side: 'L' },
-    { id: 8, kind: 'bandeja', top: 24, bottom: 23, side: 'R' },
-    { id: 9, kind: 'bandeja', top: 20, bottom: 19, side: 'R' },
-    { id: 10, kind: 'bandeja', top: 16, bottom: 15, side: 'B' },
-    { id: 11, kind: 'bandeja', top: 12, bottom: 11, side: 'B' },
-    { id: 12, kind: 'bandeja', top: 8, bottom: 7, side: 'B' },
-    { id: 13, kind: 'bandeja', top: 5, bottom: 4, side: 'B' },
-  ];
-}
 function modelItems() {
   return [
     { id: 1, kind: 'beam', type: 'termino', pos: 48 },
@@ -457,7 +449,10 @@ function newRangeItem(kind, top) {
   const h = Math.min(K.h, maxTop(kind)) - 1;
   top = clamp(top, h + 1, maxTop(kind));
   const it = { id: -1, kind, top, bottom: top - h, ...K.defaults };
-  if (isFondo(kind)) it.cols = oneCol() ? 1 : 2;   // fondos de 120 cm: 1 en rack de 1.22 m, 2 en 2.50 m
+  if (isFondo(kind)) {
+    it.cols = oneCol() ? 1 : 2;          // fondos de 120 cm: 1 en rack de 1.22 m, 2 en 2.50 m
+    if (isGondola()) it.pillars = false; // en la góndola los soportes son los propios parantes
+  }
   return it;
 }
 const isFondo = k => k === 'fondo' || k === 'fondop';
@@ -512,7 +507,7 @@ function drawPal(interactive) {
 
 // 1.22 m se dibuja más angosto que 2.50 m, centrado (proporción visual, no a escala)
 const oneCol = () => String(S.meta.largo).trim() !== '250';
-const rackWidthFactor = () => oneCol() ? 0.62 : 1;
+const rackWidthFactor = () => (oneCol() && S.opts.rackType !== 'gondola') ? 0.62 : 1;   // la góndola (180 cm) es más baja, se dibuja a todo el ancho
 
 function geometry(W, H, N, withTable, extra) {
   const tableH = withTable ? 74 : 0;
@@ -521,7 +516,7 @@ function geometry(W, H, N, withTable, extra) {
   const floorY = H - 16 - tableH - tableGap - 12;
   const T = N + (extra || 0);
   const u = (floorY - topY) / T;
-  const upW = 22;
+  const upW = S.opts.rackType === 'gondola' ? 12 : 22;   // la góndola tiene el parante más delgado
   const innerFull = W - 2 * 52 - 2 * upW;
   const innerW = innerFull * rackWidthFactor();
   const upL = 52 + (innerFull - innerW) / 2, upR = upL + upW + innerW;
@@ -575,6 +570,13 @@ function buildSVG(W, H, interactive) {
     out.push(`<path d="${drops}${rounds}" fill="${rc().hole}"/>`);
     out.push(`<rect x="${x - 10}" y="${f(g.floorY - 4)}" width="${g.upW + 20}" height="5" fill="${rc().foot}"/>`);
   }
+  if (isGondola()) {
+    // travesaño superior y zócalo (base) de la góndola
+    const yTop = g.slotTop(N) - 4;
+    out.push(`<rect x="${f(g.upL)}" y="${f(yTop - 4)}" width="${f(g.upR + g.upW - g.upL)}" height="5" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="0.8"/>`);
+    const zh = Math.max(6, u * 0.9);
+    out.push(`<rect x="${f(g.innerL)}" y="${f(g.floorY - zh)}" width="${f(g.innerR - g.innerL)}" height="${f(zh)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="0.8"/>`);
+  }
   // Piso
   const floorX1 = 34, floorX2 = W - 34;
   out.push(`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${P.hatchBg}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${P.hatchLine}" stroke-width="2"/></pattern></defs>`);
@@ -587,7 +589,7 @@ function buildSVG(W, H, interactive) {
   for (const it of items.filter(i => i.kind === 'beam' && i.rear)) out.push(beamSVG(it, g, interactive));
   // Góndola de 2.50 m: soporte central con ranuras rectangulares
   if (isGondola() && !oneCol()) {
-    const mid = (g.innerL + g.innerR) / 2, pw = g.upW * 0.6, upTop = g.slotTop(N) - 4;
+    const mid = (g.innerL + g.innerR) / 2, pw = g.upW, upTop = g.slotTop(N) - 4;
     out.push(`<rect x="${f(mid - pw / 2)}" y="${f(upTop)}" width="${f(pw)}" height="${f(g.floorY - upTop)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="1"/>`);
     let d = '';
     for (let p = 1; p <= N; p++) d += holePath(mid, g.slotTop(p), u);
@@ -1179,6 +1181,9 @@ function render(forceProps) {
   svg.style.aspectRatio = `${W} / ${H}`;
   svg.innerHTML = inner;
   renderProps(forceProps);
+  document.getElementById('secBeams').hidden = isGondola();
+  document.getElementById('secRear').hidden = isGondola();
+  document.getElementById('gondolaHint').hidden = !isGondola();
   renderSaved();
   document.getElementById('btnUndo').disabled = !undoStack.length;
   document.getElementById('btnRedo').disabled = !redoStack.length;
@@ -1691,12 +1696,15 @@ bindInput(document.getElementById('selRackColor'), e => {
 
 document.querySelectorAll('[data-model]').forEach(btn => btn.addEventListener('click', () => {
   const before = snapshot();
-  S.N = 48;
   const gondola = btn.dataset.model === 'gondola';
-  S.items = gondola ? gondolaItems() : modelItems();
-  Object.assign(S.meta, gondola ? GONDOLA_META : DEFAULT_META);
+  // Rack Default: parante de gotas, viga de inicio y término. Góndola: solo el mueble (180 cm), sin vigas ni aditamentos.
+  // Pasillo, lado, metro y bays no se tocan.
+  S.N = gondola ? 24 : 48;
+  S.items = gondola ? [] : modelItems();
+  S.meta.rack = gondola ? '56/180/122' : DEFAULT_META.rack;
+  S.meta.largo = '122';
   S.opts.rackType = gondola ? 'gondola' : 'rack';
-  nextId = Math.max(...S.items.map(i => i.id)) + 1;
+  nextId = Math.max(0, ...S.items.map(i => i.id)) + 1;
   sel = null;
   pushHistory(before); syncInputs(); save(); render(true);
   flash('Modelo cargado. Ctrl+Z para volver.');
@@ -1811,12 +1819,13 @@ function renderSaved() {
   btn.disabled = !complete;
   btn.textContent = exists ? 'Reemplazar rack guardado' : 'Guardar rack';
   document.getElementById('saveHint').textContent = !complete
-    ? 'Escribe pasillo, lado y metro en Datos del rack para poder guardarlo.'
+    ? 'Escribe pasillo, lado y metro para poder guardarlo.'
     : exists ? `${rackName(m)} ya está guardado. Al guardar se reemplaza.` : `Se guardará como ${rackName(m)}.`;
 
-  const q = norm(document.getElementById('savedSearch').value).toLowerCase();
+  const qv = id => norm(document.getElementById(id).value).toUpperCase();
+  const qp = qv('srchP'), ql = qv('srchL'), qm = qv('srchM');
   const shown = list
-    .filter(e => !q || `pasillo ${e.pasillo} lado ${e.lado} metro ${e.metro} p${e.pasillo} l${e.lado} m${e.metro}`.toLowerCase().includes(q))
+    .filter(e => (!qp || norm(e.pasillo).toUpperCase() === qp) && (!ql || norm(e.lado).toUpperCase() === ql) && (!qm || norm(e.metro).toUpperCase() === qm))
     .sort((a, b) => natural(a.pasillo, b.pasillo) || natural(a.lado, b.lado) || natural(a.metro, b.metro));
   const el = document.getElementById('savedList');
   if (!shown.length) {
@@ -1874,7 +1883,7 @@ document.getElementById('savedList').addEventListener('click', ev => {
     // primer toque: pide confirmación
     delArmed = key;
     renderSaved();
-    const b = document.querySelector(`#savedList [data-del="${CSS.escape(key)}"]`);
+    const b = document.querySelector(`#savedList [data-del="${CSS.escape(key)}"]`);  // eslint-disable-line
     if (b) { b.classList.add('armed'); b.title = 'Toca otra vez para borrar'; }
     flash('Toca otra vez el bote para borrar ese rack guardado.');
     clearTimeout(delTimer);
@@ -1886,7 +1895,7 @@ document.getElementById('savedList').addEventListener('click', ev => {
   flash('Rack guardado borrado.');
   renderSaved();
 });
-document.getElementById('savedSearch').addEventListener('input', renderSaved);
+for (const id of ['srchP', 'srchL', 'srchM']) document.getElementById(id).addEventListener('input', renderSaved);
 
 document.getElementById('btnBackup').onclick = () => {
   const list = loadSaved();
