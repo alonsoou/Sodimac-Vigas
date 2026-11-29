@@ -157,6 +157,8 @@
   .chip.on small { color: inherit; opacity: .8; }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; align-self: flex-start; }
   .seg:empty { display: none; }
+  .seg-full { display: flex; align-self: stretch; }
+  .seg-full button { flex: 1; min-width: 0; white-space: nowrap; padding: 5px 4px; font-size: 12px; }
   .seg button { border: none; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; background: transparent; }
   .seg button.on { background: var(--accent); color: var(--on-accent); }
   .metro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 5px; }
@@ -194,7 +196,7 @@
 
   .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
   .fields label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
-  .fields label.full { grid-column: 1 / -1; }
+  .fields label.full, .fields .full { grid-column: 1 / -1; }
   .fields.three { grid-template-columns: 1fr 1fr 1fr; }
   input, select {
     font: inherit; color: var(--ink); background: var(--field);
@@ -421,7 +423,7 @@ const KINDS = {
 };
 const KIND_ORDER = ['panel', 'wbasket', 'cart', 'pallet', 'board', 'fondo', 'fondop', 'bandeja', 'barra', 'barraad'];
 const SIDES = { L: 'Izquierda', R: 'Derecha', B: 'Ambas' };
-const TRAYS = { lisa: 'Lisa', rejilla: 'Con rejilla', divisores: 'Con divisores' };
+const TRAYS = { lisa: 'Lisa', rejilla: 'Rejilla', divisores: 'Divisores' };
 const CM_PER_SLOT = 7.5;            // paso entre perforaciones (aprox.)
 const FONDO_SLOTS = 4;              // un panel de fondo mide 30 cm = 4 perforaciones
 const COLOR_PRESETS = [
@@ -632,7 +634,10 @@ function buildSVG(W, H, interactive) {
   // Números azules de perforación
   // números resaltados: perforación de cada viga y ranuras donde se ancla cada aditamento
   const occupiedTops = new Set(beams().map(b => b.pos));
-  for (const it of S.items) if (it.kind !== 'beam') for (const sl of anchorSlots(it)) occupiedTops.add(sl);
+  for (const it of S.items) {
+    if (it.kind === 'bandeja') occupiedTops.add(it.top);        // charola: su primer anclaje
+    if (it.kind === 'pallet') occupiedTops.add(it.bottom);      // viga + tarima: donde va su viga
+  }
   const fsNum = clamp(u * 0.74, 5, 15);
   for (let p = 1; p <= N; p++) {
     const y = g.slotTop(p) + u / 2;
@@ -1185,11 +1190,10 @@ function bandejaShapes(it, x1, x2, y1, y2, u) {
       }
     }
     // dos brazos metálicos: enganchan en la cremallera del pilar y sostienen la charola por debajo
-    const armW = Math.max(12, Math.min(u * 3, (b - a) * 0.28));
-    const yA = yS + th, yB = y2 - u * 0.1;
-    for (const [hx, dir] of [[a, 1], [b, -1]]) {
-      // brazo: placa vertical de 4 ranuras con escuadra diagonal bajo la charola
-      p.push(`<path d="M${f(hx)} ${f(y1 + u * 0.1)}h${f(5 * dir)}V${f(yA)}H${f(hx + armW * dir)}L${f(hx + 5 * dir)} ${f(yB)}H${f(hx)}Z" fill="#7d8188" stroke="#3a3d42" stroke-width="0.9" stroke-linejoin="round"/>`);
+    // brazos vistos de frente: solo se ve el canto del brazo, una placa delgada que baja las 4 ranuras
+    const yA = yS + th, yB = y2 - u * 0.1, aw = 3.2;
+    for (const hx of [a + 1, b - 1 - aw]) {
+      p.push(`<path d="M${f(hx)} ${f(yA)}h${f(aw)}L${f(hx + aw * 0.75)} ${f(yB)}h${f(-aw * 0.5)}Z" fill="#8b9097" fill-opacity="0.8" stroke="#5b616a" stroke-width="0.5"/>`);
     }
   }
   return p.join('');
@@ -1690,7 +1694,7 @@ function renderProps(force) {
           <div class="row">${Object.entries(SIDES).map(([k, n]) => `<button type="button" data-side="${k}" class="${it.side === k ? 'primary' : ''}">${n}</button>`).join('')}</div>
         </div>`) + (it.kind === 'bandeja' ? `
         <div class="full" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Charola
-          <div class="row">${Object.entries(TRAYS).map(([k, n]) => `<button type="button" data-tray="${k}" class="${(it.tray || 'lisa') === k ? 'primary' : ''}">${n}</button>`).join('')}</div>
+          <div class="seg seg-full">${Object.entries(TRAYS).map(([k, n]) => `<button type="button" data-tray="${k}" class="${(it.tray || 'lisa') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
         </div>` : '') + (it.kind === 'barra' ? `
         <label class="full">Gancheras con etiquetero ${stepper('hooks', it.hooks ?? 8, 1, 30)}</label>` : '');
     if (TRAY_KINDS[it.kind]) extra = `
@@ -1713,7 +1717,7 @@ function renderProps(force) {
         <label class="check full" style="flex-direction:row"><input data-prop="pillars" type="checkbox"${it.pillars ? ' checked' : ''}> Pilares de góndola</label>
       </div>
       <p class="note" style="margin-top:4px">${fondoPanels(it)} panel(es) de 30 cm por columna · ${fondoPanels(it) * fondoCols(it)} en total</p>` : ''}
-      <p class="note">${KINDS[it.kind].sided ? 'Arrástrala hacia la columna izquierda o derecha, o elige "Ambas" para ponerla en las dos.' : isFondo(it.kind) ? 'El fondo va detrás de todo, en paneles de 30 cm (4 perforaciones). Elige un color o usa el selector. Arrastra las asas para cambiar alto y ancho.' : it.kind === 'board' ? 'Arrastra las asas de los bordes para cambiar alto y ancho. Siempre queda dentro del rack y detrás de los aditamentos. 0% – 100% es el ancho entre parantes.' : 'Arrastra el borde superior o inferior para cambiar el alto.'}</p>
+      <p class="note">${KINDS[it.kind].sided ? (oneCol() ? 'Muévela arrastrándola o con Subir / Bajar.' : 'Arrástrala hacia la columna izquierda o derecha, o elige "Ambas" para ponerla en las dos.') : isFondo(it.kind) ? 'El fondo va detrás de todo, en paneles de 30 cm (4 perforaciones). Elige un color o usa el selector. Arrastra las asas para cambiar alto y ancho.' : it.kind === 'board' ? 'Arrastra las asas de los bordes para cambiar alto y ancho. Siempre queda dentro del rack y detrás de los aditamentos. 0% – 100% es el ancho entre parantes.' : 'Arrastra el borde superior o inferior para cambiar el alto.'}</p>
       <div class="row" style="margin-top:4px">
         <button data-act="up">▲ Subir</button><button data-act="down">▼ Bajar</button>
       </div>${KINDS[it.kind].wide ? `
