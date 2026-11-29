@@ -113,6 +113,39 @@
   .icon-btn { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
   .icon-btn svg { width: 16px; height: 16px; }
   .icon-btn.del { color: var(--danger); }
+  .qsearch { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; background: var(--field); }
+  .qsearch:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .qsearch svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
+  .qsearch input { border: none; outline: none; padding: 6px 0; background: transparent; }
+  .qresults { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .qresults:empty { display: none; }
+  .qcard { padding: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 600; text-align: center; }
+  .qcard .thumb, .rack-card .thumb { display: block; width: 100%; aspect-ratio: 3 / 4; background: #fff; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .qcard .thumb svg, .rack-card .thumb svg { width: 100%; height: 100%; display: block; }
+  .browse { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .browse-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+  .browse-head small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 132px; overflow-y: auto; }
+  .chip { border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-variant-numeric: tabular-nums; display: inline-flex; gap: 5px; align-items: center; }
+  .chip small { font-size: 10.5px; color: var(--muted); font-weight: 500; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chip.on small { color: inherit; opacity: .8; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; align-self: flex-start; }
+  .seg:empty { display: none; }
+  .seg button { border: none; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; background: transparent; }
+  .seg button.on { background: var(--accent); color: var(--on-accent); }
+  .metro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 5px; }
+  .metro-grid:empty { display: none; }
+  .mt { aspect-ratio: 1; padding: 0; border-radius: 7px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; }
+  .mt.empty { border-style: dashed; color: var(--muted); font-weight: 500; opacity: .55; cursor: default; background: transparent; }
+  .mt.saved { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+  .mt.current { box-shadow: 0 0 0 2px var(--hi) inset; }
+  .mt.on { background: var(--accent); color: var(--on-accent); }
+  .rack-card { margin-top: 12px; display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--soft); }
+  .rack-card h3 { margin: 0 0 2px; font-size: 14px; }
+  .rack-card .meta { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+  .rack-card .row button { padding: 6px 8px; font-size: 13px; }
+  .rack-card .armed { background: var(--danger); border-color: var(--danger); color: #fff; }
   .saved-list { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; max-height: 340px; overflow-y: auto; }
   .saved-group { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 8px 0 2px; }
   .saved-row { display: flex; align-items: center; gap: 6px; }
@@ -130,6 +163,9 @@
   .stepper button:last-child { border-radius: 0 7px 7px 0; }
   .stepper input { text-align: center; border-radius: 0; border-left: none; border-right: none; font-size: 16px; font-weight: 700; color: var(--ink); -moz-appearance: textfield; }
   .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .model-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; }
+  .model-btn .thumb { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
+  .model-btn .thumb svg { width: 100%; height: 100%; display: block; }
   .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
   .pal-item b { display: block; font-size: 13px; }
   .pal-item small { color: var(--muted); }
@@ -237,8 +273,8 @@
       <h2>Modelos de ejemplo</h2>
       <p class="hint">Carga el modelo y ajústalo. Se puede deshacer.</p>
       <div class="models">
-        <button data-model="default">Rack Default</button>
-        <button data-model="gondola">Góndola</button>
+        <button data-model="default" class="model-btn"><span class="thumb" id="thumbDefault"></span><span>Rack Default</span></button>
+        <button data-model="gondola" class="model-btn"><span class="thumb" id="thumbGondola"></span><span>Góndola</span></button>
       </div>
     </section>
     <section class="sec-pal" id="secBeams">
@@ -294,24 +330,30 @@
     </section>
     <section id="savedSec">
       <h2>Racks guardados</h2>
-      <div class="fields">
-        <label>Pasillo <input data-meta="pasillo"></label>
-        <label>Lado <input data-meta="lado"></label>
-        <label>Metro <input data-meta="metro"></label>
-        <label>Bays <input data-meta="bays" type="number" min="1" step="1"></label>
+      <div class="fields" id="saveFields">
+        <label>Pasillo<span class="stepper"><button type="button" data-mstep="-1" data-for="pasillo" aria-label="Menos">−</button><input data-meta="pasillo" inputmode="numeric"><button type="button" data-mstep="1" data-for="pasillo" aria-label="Más">+</button></span></label>
+        <label>Lado<span class="stepper"><button type="button" data-mstep="-1" data-for="lado" aria-label="Menos">−</button><input data-meta="lado" inputmode="numeric"><button type="button" data-mstep="1" data-for="lado" aria-label="Más">+</button></span></label>
+        <label>Metro<span class="stepper"><button type="button" data-mstep="-1" data-for="metro" aria-label="Menos">−</button><input data-meta="metro" inputmode="numeric"><button type="button" data-mstep="1" data-for="metro" aria-label="Más">+</button></span></label>
+        <label>Bays<span class="stepper"><button type="button" data-mstep="-1" data-for="bays" aria-label="Menos">−</button><input data-meta="bays" inputmode="numeric"><button type="button" data-mstep="1" data-for="bays" aria-label="Más">+</button></span></label>
       </div>
       <p class="hint" id="saveHint" style="margin-top:8px"></p>
       <button class="primary" id="btnSave" style="width:100%">Guardar rack</button>
     </section>
     <section id="searchSec">
       <h2>Buscar racks</h2>
-      <div class="fields three">
-        <label>Pasillo <input id="srchP" type="search" inputmode="numeric"></label>
-        <label>Lado <input id="srchL" type="search" inputmode="numeric"></label>
-        <label>Metro <input id="srchM" type="search" inputmode="numeric"></label>
+      <div class="qsearch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="qSearch" type="search" placeholder="Pasillo lado metro · ej. 18 1 4" autocomplete="off">
       </div>
-      <div class="saved-list" id="savedList"></div>
-      <div class="row" style="margin-top:10px">
+      <div class="qresults" id="qResults"></div>
+      <div class="browse">
+        <div class="browse-head"><span>Pasillos</span><small id="savedCount"></small></div>
+        <div class="chips" id="aisleChips"></div>
+        <div class="seg" id="sideTabs"></div>
+        <div class="metro-grid" id="metroGrid"></div>
+      </div>
+      <div class="rack-card" id="rackCard" hidden></div>
+      <div class="row" style="margin-top:12px">
         <button id="btnBackup" title="Descarga un archivo con todos los racks guardados">Descargar respaldo</button>
         <button id="btnRestore" title="Carga un archivo de respaldo">Cargar respaldo</button>
       </div>
@@ -342,13 +384,13 @@ const TYPES = {
 const TYPE_ORDER = ['inicio', 'v7', 'v10', 'termino'];
 // Piezas que ocupan un rango de perforaciones (arriba / abajo)
 const KINDS = {
-  panel:  { name: 'Panel con gancheras', sub: 'barras de ganchos',      h: 12, defaults: { bars: 3, spacing: 3.7, hooks: 10 } },
+  panel:  { name: 'Panel',               sub: 'panel de fondo',         h: 12, defaults: {} },
   basket: { name: 'Charola con rejilla', sub: 'canasto apilable',      h: 4,  defaults: { count: 2, separator: true },
             palName: 'Charola', palSub: 'con rejilla, lisa o con divisores' },
   cart:   { name: 'Carrito con ruedas',  sub: 'carro móvil',           h: 7,  defaults: { count: 2 } },
   fondop: { name: 'Fondo perforado',     sub: 'paneles de 120 x 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
   fondo:  { name: 'Fondo',               sub: 'paneles de 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
-  bandeja:{ name: 'Bandeja metálica',    sub: '2 posiciones 120 x 55, paso 25', h: 2, defaults: { side: 'L' }, sided: true },
+  bandeja:{ name: 'Bandeja metálica',    sub: 'charola lisa, con rejilla o con divisores', h: 2, defaults: { side: 'L', tray: 'lisa' }, sided: true },
   barra:  { name: 'Gancheras de precios', sub: 'barra con gancheras y etiquetero', h: 3, defaults: { side: 'L', hooks: 8 }, sided: true },
   barraad:{ name: 'Barra adelantada',    sub: 'barra sola, sin gancheras',  h: 2, defaults: { side: 'L' }, sided: true },
   board:  { name: 'Frente',              sub: 'va detrás de los aditamentos', h: 24, defaults: { color: '#1f5f8b', l: 0, r: 100 }, wide: true },
@@ -358,8 +400,9 @@ const KINDS = {
   dtray:  { name: 'Charola con divisores', sub: 'divisores de alambre',   h: 4, defaults: { count: 2, dividers: 4 } },
   hbasket:{ name: 'Canastilla colgante', sub: 'cuelga de la viga',        h: 5, defaults: { count: 3 } },
 };
-const KIND_ORDER = ['panel', 'basket', 'hbasket', 'wbasket', 'cart', 'pallet', 'board', 'fondo', 'fondop', 'bandeja', 'barra', 'barraad'];
+const KIND_ORDER = ['panel', 'wbasket', 'cart', 'pallet', 'board', 'fondo', 'fondop', 'bandeja', 'barra', 'barraad'];
 const SIDES = { L: 'Izquierda', R: 'Derecha', B: 'Ambas' };
+const TRAYS = { lisa: 'Lisa', rejilla: 'Con rejilla', divisores: 'Con divisores' };
 const CM_PER_SLOT = 7.5;            // paso entre perforaciones (aprox.)
 const FONDO_SLOTS = 4;              // un panel de fondo mide 30 cm = 4 perforaciones
 const COLOR_PRESETS = [
@@ -380,6 +423,16 @@ function defaultState() {
   };
 }
 // Modelo "Viga Default": solo el rack con viga de inicio y viga de término
+// Rack Default: parante de gotas, viga de inicio y término. Góndola: solo el mueble (180 cm, 1.22 m), sin vigas ni aditamentos.
+function modelState(name) {
+  const g = name === 'gondola';
+  return {
+    N: g ? 24 : 48,
+    items: g ? [] : modelItems(),
+    meta: { ...S.meta, rack: g ? '56/180/122' : DEFAULT_META.rack, largo: '122' },
+    opts: { ...S.opts, rackType: g ? 'gondola' : 'rack', table: false },
+  };
+}
 function modelItems() {
   return [
     { id: 1, kind: 'beam', type: 'termino', pos: 48 },
@@ -1024,6 +1077,24 @@ function bandejaShapes(it, x1, x2, y1, y2, u) {
     p.push(`<rect x="${f(a)}" y="${f(yS)}" width="${f(b - a)}" height="${f(Math.max(1, th * 0.28))}" fill="#e3e5e8"/>`);
     // portaprecio al frente
     p.push(`<rect x="${f(a + 1)}" y="${f(yS + th * 0.38)}" width="${f(b - a - 2)}" height="${f(th * 0.42)}" fill="#ffffff" fill-opacity="0.85"/>`);
+    if (it.tray === 'rejilla') {
+      // rejilla de alambre al frente de la charola
+      const fh = Math.max(5, u * 0.9), fy = yS - fh;
+      p.push(`<path d="M${f(a + 2)} ${f(fy)}H${f(b - 2)}M${f(a + 2)} ${f(fy + fh * 0.45)}H${f(b - 2)}" stroke="#a6abb1" stroke-width="1.1"/>`);
+      let d = '';
+      const n = Math.max(6, Math.round((b - a) / 9));
+      for (let k = 0; k <= n; k++) { const xx = a + 2 + (b - a - 4) * k / n; d += `M${f(xx)} ${f(fy)}V${f(yS)}`; }
+      p.push(`<path d="${d}" stroke="#b3b8be" stroke-width="0.7"/>`);
+      for (const xx of [a + 6, (a + b) / 2, b - 6]) p.push(`<path d="M${f(xx - 3)} ${f(yS)}V${f(fy - 3)}a3 3 0 0 1 6 0V${f(yS)}" stroke="#8b9097" stroke-width="1" fill="none"/>`);
+    }
+    if (it.tray === 'divisores') {
+      const dh = Math.max(6, u * 1.3);
+      const n = 5;
+      for (let k = 1; k <= n; k++) {
+        const xx = a + (b - a) * k / (n + 1);
+        p.push(`<path d="M${f(xx)} ${f(yS)}V${f(yS - dh)}h${f(Math.max(4, u * 0.6))}" stroke="#8b9097" stroke-width="1.2" fill="none"/>`);
+      }
+    }
     // dos brazos metálicos: enganchan en la cremallera del pilar y sostienen la charola por debajo
     const armH = Math.max(7, u * 1.5), armW = Math.max(10, Math.min(u * 2.4, (b - a) * 0.2));
     for (const [hx, dir] of [[a - 4, 1], [b + 4, -1]]) {
@@ -1121,8 +1192,8 @@ function panelSVG(it, g, interactive) {
   // poste central
   parts.push(`<rect x="${f(mid - 5)}" y="${f(y1)}" width="10" height="${f(y2 - y1)}" fill="#55595f"/>`);
   for (let y = y1 + u * 0.5; y < y2 - u * 0.3; y += u) parts.push(`<rect x="${f(mid - 1.2)}" y="${f(y - u * 0.15)}" width="2.4" height="${f(u * 0.3)}" fill="#2b2e33"/>`);
-  // barras de ganchos
-  const bars = Math.max(0, it.bars | 0);
+  // el panel ya no lleva gancheras (se usan las piezas "Gancheras de precios")
+  const bars = 0;
   const spacing = Math.max(0.5, +it.spacing || 3.7);
   const barW = Math.max(1.6, u * 0.2);
   for (let i = 0; i < bars; i++) {
@@ -1184,6 +1255,7 @@ function render(forceProps) {
   document.getElementById('secBeams').hidden = isGondola();
   document.getElementById('secRear').hidden = isGondola();
   document.getElementById('gondolaHint').hidden = !isGondola();
+  syncWidthLock();
   renderSaved();
   document.getElementById('btnUndo').disabled = !undoStack.length;
   document.getElementById('btnRedo').disabled = !redoStack.length;
@@ -1501,10 +1573,6 @@ function renderProps(force) {
   } else {
     const K = KINDS[it.kind];
     let extra = '';
-    if (it.kind === 'panel') extra = `
-        <label class="full">Gancheras (barras) ${stepper('bars', it.bars, 1, 20)}</label>
-        <label class="full">Ganchos por ganchera ${stepper('hooks', it.hooks ?? 10, 1, 30)}</label>
-        <label>Separación (perf.) <input data-prop="spacing" type="number" min="0.5" max="20" step="0.1" value="${it.spacing}"></label>`;
     if (it.kind === 'basket') extra = `
         <label>Canastos por nivel <input data-prop="count" type="number" min="1" max="8" step="1" value="${it.count}"></label>
         <label class="check" style="flex-direction:row;align-self:end"><input data-prop="separator" type="checkbox"${it.separator ? ' checked' : ''}> Separador</label>`;
@@ -1522,7 +1590,10 @@ function renderProps(force) {
         <p class="note full" style="margin:0">Rack de 1.22 m: una sola columna.</p>` : `
         <div class="full" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Columna
           <div class="row">${Object.entries(SIDES).map(([k, n]) => `<button type="button" data-side="${k}" class="${it.side === k ? 'primary' : ''}">${n}</button>`).join('')}</div>
-        </div>`) + (it.kind === 'barra' ? `
+        </div>`) + (it.kind === 'bandeja' ? `
+        <div class="full" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Charola
+          <div class="row">${Object.entries(TRAYS).map(([k, n]) => `<button type="button" data-tray="${k}" class="${(it.tray || 'lisa') === k ? 'primary' : ''}">${n}</button>`).join('')}</div>
+        </div>` : '') + (it.kind === 'barra' ? `
         <label class="full">Gancheras con etiquetero ${stepper('hooks', it.hooks ?? 8, 1, 30)}</label>` : '');
     if (TRAY_KINDS[it.kind]) extra = `
         <label class="full">Tipo de charola
@@ -1615,6 +1686,15 @@ propsEl.addEventListener('click', e => {
     inp.dispatchEvent(new Event('change', { bubbles: true }));
     return;
   }
+  const trayBtn = e.target.closest('[data-tray]');
+  if (trayBtn) {
+    const it = sel != null ? byId(sel) : null;
+    if (!it || (it.tray || 'lisa') === trayBtn.dataset.tray) return;
+    const before = snapshot();
+    it.tray = trayBtn.dataset.tray;
+    pushHistory(before); save(); render(true);
+    return;
+  }
   const sideBtn = e.target.closest('[data-side]');
   if (sideBtn) {
     const it = sel != null ? byId(sel) : null;
@@ -1653,7 +1733,16 @@ function syncInputs() {
   document.getElementById('chkTable').checked = !!S.opts.table;
   document.getElementById('selRackColor').value = S.opts.rackColor || 'gris';
   document.getElementById('selRackType').value = S.opts.rackType || 'rack';
+  syncWidthLock();
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
+}
+function syncWidthLock() {
+  const selW = document.querySelector('select[data-meta="largo"]');
+  const g = S.opts.rackType === 'gondola';
+  if (g && S.meta.largo !== '122') S.meta.largo = '122';
+  selW.value = S.meta.largo;
+  selW.disabled = g;
+  selW.title = g ? 'La góndola solo existe de 1.22 m' : '';
 }
 function bindInput(el, apply) {
   el.addEventListener('focus', () => { inputBefore = snapshot(); });
@@ -1672,9 +1761,13 @@ document.querySelectorAll('[data-meta]').forEach(el => bindInput(el, e => {
   if (e.dataset.meta === 'largo') for (const it of S.items) if (isFondo(it.kind)) it.cols = oneCol() ? 1 : 2;
 }));
 bindInput(document.getElementById('chkTable'), e => { S.opts.table = e.checked; });
-bindInput(document.getElementById('selRackType'), e => { S.opts.rackType = e.value; });
+bindInput(document.getElementById('selRackType'), e => {
+  S.opts.rackType = e.value;
+  if (e.value === 'gondola') S.meta.largo = '122';   // la góndola solo existe en 1.22 m
+});
 bindInput(document.getElementById('selRackColor'), e => {
   S.opts.rackColor = e.value;
+  setTimeout(paintModelThumbs);
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
 });
 (() => {
@@ -1696,14 +1789,13 @@ bindInput(document.getElementById('selRackColor'), e => {
 
 document.querySelectorAll('[data-model]').forEach(btn => btn.addEventListener('click', () => {
   const before = snapshot();
-  const gondola = btn.dataset.model === 'gondola';
-  // Rack Default: parante de gotas, viga de inicio y término. Góndola: solo el mueble (180 cm), sin vigas ni aditamentos.
   // Pasillo, lado, metro y bays no se tocan.
-  S.N = gondola ? 24 : 48;
-  S.items = gondola ? [] : modelItems();
-  S.meta.rack = gondola ? '56/180/122' : DEFAULT_META.rack;
-  S.meta.largo = '122';
-  S.opts.rackType = gondola ? 'gondola' : 'rack';
+  const m = modelState(btn.dataset.model);
+  S.N = m.N;
+  S.items = m.items;
+  S.meta.rack = m.meta.rack;
+  S.meta.largo = m.meta.largo;
+  S.opts.rackType = m.opts.rackType;
   nextId = Math.max(0, ...S.items.map(i => i.id)) + 1;
   sel = null;
   pushHistory(before); syncInputs(); save(); render(true);
@@ -1810,6 +1902,27 @@ function fmtDate(t) {
   try { return new Date(t).toLocaleDateString('es', { day: '2-digit', month: 'short' }); } catch (e) { return ''; }
 }
 
+// Miniatura del rack: dibuja el estado dado (sin tocar el rack actual)
+const thumbCache = new Map();
+function thumbSVG(state, cacheKey) {
+  if (cacheKey && thumbCache.has(cacheKey)) return thumbCache.get(cacheKey);
+  const keep = { S, sel, preview };
+  let out = '';
+  try {
+    const d = defaultState();
+    const N = state.N || d.N;
+    S = { N, meta: { ...d.meta, ...state.meta }, opts: { ...d.opts, ...state.opts, table: false }, items: (state.items || []).map(it => normalizeItem(JSON.parse(JSON.stringify(it)), N)) };
+    sel = null; preview = null;
+    const W = 600, H = 800;
+    out = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${buildSVG(W, H, false).inner}</svg>`;
+  } catch (e) { out = ''; }
+  finally { S = keep.S; sel = keep.sel; preview = keep.preview; }
+  if (cacheKey) thumbCache.set(cacheKey, out);
+  return out;
+}
+
+const browse = { pasillo: null, lado: null, key: null };
+
 function renderSaved() {
   const list = loadSaved();
   const m = S.meta;
@@ -1821,27 +1934,71 @@ function renderSaved() {
   document.getElementById('saveHint').textContent = !complete
     ? 'Escribe pasillo, lado y metro para poder guardarlo.'
     : exists ? `${rackName(m)} ya está guardado. Al guardar se reemplaza.` : `Se guardará como ${rackName(m)}.`;
+  renderBrowser(list);
+}
 
-  const qv = id => norm(document.getElementById(id).value).toUpperCase();
-  const qp = qv('srchP'), ql = qv('srchL'), qm = qv('srchM');
-  const shown = list
-    .filter(e => (!qp || norm(e.pasillo).toUpperCase() === qp) && (!ql || norm(e.lado).toUpperCase() === ql) && (!qm || norm(e.metro).toUpperCase() === qm))
-    .sort((a, b) => natural(a.pasillo, b.pasillo) || natural(a.lado, b.lado) || natural(a.metro, b.metro));
-  const el = document.getElementById('savedList');
-  if (!shown.length) {
-    el.innerHTML = `<p class="hint" style="margin:0">${list.length ? 'Ningún rack coincide con la búsqueda.' : 'Todavía no hay racks guardados.'}</p>`;
-    return;
+function renderBrowser(list) {
+  list = list || loadSaved();
+  const cur = rackKey(S.meta);
+  document.getElementById('savedCount').textContent = list.length ? `${list.length} guardado${list.length === 1 ? '' : 's'}` : 'ninguno guardado';
+
+  // buscador rápido: "18 1 4", "p18 l1 m4", "18-1-4"... cada número va a pasillo, lado y metro en ese orden
+  const q = norm(document.getElementById('qSearch').value);
+  const qr = document.getElementById('qResults');
+  if (q) {
+    const tok = q.toUpperCase().replace(/[PLM]/g, ' ').split(/[\s,\-\/·]+/).filter(Boolean);
+    const hits = list.filter(e => [e.pasillo, e.lado, e.metro].every((v, i) => !tok[i] || norm(v).toUpperCase() === tok[i]))
+      .sort((a, b) => natural(a.pasillo, b.pasillo) || natural(a.lado, b.lado) || natural(a.metro, b.metro));
+    qr.innerHTML = hits.length
+      ? hits.slice(0, 6).map(e => `<button type="button" class="qcard" data-pick="${esc(e.key)}"><span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>P${esc(e.pasillo)} · L${esc(e.lado)} · M${esc(e.metro)}</button>`).join('')
+        + (hits.length > 6 ? `<p class="hint" style="grid-column:1/-1;margin:0">y ${hits.length - 6} más. Escribe lado y metro para afinar.</p>` : '')
+      : `<p class="hint" style="grid-column:1/-1;margin:0">No hay racks guardados con esos datos.</p>`;
+  } else qr.innerHTML = '';
+
+  // navegador: pasillo → lado → mapa de metros
+  const aisles = [...new Set(list.map(e => e.pasillo))].sort(natural);
+  if (browse.pasillo && !aisles.includes(browse.pasillo)) browse.pasillo = null;
+  document.getElementById('aisleChips').innerHTML = aisles.length
+    ? aisles.map(a => `<button type="button" class="chip${a === browse.pasillo ? ' on' : ''}" data-aisle="${esc(a)}">${esc(a)}<small>${list.filter(e => e.pasillo === a).length}</small></button>`).join('')
+    : '<p class="hint" style="margin:0">Guarda tu primer rack y aparecerá aquí.</p>';
+  const inAisle = list.filter(e => e.pasillo === browse.pasillo);
+  const sides = [...new Set(inAisle.map(e => e.lado))].sort(natural);
+  if (browse.pasillo && !sides.includes(browse.lado)) browse.lado = sides[0] || null;
+  document.getElementById('sideTabs').innerHTML = browse.pasillo
+    ? sides.map(l => `<button type="button" class="${l === browse.lado ? 'on' : ''}" data-side-tab="${esc(l)}">Lado ${esc(l)}</button>`).join('') : '';
+  const here = inAisle.filter(e => e.lado === browse.lado);
+  const nums = here.map(e => parseInt(e.metro, 10)).filter(n => !isNaN(n));
+  const byMetro = new Map(here.map(e => [norm(e.metro), e]));
+  let tiles = [];
+  if (browse.pasillo && here.length) {
+    const max = nums.length ? Math.max(...nums) : 0;
+    for (let n = 1; n <= max; n++) tiles.push(String(n));
+    for (const e of here) if (!tiles.includes(norm(e.metro))) tiles.push(norm(e.metro));   // metros no numéricos
   }
-  let html = '', group = null;
-  for (const e of shown) {
-    if (e.pasillo !== group) { group = e.pasillo; html += `<div class="saved-group">Pasillo ${esc(e.pasillo)}</div>`; }
-    const on = complete && e.key === rackKey(m);
-    html += `<div class="saved-row">`
-      + `<button type="button" class="load${on ? ' on' : ''}" data-load="${esc(e.key)}" title="Abrir este rack"><span>Lado ${esc(e.lado)} · Metro ${esc(e.metro)}</span><small>${esc(fmtDate(e.savedAt))}</small></button>`
-      + `<button type="button" class="icon-btn del" data-del="${esc(e.key)}" title="Borrar este rack guardado" aria-label="Borrar"><svg viewBox="-6 -6 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON_TRASH}"/></svg></button>`
-      + `</div>`;
+  document.getElementById('metroGrid').innerHTML = tiles.map(t => {
+    const e = byMetro.get(t);
+    if (!e) return `<button type="button" class="mt empty" disabled title="Metro ${esc(t)} sin guardar">${esc(t)}</button>`;
+    return `<button type="button" class="mt saved${e.key === cur ? ' current' : ''}${e.key === browse.key ? ' on' : ''}" data-pick="${esc(e.key)}" title="Metro ${esc(t)}">${esc(t)}</button>`;
+  }).join('');
+
+  // tarjeta del rack elegido
+  const card = document.getElementById('rackCard');
+  const e = list.find(x => x.key === browse.key);
+  card.hidden = !e;
+  if (e) {
+    card.innerHTML = `<span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>
+      <div><h3>Pasillo ${esc(e.pasillo)} · Lado ${esc(e.lado)} · Metro ${esc(e.metro)}</h3>
+        <div class="meta">${esc((e.state.meta && e.state.meta.bays) ? 'Bays ' + e.state.meta.bays + ' · ' : '')}Guardado ${esc(fmtDate(e.savedAt))}${e.key === cur ? ' · abierto' : ''}</div>
+        <div class="row"><button type="button" class="primary" data-open="${esc(e.key)}">Abrir</button><button type="button" class="danger${delArmed === e.key ? ' armed' : ''}" data-del="${esc(e.key)}">${delArmed === e.key ? '¿Borrar?' : 'Borrar'}</button></div>
+      </div>`;
   }
-  el.innerHTML = html;
+}
+
+function pick(key) {
+  const e = loadSaved().find(x => x.key === key);
+  if (!e) return;
+  Object.assign(browse, { pasillo: e.pasillo, lado: e.lado, key });
+  renderBrowser();
 }
 
 document.getElementById('btnSave').onclick = () => {
@@ -1855,7 +2012,10 @@ document.getElementById('btnSave').onclick = () => {
   };
   const i = list.findIndex(e => e.key === key);
   if (i >= 0) list[i] = entry; else list.push(entry);
-  if (storeSaved(list)) { flash(`${rackName(m)} guardado.`); render(); }
+  if (storeSaved(list)) {
+    Object.assign(browse, { pasillo: entry.pasillo, lado: entry.lado, key });
+    flash(`${rackName(m)} guardado.`); render();
+  }
 };
 
 function openSaved(key) {
@@ -1873,29 +2033,39 @@ function openSaved(key) {
 }
 
 let delArmed = null, delTimer = null;
-document.getElementById('savedList').addEventListener('click', ev => {
-  const load = ev.target.closest('[data-load]');
-  if (load) { openSaved(load.dataset.load); return; }
-  const del = ev.target.closest('[data-del]');
-  if (!del) return;
-  const key = del.dataset.del;
+document.getElementById('searchSec').addEventListener('click', ev => {
+  const t = ev.target.closest('[data-aisle],[data-side-tab],[data-pick],[data-open],[data-del]');
+  if (!t) return;
+  if (t.dataset.aisle != null) { browse.pasillo = t.dataset.aisle; browse.lado = null; browse.key = null; renderBrowser(); return; }
+  if (t.dataset.sideTab != null) { browse.lado = t.dataset.sideTab; browse.key = null; renderBrowser(); return; }
+  if (t.dataset.pick != null) { pick(t.dataset.pick); return; }
+  if (t.dataset.open != null) { openSaved(t.dataset.open); return; }
+  const key = t.dataset.del;
   if (delArmed !== key) {
-    // primer toque: pide confirmación
-    delArmed = key;
-    renderSaved();
-    const b = document.querySelector(`#savedList [data-del="${CSS.escape(key)}"]`);  // eslint-disable-line
-    if (b) { b.classList.add('armed'); b.title = 'Toca otra vez para borrar'; }
-    flash('Toca otra vez el bote para borrar ese rack guardado.');
+    delArmed = key; renderBrowser();
     clearTimeout(delTimer);
-    delTimer = setTimeout(() => { delArmed = null; renderSaved(); }, 3000);
+    delTimer = setTimeout(() => { delArmed = null; renderBrowser(); }, 3000);
     return;
   }
   delArmed = null; clearTimeout(delTimer);
   storeSaved(loadSaved().filter(x => x.key !== key));
+  browse.key = null;
   flash('Rack guardado borrado.');
   renderSaved();
 });
-for (const id of ['srchP', 'srchL', 'srchM']) document.getElementById(id).addEventListener('input', renderSaved);
+document.getElementById('qSearch').addEventListener('input', () => renderBrowser());
+
+// botones − / + de pasillo, lado, metro y bays
+document.getElementById('saveFields').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-mstep]');
+  if (!b) return;
+  const inp = document.querySelector(`#saveFields input[data-meta="${b.dataset.for}"]`);
+  const v = parseInt(inp.value, 10);
+  const next = Math.max(1, (isNaN(v) ? 0 : v) + (+b.dataset.mstep));
+  inputBefore = snapshot();
+  inp.value = String(next);
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+});
 
 document.getElementById('btnBackup').onclick = () => {
   const list = loadSaved();
@@ -1925,9 +2095,14 @@ document.getElementById('fileBackup').addEventListener('change', async ev => {
 });
 
 /* ---------- Inicio ---------- */
+function paintModelThumbs() {
+  document.getElementById('thumbDefault').innerHTML = thumbSVG(modelState('default'));
+  document.getElementById('thumbGondola').innerHTML = thumbSVG(modelState('gondola'));
+}
 buildPalette();
 syncInputs();
 render(true);
+paintModelThumbs();
 </script>
 </body>
 </html>
