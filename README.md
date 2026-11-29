@@ -4,12 +4,13 @@ App web de una sola página para armar el plano de vigas de un rack arrastrando 
 
 ## Cómo usar
 
-Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni internet: la librería de Excel está en `vendor/`.
+Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni internet.
 
-- **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Inicio 10, Viga 7, Viga 10, Término 10), **Vigas traseras** (término 10, dibujada al 70% de opacidad) y **Aditamentos** (panel con gancheras, charola —con rejilla, lisa o con divisores—, canastilla colgante, canasto con ruedas, carrito con ruedas, viga + tarima, frente —siempre dentro del rack y detrás de los aditamentos— fondo perforado de 120 x 30 cm, y fondo: paneles de 30 cm apilados entre pilares de góndola, de color a elegir, detrás de todo; bandeja metálica 2 posiciones y barra de carga con gancheras, que van en la columna izquierda, derecha o en ambas).
+- **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Inicio 10, Viga 7, Viga 10, Término 10), **Vigas traseras** (término 10 al 70% de opacidad) y **Aditamentos** (panel, canasto con ruedas, carrito, viga + tarima, frente, fondo, fondo perforado 120 x 30, charola (lisa, con rejilla o con divisores; sus brazos ocupan 4 ranuras y no se enciman), gancheras de precios y barra adelantada).
+- **Duplicar / eliminar**: la pieza seleccionada muestra dos iconos pequeños (duplicar y eliminar) junto a ella y en el panel *Selección*.
 - **Mover**: arrastra una pieza desde cualquier parte. Las asas para estirar aparecen solo en la pieza seleccionada, y la pieza seleccionada se puede arrastrar aunque esté detrás de otra. En *Piezas en el rack* puedes seleccionar cualquier pieza de la lista.
 - **Ancho del rack**: 1.22 m (lo más común con fondo: una columna) o 2.50 m (dos columnas de 120 cm). Se elige en *Datos del rack*.
-- **Modelos de ejemplo**: "Viga Default" (rack 61/365/122 solo con viga de inicio y término) y "Góndola con fondos" (rack 56/365/250 con fondos de 30 cm, pilares, barras de carga y bandejas).
+- **Modelos de ejemplo**: "Rack Default" (parantes de gotas, viga de inicio y término) y "Góndola" (solo de 1.22 m; mueble de 180 cm con parantes delgados de ranuras rectangulares, zócalo y travesaño, sin vigas ni aditamentos). Cada parante lleva dos filas verticales de perforaciones (gotas en el rack, ranuras en la góndola); en la góndola los aditamentos cuelgan de las ranuras. Cargar un modelo no cambia pasillo, lado, metro ni bays.
 - **Modo noche / modo luz**: botón en el encabezado. La imagen para Excel siempre sale con fondo blanco.
 - **Logo**: el encabezado muestra `logo.svg`; reemplaza ese archivo para cambiarlo.
 - **Mover**: arrastra la viga. Se ajusta a las perforaciones (los números azules de 1 a 48). El número amarillo indica la perforación donde está la viga.
@@ -18,10 +19,12 @@ Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni int
 - `↑` / `↓` mueven la pieza seleccionada 1 perforación (`Shift` = 5). `Ctrl+Z` deshace.
 - El dibujo se guarda solo en el navegador.
 
-## Exportar a Excel
+## Racks guardados
 
-- **Descargar Excel nuevo**: crea un `.xlsx` con la imagen en el rango indicado (por defecto `D8:H50`) y el resumen de vigas debajo.
-- **Usar mi plantilla**: carga tu `.xlsx`, elige la hoja y pulsa *Insertar en plantilla*. La imagen se dibuja con la proporción exacta de las celdas `D8:H50` de esa hoja, así que no queda estirada. Si ya había una imagen en ese rango, se reemplaza.
-- **PNG / Copiar imagen**: para pegarla a mano en Excel.
+- En *Racks guardados* escribe o ajusta con − / + **pasillo, lado, metro y bays** y pulsa **Guardar rack**. Si ya existe uno con esos datos, se reemplaza.
+- En *Buscar racks* escribe "18 1 4" (pasillo, lado, metro) para ver miniaturas, o navega: elige el pasillo, el lado y toca el metro en el mapa. La tarjeta muestra la miniatura con **Abrir** y **Borrar**.
+- Se guardan en el navegador. Usa **Descargar respaldo** para tener una copia o pasarlos a otra computadora, y **Cargar respaldo** para recuperarlos.
 
-> Nota: la plantilla se reescribe con ExcelJS. Las celdas, formatos, colores e imágenes se conservan, pero los gráficos y las formas dibujadas (no imágenes) pueden perderse. Revisa el archivo la primera vez.
+## Imagen
+
+- **Descargar PNG** o **Copiar imagen** (para pegarla con Ctrl+V). Opcionalmente incluye la tabla Pasillo / Lado / Metro / Bays.
