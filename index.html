@@ -112,6 +112,13 @@
   .icon-btn { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
   .icon-btn svg { width: 16px; height: 16px; }
   .icon-btn.del { color: var(--danger); }
+  .saved-list { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; max-height: 340px; overflow-y: auto; }
+  .saved-group { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 8px 0 2px; }
+  .saved-row { display: flex; align-items: center; gap: 6px; }
+  .saved-row .load { flex: 1; text-align: left; font-weight: 500; padding: 6px 8px; display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+  .saved-row .load.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .saved-row small { color: var(--muted); white-space: nowrap; }
+  .saved-row .icon-btn.armed { background: var(--danger); color: #fff; border-color: var(--danger); }
   .layers { display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow-y: auto; }
   .layers button { text-align: left; font-weight: 500; padding: 6px 8px; display: flex; justify-content: space-between; gap: 8px; }
   .layers button.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
@@ -283,58 +290,30 @@
       <h2>Selección</h2>
       <div id="props"></div>
     </section>
-    <section>
-      <h2>Piezas en el rack</h2>
-      <p class="hint">Toca una para seleccionarla, aunque esté detrás de otra.</p>
-      <div class="layers" id="layers"></div>
+    <section id="savedSec">
+      <h2>Racks guardados</h2>
+      <p class="hint" id="saveHint"></p>
+      <button class="primary" id="btnSave" style="width:100%">Guardar rack</button>
+      <input id="savedSearch" type="search" placeholder="Buscar pasillo, lado o metro" style="margin-top:10px">
+      <div class="saved-list" id="savedList"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="btnBackup" title="Descarga un archivo con todos los racks guardados">Descargar respaldo</button>
+        <button id="btnRestore" title="Carga un archivo de respaldo">Cargar respaldo</button>
+      </div>
+      <input type="file" id="fileBackup" accept=".json,application/json" hidden>
     </section>
     <section>
-      <h2>Resumen de accesorios</h2>
-      <table class="sum">
-        <thead><tr><th>Accesorio</th><th>Dibujo</th><th>Total</th></tr></thead>
-        <tbody id="sumBody"></tbody>
-      </table>
-      <div class="fields" style="margin-top:10px">
-        <label>Vigas por nivel <input id="inpPerLevel" type="number" min="1" step="1" title="Frente y fondo = 2"></label>
-        <label>Traseras por panel <input id="inpRear" type="number" min="0" step="1" title="Vigas de 7 extra detrás de cada panel"></label>
-      </div>
-      <p class="note">Total = vigas en el dibujo × vigas por nivel × bays, más las traseras de 7 cm por cada panel.</p>
-    </section>
-    <section>
-      <h2>Exportar a Excel</h2>
-      <div class="fields">
-        <label class="full">Rango de la imagen <input id="inpRange" placeholder="D8:H50"></label>
-      </div>
+      <h2>Imagen</h2>
       <label class="check"><input type="checkbox" id="chkTable"> Incluir tabla Pasillo / Lado / Metro / Bays</label>
-      <div class="stack">
-        <button class="primary" id="btnXlsxNew">Descargar Excel nuevo</button>
-        <div class="row">
-          <button id="btnPng">PNG</button>
-          <button id="btnCopy">Copiar imagen</button>
-        </div>
-      </div>
-      <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
-      <h2 style="margin-bottom:6px">Usar mi plantilla</h2>
-      <p class="hint">Carga tu Excel y la imagen se inserta en el rango indicado, con la proporción exacta de esas celdas.</p>
-      <div class="stack">
-        <input type="file" id="fileTpl" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-        <div class="file-name" id="tplName"></div>
-        <label class="fields" style="display:block" id="sheetWrap" hidden>
-          <span style="font-size:12px;color:var(--muted)">Hoja</span>
-          <select id="selSheet"></select>
-        </label>
-        <label class="check" id="replaceWrap" hidden><input type="checkbox" id="chkReplace" checked> Reemplazar imágenes que ya estén en ese rango</label>
-        <div class="row">
-          <button class="primary" id="btnXlsxTpl" disabled>Insertar en plantilla</button>
-          <button id="btnTplClear" disabled>Quitar</button>
-        </div>
+      <div class="row">
+        <button class="primary" id="btnPng">Descargar PNG</button>
+        <button id="btnCopy">Copiar imagen</button>
       </div>
       <div class="msg" id="msg"></div>
     </section>
   </aside>
 </main>
 
-<script src="vendor/exceljs.min.js"></script>
 <script>
 "use strict";
 
@@ -373,8 +352,6 @@ const COLOR_PRESETS = [
 ];
 const TRAY_KINDS = { basket: 'Con rejilla', tray: 'Lisa', dtray: 'Con divisores' };
 const maxTop = () => S.N;  // ninguna pieza sale del rack
-const NEW_COL_WIDTH = 13;   // ancho de columna (caracteres) en Excel nuevo
-const NEW_ROW_HEIGHT = 15;  // alto de fila (pt) en Excel nuevo
 const STORE_KEY = 'editorVigas.v1';
 
 const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', rack: '61/365/122', largo: '122' };
@@ -421,7 +398,6 @@ let pdrag = null;        // arrastre desde la paleta
 let preview = null;      // pieza fantasma mientras se arrastra desde la paleta
 let lastGeo = null;
 let undoStack = [], redoStack = [];
-const tpl = { buf: null, name: '', sheets: [], boxes: {}, sheet: null };
 
 // Ajusta dibujos guardados con reglas anteriores (frente fuera del rack, traseras de otro tipo)
 function normalizeItem(it, N) {
@@ -501,43 +477,10 @@ function firstFreePos(type, rear) {
   return null;
 }
 
-/* ---------- Excel: rango y proporción ---------- */
-function colToNum(s) { let n = 0; for (const ch of s.toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64); return n; }
-function parseRange(str) {
-  const m = /^\s*([A-Za-z]{1,3})(\d{1,6})\s*:\s*([A-Za-z]{1,3})(\d{1,6})\s*$/.exec(str || '');
-  if (!m) return null;
-  let c1 = colToNum(m[1]), r1 = +m[2], c2 = colToNum(m[3]), r2 = +m[4];
-  if (c2 < c1) [c1, c2] = [c2, c1];
-  if (r2 < r1) [r1, r2] = [r2, r1];
-  if (r1 < 1) return null;
-  return { c1, r1, c2, r2 };
-}
-const colPx = w => Math.round((w == null ? 8.43 : w) * 7 + 5);  // 8.43 -> 64 px
-const rowPx = h => (h == null ? 15 : h) * 4 / 3;                 // 15 pt -> 20 px
-function newBox(r) {
-  return { w: (r.c2 - r.c1 + 1) * colPx(NEW_COL_WIDTH), h: (r.r2 - r.r1 + 1) * rowPx(NEW_ROW_HEIGHT) };
-}
-function sheetBox(ws, r) {
-  const dc = ws.properties && ws.properties.defaultColWidth;
-  const dr = ws.properties && ws.properties.defaultRowHeight;
-  let w = 0, h = 0;
-  for (let c = r.c1; c <= r.c2; c++) {
-    const col = ws.getColumn(c);
-    if (col.hidden) continue;
-    w += colPx(col.width != null ? col.width : dc);
-  }
-  for (let i = r.r1; i <= r.r2; i++) {
-    const row = ws.getRow(i);
-    if (row.hidden) continue;
-    h += rowPx(row.height != null ? row.height : dr);
-  }
-  return { w: Math.max(w, 1), h: Math.max(h, 1) };
-}
-function currentBox() {
-  const r = parseRange(S.opts.range) || parseRange('D8:H50');
-  if (tpl.buf && tpl.sheet && tpl.boxes[tpl.sheet]) return tpl.boxes[tpl.sheet](r);
-  return newBox(r);
-}
+/* ---------- Tamaño de la imagen ---------- */
+// Proporción fija de la imagen (la misma que tenía el rango D8:H50 de Excel)
+const IMAGE_BOX = { w: 480, h: 860 };
+const imageBox = () => IMAGE_BOX;
 
 /* ---------- Dibujo (SVG) ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1187,7 +1130,7 @@ const tip = document.getElementById('tip');
 const BASE_W = 600;
 
 function render(forceProps) {
-  const box = currentBox();
+  const box = imageBox();
   const aspect = box.w / box.h;
   const W = BASE_W, H = Math.round(BASE_W / aspect);
   const { inner, geo } = buildSVG(W, H, true);
@@ -1196,8 +1139,7 @@ function render(forceProps) {
   svg.style.aspectRatio = `${W} / ${H}`;
   svg.innerHTML = inner;
   renderProps(forceProps);
-  renderSummary();
-  renderLayers();
+  renderSaved();
   document.getElementById('btnUndo').disabled = !undoStack.length;
   document.getElementById('btnRedo').disabled = !redoStack.length;
 }
@@ -1658,130 +1600,14 @@ propsEl.addEventListener('click', e => {
   if (act === 'down') moveBy(it, -1);
 });
 
-/* ---------- Lista de piezas ---------- */
-function itemLabel(it) {
-  if (it.kind === 'beam') return [TYPES[it.type].name + (it.rear ? ' (trasera)' : ''), `perf. ${it.pos}`];
-  return [KINDS[it.kind].name + (KINDS[it.kind].sided ? ` · ${SIDES[it.side] || ''}` : ''), `${it.top} – ${it.bottom}`];
-}
-function renderLayers() {
-  const list = [...S.items].sort((a, b) => (b.kind === 'beam' ? b.pos : b.top) - (a.kind === 'beam' ? a.pos : a.top));
-  document.getElementById('layers').innerHTML = list.length ? list.map(it => {
-    const [name, where] = itemLabel(it);
-    return `<button type="button" data-layer="${it.id}" class="${it.id === sel ? 'on' : ''}"><span>${esc(name)}</span><small>${esc(where)}</small></button>`;
-  }).join('') : '<p class="hint" style="margin:0">El rack está vacío.</p>';
-}
-document.getElementById('layers').addEventListener('click', e => {
-  const b = e.target.closest('[data-layer]');
-  if (!b) return;
-  sel = +b.dataset.layer;
-  render(true);
-});
-
-/* ---------- Resumen ---------- */
-function summaryRows() {
-  const bays = Math.max(1, parseInt(S.meta.bays, 10) || 1);
-  const per = Math.max(1, parseInt(S.opts.perLevel, 10) || 1);
-  const rear = Math.max(0, parseInt(S.opts.rearPerPanel, 10) || 0);
-  const nPanels = panels().length;
-  const rearRows = TYPE_ORDER.map(k => {
-    const n = beams().filter(b => b.type === k && b.rear).length;
-    return { name: `${TYPES[k].name} trasera (a=${S.meta.largo})`, n, total: n * bays, detail: 'dibujada' };
-  }).filter(r => r.n);
-  return TYPE_ORDER.map(k => {
-    const n = beams().filter(b => b.type === k && !b.rear).length;
-    const extra = k === 'v7' ? nPanels * rear : 0;
-    return {
-      name: `${TYPES[k].name} (a=${S.meta.largo})`,
-      n, total: (n * per + extra) * bays,
-      detail: extra ? `${extra * bays} trasera${extra * bays === 1 ? '' : 's'} para el panel` : '',
-    };
-  }).filter(r => r.n || r.total).concat(rearRows, extraRows(bays));
-}
-function extraRows(bays) {
-  const rows = [];
-  const baskets = ofKind('basket');
-  if (baskets.length) {
-    const n = baskets.reduce((s, b) => s + (b.count | 0), 0);
-    rows.push({ name: 'Canasto apilable 120x30x10x50 (R22)', n, total: n * bays, detail: `${baskets.length} nivel${baskets.length === 1 ? '' : 'es'}` });
-    const sep = baskets.reduce((s, b) => s + (b.separator ? Math.max(0, (b.count | 0) - 1) : 0), 0);
-    if (sep) rows.push({ name: 'Separador de canasto 30x10x50 (R22)', n: sep, total: sep * bays, detail: '' });
-  }
-  const pans = ofKind('panel');
-  if (pans.length) {
-    const barsN = pans.reduce((s, p) => s + Math.max(1, p.bars | 0) * 2, 0);
-    const hooksN = pans.reduce((s, p) => s + Math.max(1, p.bars | 0) * 2 * (p.hooks || 10), 0);
-    rows.push({ name: 'Ganchera (barra)', n: barsN, total: barsN * bays, detail: 'una a cada lado del poste' });
-    rows.push({ name: 'Ganchos', n: hooksN, total: hooksN * bays, detail: '' });
-  }
-  const wb = ofKind('wbasket');
-  if (wb.length) {
-    const seps = wb.map(w => w.seps | 0);
-    const sameSeps = seps.every(x => x === seps[0]);
-    rows.push({ name: 'Canasto con ruedas 120x70 (incl. ruedas) x prof. 60', n: wb.length, total: wb.length * bays,
-      detail: sameSeps ? `${seps[0]} separador${seps[0] === 1 ? '' : 'es'} c/u` : 'separadores: ' + seps.join(', ') });
-  }
-  const sumCount = k => ofKind(k).reduce((a, c) => a + (c.count | 0), 0);
-  const trays = sumCount('tray');
-  if (trays) rows.push({ name: 'Charola lisa', n: trays, total: trays * bays, detail: '' });
-  const dtrays = sumCount('dtray');
-  if (dtrays) {
-    const dv = ofKind('dtray').reduce((a, c) => a + (c.count | 0) * (c.dividers | 0), 0);
-    rows.push({ name: 'Charola con divisores', n: dtrays, total: dtrays * bays, detail: dv ? `${dv * bays} divisores` : '' });
-  }
-  const hb = sumCount('hbasket');
-  if (hb) rows.push({ name: 'Canastilla colgante', n: hb, total: hb * bays, detail: '' });
-  const pallets = ofKind('pallet').length;
-  if (pallets) rows.push({ name: 'Viga + tarima (con brazos)', n: pallets, total: pallets * bays, detail: '' });
-  const carts = ofKind('cart').reduce((s, c) => s + (c.count | 0), 0);
-  if (carts) rows.push({ name: 'Carrito con ruedas', n: carts, total: carts * bays, detail: '' });
-  const sidedCount = k => ofKind(k).reduce((a, it) => a + (it.side === 'B' && !oneCol() ? 2 : 1), 0);
-  const bandejas = sidedCount('bandeja');
-  if (bandejas) rows.push({ name: 'Conjunto bandejas metálica 2 posiciones (120x55) paso 25', n: bandejas, total: bandejas * bays, detail: '' });
-  const barras = sidedCount('barra');
-  if (barras) {
-    rows.push({ name: 'Barra de carga 120 cms', n: barras, total: barras * bays, detail: '' });
-    const gch = ofKind('barra').reduce((a, it) => a + (it.hooks | 0), 0);
-    rows.push({ name: 'Ganchera con etiquetero 40cm reforzada p/barra de carga', n: gch, total: gch * bays, detail: '' });
-  }
-  const colorName = c => (COLOR_PRESETS.find(([h]) => h === (c || '').toLowerCase()) || [0, 'color'])[1].toLowerCase();
-  for (const [k, label] of [['fondo', 'Fondo H:30 cm'], ['fondop', 'Fondo perforado 120x30']]) {
-    const list = ofKind(k);
-    if (!list.length) continue;
-    const panelsN = list.reduce((a, it) => a + fondoPanels(it) * fondoCols(it), 0);
-    const colors = [...new Set(list.map(it => colorName(it.color)))].join(', ');
-    rows.push({ name: label, n: panelsN, total: panelsN * bays, detail: colors });
-  }
-  const fondos = S.items.filter(i => isFondo(i.kind));
-  if (fondos.length) {
-    const pil = fondos.filter(it => it.pillars);
-    if (pil.length) {
-      const pilN = pil.reduce((a, it) => a + fondoCols(it) + 1, 0);
-      const cm = Math.round((pil[0].top - pil[0].bottom + 1) * CM_PER_SLOT / 5) * 5;
-      rows.push({ name: 'Pilar de góndola', n: pilN, total: pilN * bays, detail: `aprox. ${cm} cm` });
-    }
-  }
-  const boards = ofKind('board').length;
-  if (boards) rows.push({ name: 'Frente', n: boards, total: boards * bays, detail: '' });
-  return rows;
-}
-function renderSummary() {
-  const rows = summaryRows();
-  document.getElementById('sumBody').innerHTML = rows.length ? rows.map(r =>
-    `<tr><td>${esc(r.name)}${r.detail ? `<br><small style="color:var(--muted)">${esc(r.detail)}</small>` : ''}</td><td class="n">${r.n}</td><td class="n tot">${r.total}</td></tr>`
-  ).join('') : `<tr><td colspan="3" class="hint">Sin vigas</td></tr>`;
-}
-
 /* ---------- Entradas de datos ---------- */
 let inputBefore = null;
 function syncInputs() {
   document.querySelectorAll('[data-meta]').forEach(i => { i.value = S.meta[i.dataset.meta] ?? ''; });
   document.getElementById('inpN').value = S.N;
-  document.getElementById('inpRange').value = S.opts.range;
   document.getElementById('chkTable').checked = !!S.opts.table;
   document.getElementById('selRackColor').value = S.opts.rackColor || 'gris';
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
-  document.getElementById('inpPerLevel').value = S.opts.perLevel;
-  document.getElementById('inpRear').value = S.opts.rearPerPanel;
 }
 function bindInput(el, apply) {
   el.addEventListener('focus', () => { inputBefore = snapshot(); });
@@ -1799,17 +1625,10 @@ document.querySelectorAll('[data-meta]').forEach(el => bindInput(el, e => {
   // al cambiar el ancho, los fondos de 120 cm pasan a 1 columna (1.22 m) o 2 columnas (2.50 m)
   if (e.dataset.meta === 'largo') for (const it of S.items) if (isFondo(it.kind)) it.cols = oneCol() ? 1 : 2;
 }));
-bindInput(document.getElementById('inpPerLevel'), e => { S.opts.perLevel = e.value; });
-bindInput(document.getElementById('inpRear'), e => { S.opts.rearPerPanel = e.value; });
 bindInput(document.getElementById('chkTable'), e => { S.opts.table = e.checked; });
 bindInput(document.getElementById('selRackColor'), e => {
   S.opts.rackColor = e.value;
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
-});
-bindInput(document.getElementById('inpRange'), e => {
-  const ok = !!parseRange(e.value);
-  e.style.borderColor = ok ? '' : 'var(--danger)';
-  if (ok) S.opts.range = e.value.toUpperCase().replace(/\s/g, '');
 });
 (() => {
   const el = document.getElementById('inpN');
@@ -1907,135 +1726,151 @@ function download(blob, name) {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
-const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-
-function requireExcel() {
-  if (typeof ExcelJS === 'undefined') { flash('No se pudo cargar la librería de Excel (vendor/exceljs.min.js).', true); return false; }
-  return true;
-}
-
-document.getElementById('btnXlsxNew').onclick = async () => {
-  if (!requireExcel()) return;
-  const r = parseRange(S.opts.range);
-  if (!r) { flash('Rango inválido. Ejemplo: D8:H50', true); return; }
-  try {
-    const box = newBox(r);
-    const canvas = await renderCanvas(box);
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet('Rack');
-    for (let c = r.c1; c <= r.c2; c++) ws.getColumn(c).width = NEW_COL_WIDTH;
-    for (let i = r.r1; i <= r.r2; i++) ws.getRow(i).height = NEW_ROW_HEIGHT;
-    const imgId = wb.addImage({ base64: canvas.toDataURL('image/png'), extension: 'png' });
-    ws.addImage(imgId, { tl: { col: r.c1 - 1, row: r.r1 - 1 }, br: { col: r.c2, row: r.r2 }, editAs: 'oneCell' });
-
-    // Resumen debajo de la imagen
-    const start = r.r2 + 2;
-    const hdr = ws.getRow(start);
-    ['Accesorio', 'En dibujo', 'Total', 'Detalle'].forEach((t, k) => {
-      const cell = hdr.getCell(r.c1 + k);
-      cell.value = t; cell.font = { bold: true };
-      cell.border = { bottom: { style: 'thin' } };
-    });
-    summaryRows().forEach((row, k) => {
-      const xr = ws.getRow(start + 1 + k);
-      xr.getCell(r.c1).value = row.name;
-      xr.getCell(r.c1 + 1).value = row.n;
-      xr.getCell(r.c1 + 2).value = row.total;
-      xr.getCell(r.c1 + 2).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF200' } };
-      xr.getCell(r.c1 + 3).value = row.detail;
-    });
-    const buf = await wb.xlsx.writeBuffer();
-    download(new Blob([buf], { type: XLSX_MIME }), baseName() + '.xlsx');
-    flash(`Excel generado: imagen en ${S.opts.range}.`);
-  } catch (err) {
-    console.error(err);
-    flash('Error al generar el Excel: ' + err.message, true);
-  }
-};
 
 document.getElementById('btnPng').onclick = async () => {
-  const canvas = await renderCanvas(currentBox());
+  const canvas = await renderCanvas(imageBox());
   canvas.toBlob(b => download(b, baseName() + '.png'), 'image/png');
 };
 document.getElementById('btnCopy').onclick = async () => {
   try {
-    const canvas = await renderCanvas(currentBox());
+    const canvas = await renderCanvas(imageBox());
     const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    flash('Imagen copiada. Pégala en Excel con Ctrl+V.');
+    flash('Imagen copiada. Pégala donde la necesites con Ctrl+V.');
   } catch (err) {
     flash('El navegador no permitió copiar la imagen. Usa el botón PNG.', true);
   }
 };
 
-/* Plantilla */
-const fileTpl = document.getElementById('fileTpl');
-const selSheet = document.getElementById('selSheet');
-fileTpl.addEventListener('change', async () => {
-  const file = fileTpl.files && fileTpl.files[0];
-  if (!file || !requireExcel()) return;
+/* ---------- Racks guardados (por pasillo, lado y metro) ---------- */
+const SAVED_KEY = 'editorVigas.saved.v1';
+function loadSaved() {
+  try { const a = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function storeSaved(list) {
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); return true; }
+  catch (e) { flash('No se pudo guardar en este navegador. Descarga un respaldo.', true); return false; }
+}
+const norm = v => String(v ?? '').trim();
+const rackKey = m => [m.pasillo, m.lado, m.metro].map(v => norm(v).toUpperCase()).join('|');
+const rackName = m => `Pasillo ${norm(m.pasillo)} · Lado ${norm(m.lado)} · Metro ${norm(m.metro)}`;
+const natural = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
+function fmtDate(t) {
+  try { return new Date(t).toLocaleDateString('es', { day: '2-digit', month: 'short' }); } catch (e) { return ''; }
+}
+
+function renderSaved() {
+  const list = loadSaved();
+  const m = S.meta;
+  const complete = norm(m.pasillo) && norm(m.lado) && norm(m.metro);
+  const exists = complete && list.some(e => e.key === rackKey(m));
+  const btn = document.getElementById('btnSave');
+  btn.disabled = !complete;
+  btn.textContent = exists ? 'Reemplazar rack guardado' : 'Guardar rack';
+  document.getElementById('saveHint').textContent = !complete
+    ? 'Escribe pasillo, lado y metro en Datos del rack para poder guardarlo.'
+    : exists ? `${rackName(m)} ya está guardado. Al guardar se reemplaza.` : `Se guardará como ${rackName(m)}.`;
+
+  const q = norm(document.getElementById('savedSearch').value).toLowerCase();
+  const shown = list
+    .filter(e => !q || `pasillo ${e.pasillo} lado ${e.lado} metro ${e.metro} p${e.pasillo} l${e.lado} m${e.metro}`.toLowerCase().includes(q))
+    .sort((a, b) => natural(a.pasillo, b.pasillo) || natural(a.lado, b.lado) || natural(a.metro, b.metro));
+  const el = document.getElementById('savedList');
+  if (!shown.length) {
+    el.innerHTML = `<p class="hint" style="margin:0">${list.length ? 'Ningún rack coincide con la búsqueda.' : 'Todavía no hay racks guardados.'}</p>`;
+    return;
+  }
+  let html = '', group = null;
+  for (const e of shown) {
+    if (e.pasillo !== group) { group = e.pasillo; html += `<div class="saved-group">Pasillo ${esc(e.pasillo)}</div>`; }
+    const on = complete && e.key === rackKey(m);
+    html += `<div class="saved-row">`
+      + `<button type="button" class="load${on ? ' on' : ''}" data-load="${esc(e.key)}" title="Abrir este rack"><span>Lado ${esc(e.lado)} · Metro ${esc(e.metro)}</span><small>${esc(fmtDate(e.savedAt))}</small></button>`
+      + `<button type="button" class="icon-btn del" data-del="${esc(e.key)}" title="Borrar este rack guardado" aria-label="Borrar"><svg viewBox="-6 -6 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON_TRASH}"/></svg></button>`
+      + `</div>`;
+  }
+  el.innerHTML = html;
+}
+
+document.getElementById('btnSave').onclick = () => {
+  const m = S.meta;
+  if (!(norm(m.pasillo) && norm(m.lado) && norm(m.metro))) return;
+  const list = loadSaved();
+  const key = rackKey(m);
+  const entry = {
+    key, pasillo: norm(m.pasillo), lado: norm(m.lado), metro: norm(m.metro), savedAt: Date.now(),
+    state: JSON.parse(JSON.stringify({ N: S.N, meta: S.meta, opts: S.opts, items: S.items })),
+  };
+  const i = list.findIndex(e => e.key === key);
+  if (i >= 0) list[i] = entry; else list.push(entry);
+  if (storeSaved(list)) { flash(`${rackName(m)} guardado.`); render(); }
+};
+
+function openSaved(key) {
+  const e = loadSaved().find(x => x.key === key);
+  if (!e) return;
+  const before = snapshot();
+  const d = defaultState();
+  const st = e.state || {};
+  const N = st.N || d.N;
+  S = { N, meta: { ...d.meta, ...st.meta }, opts: { ...d.opts, ...st.opts }, items: (st.items || []).map(it => normalizeItem({ ...it }, N)) };
+  nextId = Math.max(0, ...S.items.map(it => it.id)) + 1;
+  sel = null;
+  pushHistory(before); syncInputs(); save(); render(true);
+  flash(`${rackName(S.meta)} abierto.`);
+}
+
+let delArmed = null, delTimer = null;
+document.getElementById('savedList').addEventListener('click', ev => {
+  const load = ev.target.closest('[data-load]');
+  if (load) { openSaved(load.dataset.load); return; }
+  const del = ev.target.closest('[data-del]');
+  if (!del) return;
+  const key = del.dataset.del;
+  if (delArmed !== key) {
+    // primer toque: pide confirmación
+    delArmed = key;
+    renderSaved();
+    const b = document.querySelector(`#savedList [data-del="${CSS.escape(key)}"]`);
+    if (b) { b.classList.add('armed'); b.title = 'Toca otra vez para borrar'; }
+    flash('Toca otra vez el bote para borrar ese rack guardado.');
+    clearTimeout(delTimer);
+    delTimer = setTimeout(() => { delArmed = null; renderSaved(); }, 3000);
+    return;
+  }
+  delArmed = null; clearTimeout(delTimer);
+  storeSaved(loadSaved().filter(x => x.key !== key));
+  flash('Rack guardado borrado.');
+  renderSaved();
+});
+document.getElementById('savedSearch').addEventListener('input', renderSaved);
+
+document.getElementById('btnBackup').onclick = () => {
+  const list = loadSaved();
+  if (!list.length) { flash('No hay racks guardados para respaldar.', true); return; }
+  const blob = new Blob([JSON.stringify({ app: 'constructor-de-vigas', version: 1, racks: list }, null, 1)], { type: 'application/json' });
+  const d = new Date();
+  download(blob, `racks_guardados_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`);
+};
+document.getElementById('btnRestore').onclick = () => document.getElementById('fileBackup').click();
+document.getElementById('fileBackup').addEventListener('change', async ev => {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
   try {
-    const buf = await file.arrayBuffer();
-    const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load(buf.slice(0));
-    tpl.buf = buf;
-    tpl.name = file.name;
-    tpl.sheets = wb.worksheets.map(w => w.name);
-    tpl.boxes = {};
-    wb.worksheets.forEach(w => { tpl.boxes[w.name] = r => sheetBox(w, r); });
-    tpl.sheet = tpl.sheets[0];
-    selSheet.innerHTML = tpl.sheets.map(n => `<option>${esc(n)}</option>`).join('');
-    document.getElementById('tplName').textContent = `📄 ${file.name}`;
-    document.getElementById('sheetWrap').hidden = false;
-    document.getElementById('replaceWrap').hidden = false;
-    document.getElementById('btnXlsxTpl').disabled = false;
-    document.getElementById('btnTplClear').disabled = false;
-    const b = currentBox();
-    flash(`Plantilla cargada. Celdas ${S.opts.range}: ${Math.round(b.w)} × ${Math.round(b.h)} px.`);
-    render();
+    const data = JSON.parse(await file.text());
+    const incoming = (Array.isArray(data) ? data : data.racks || []).filter(e => e && e.key && e.state && Array.isArray(e.state.items));
+    if (!incoming.length) { flash('El archivo no tiene racks guardados.', true); return; }
+    const list = loadSaved();
+    for (const e of incoming) {
+      const i = list.findIndex(x => x.key === e.key);
+      if (i >= 0) list[i] = e; else list.push(e);
+    }
+    if (storeSaved(list)) { flash(`${incoming.length} rack(s) cargado(s) del respaldo.`); renderSaved(); }
   } catch (err) {
-    console.error(err);
-    flash('No se pudo leer el archivo. Debe ser .xlsx.', true);
+    flash('No se pudo leer el respaldo. Debe ser el archivo .json que descargó esta app.', true);
   }
 });
-selSheet.addEventListener('change', () => { tpl.sheet = selSheet.value; render(); });
-document.getElementById('btnTplClear').onclick = () => {
-  tpl.buf = null; tpl.sheet = null; tpl.boxes = {}; fileTpl.value = '';
-  document.getElementById('tplName').textContent = '';
-  document.getElementById('sheetWrap').hidden = true;
-  document.getElementById('replaceWrap').hidden = true;
-  document.getElementById('btnXlsxTpl').disabled = true;
-  document.getElementById('btnTplClear').disabled = true;
-  render();
-};
-document.getElementById('btnXlsxTpl').onclick = async () => {
-  if (!tpl.buf || !requireExcel()) return;
-  const r = parseRange(S.opts.range);
-  if (!r) { flash('Rango inválido. Ejemplo: D8:H50', true); return; }
-  try {
-    const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load(tpl.buf.slice(0));
-    const ws = wb.getWorksheet(tpl.sheet) || wb.worksheets[0];
-    if (document.getElementById('chkReplace').checked && Array.isArray(ws._media)) {
-      ws._media = ws._media.filter(m => {
-        if (m.type !== 'image' || !m.range || !m.range.tl) return true;
-        const c = m.range.tl.nativeCol, rr = m.range.tl.nativeRow;
-        return !(c >= r.c1 - 1 && c <= r.c2 - 1 && rr >= r.r1 - 1 && rr <= r.r2 - 1);
-      });
-    }
-    const box = sheetBox(ws, r);
-    const canvas = await renderCanvas(box);
-    const imgId = wb.addImage({ base64: canvas.toDataURL('image/png'), extension: 'png' });
-    ws.addImage(imgId, { tl: { col: r.c1 - 1, row: r.r1 - 1 }, br: { col: r.c2, row: r.r2 }, editAs: 'oneCell' });
-    const out = await wb.xlsx.writeBuffer();
-    const name = tpl.name.replace(/\.xlsx$/i, '') + '_' + baseName() + '.xlsx';
-    download(new Blob([out], { type: XLSX_MIME }), name);
-    flash(`Imagen insertada en "${ws.name}" ${S.opts.range}.`);
-  } catch (err) {
-    console.error(err);
-    flash('Error al insertar en la plantilla: ' + err.message, true);
-  }
-};
 
 /* ---------- Inicio ---------- */
 buildPalette();
