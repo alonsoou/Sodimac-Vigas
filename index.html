@@ -101,6 +101,7 @@
   .pal-swatch.hbasket { height: 24px; background: linear-gradient(90deg, transparent 18%, #8b9097 18% 21%, transparent 21% 79%, #8b9097 79% 82%, transparent 82%) top/100% 35% no-repeat, repeating-linear-gradient(90deg, #b3b8be 0 1px, #eceef1 1px 4px) bottom/100% 65% no-repeat; }
   .pal-swatch.rear { opacity: .7; }
   .pal-swatch.bandeja { height: 12px; background: linear-gradient(#e3e5e8, #e3e5e8) top/100% 30% no-repeat, #b9bec5; border: 1px solid #5b616a; }
+  .pal-swatch.barraad { height: 10px; background: linear-gradient(#7d8188, #7d8188) center/100% 4px no-repeat; }
   .pal-swatch.barra { height: 26px; background: linear-gradient(#7d8188, #7d8188) top 4px left 0/100% 3px no-repeat, repeating-linear-gradient(90deg, transparent 0 6px, #c3c7cc 6px 7px, transparent 7px 12px) top 7px left 0/100% 13px no-repeat; }
   .pal-swatch.fondop { height: 30px; background: radial-gradient(circle, #000 0 1px, transparent 1.4px) 0 0/5px 5px, #4a4e54; border: 1px solid var(--line); }
   .pal-swatch.fondo { height: 30px; background: linear-gradient(135deg, #1f5f8b 0 33%, #c62828 33% 66%, #f2c200 66%); border: 1px solid var(--line); }
@@ -249,8 +250,8 @@
       <h2>Modelos de ejemplo</h2>
       <p class="hint">Carga el modelo y ajústalo. Se puede deshacer.</p>
       <div class="models">
-        <button data-model="default">Viga Default</button>
-        <button data-model="gondola">Góndola con fondos</button>
+        <button data-model="default">Rack Default</button>
+        <button data-model="gondola">Góndola</button>
       </div>
     </section>
     <section class="sec-data">
@@ -267,6 +268,9 @@
         <label>Perforaciones <input id="inpN" type="number" min="10" max="120" step="1"></label>
         <label class="full">Color del rack
           <select id="selRackColor"><option value="gris">Gris</option><option value="amarillo">Amarillo</option></select>
+        </label>
+        <label class="full">Tipo de parante
+          <select id="selRackType"><option value="rack">Rack (gotas)</option><option value="gondola">Góndola (ranuras rectangulares)</option></select>
         </label>
       </div>
     </section>
@@ -334,7 +338,8 @@ const KINDS = {
   fondop: { name: 'Fondo perforado',     sub: 'paneles de 120 x 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
   fondo:  { name: 'Fondo',               sub: 'paneles de 30 cm entre pilares', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
   bandeja:{ name: 'Bandeja metálica',    sub: '2 posiciones 120 x 55, paso 25', h: 2, defaults: { side: 'L' }, sided: true },
-  barra:  { name: 'Barra de carga',      sub: '120 cm, con gancheras de 40 cm', h: 3, defaults: { side: 'L', hooks: 8 }, sided: true },
+  barra:  { name: 'Gancheras de precios', sub: 'barra con gancheras y etiquetero', h: 3, defaults: { side: 'L', hooks: 8 }, sided: true },
+  barraad:{ name: 'Barra adelantada',    sub: 'barra sola, sin gancheras',  h: 2, defaults: { side: 'L' }, sided: true },
   board:  { name: 'Frente',              sub: 'va detrás de los aditamentos', h: 24, defaults: { color: '#1f5f8b', l: 0, r: 100 }, wide: true },
   wbasket:{ name: 'Canasto con ruedas',  sub: '120 x 70 x 60, al piso',  h: 11, defaults: { count: 2, seps: 3 }, floor: true },
   pallet: { name: 'Viga + tarima',       sub: 'tarima sobre viga con brazos', h: 2, defaults: {} },
@@ -342,7 +347,7 @@ const KINDS = {
   dtray:  { name: 'Charola con divisores', sub: 'divisores de alambre',   h: 4, defaults: { count: 2, dividers: 4 } },
   hbasket:{ name: 'Canastilla colgante', sub: 'cuelga de la viga',        h: 5, defaults: { count: 3 } },
 };
-const KIND_ORDER = ['panel', 'basket', 'hbasket', 'wbasket', 'cart', 'pallet', 'board', 'fondo', 'fondop', 'bandeja', 'barra'];
+const KIND_ORDER = ['panel', 'basket', 'hbasket', 'wbasket', 'cart', 'pallet', 'board', 'fondo', 'fondop', 'bandeja', 'barra', 'barraad'];
 const SIDES = { L: 'Izquierda', R: 'Derecha', B: 'Ambas' };
 const CM_PER_SLOT = 7.5;            // paso entre perforaciones (aprox.)
 const FONDO_SLOTS = 4;              // un panel de fondo mide 30 cm = 4 perforaciones
@@ -359,7 +364,7 @@ function defaultState() {
   return {
     N: 48,
     meta: { ...DEFAULT_META },
-    opts: { range: 'D8:H50', table: true, perLevel: 2, rearPerPanel: 2, rackColor: 'gris' },
+    opts: { range: 'D8:H50', table: true, perLevel: 2, rearPerPanel: 2, rackColor: 'gris', rackType: 'rack' },
     items: modelItems(),
   };
 }
@@ -372,9 +377,9 @@ function gondolaItems() {
     { id: 2, kind: 'beam', type: 'v10', pos: 34 },
     { id: 3, kind: 'beam', type: 'v10', pos: 28 },
     { id: 4, kind: 'beam', type: 'inicio', pos: 2 },
-    { id: 5, kind: 'fondo', top: 27, bottom: 4, color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true },
+    { id: 5, kind: 'fondo', top: 27, bottom: 4, color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: false },
     { id: 6, kind: 'barra', top: 26, bottom: 24, side: 'B', hooks: 17 },
-    { id: 7, kind: 'barra', top: 22, bottom: 20, side: 'L', hooks: 8 },
+    { id: 7, kind: 'barraad', top: 21, bottom: 20, side: 'L' },
     { id: 8, kind: 'bandeja', top: 24, bottom: 23, side: 'R' },
     { id: 9, kind: 'bandeja', top: 20, bottom: 19, side: 'R' },
     { id: 10, kind: 'bandeja', top: 16, bottom: 15, side: 'B' },
@@ -562,7 +567,8 @@ function buildSVG(W, H, interactive) {
     let drops = '', rounds = '';
     for (let p = 1; p <= N; p++) {
       const top = g.slotTop(p);
-      drops += dropPath(cx, top + u * 0.06, hw, hh);
+      drops += holePath(cx, top, u);
+      if (isGondola()) continue;   // la góndola solo lleva ranuras rectangulares
       const ry = top + u * 0.86;
       rounds += `M${f(cx - rr)} ${f(ry)}a${f(rr)} ${f(rr)} 0 1 0 ${f(rr * 2)} 0a${f(rr)} ${f(rr)} 0 1 0 ${f(-rr * 2)} 0`;
     }
@@ -579,6 +585,14 @@ function buildSVG(W, H, interactive) {
   for (const it of items.filter(i => isFondo(i.kind))) out.push(rangeSVG(it, g, interactive));
   // Vigas traseras (al 70%)
   for (const it of items.filter(i => i.kind === 'beam' && i.rear)) out.push(beamSVG(it, g, interactive));
+  // Góndola de 2.50 m: soporte central con ranuras rectangulares
+  if (isGondola() && !oneCol()) {
+    const mid = (g.innerL + g.innerR) / 2, pw = g.upW * 0.6, upTop = g.slotTop(N) - 4;
+    out.push(`<rect x="${f(mid - pw / 2)}" y="${f(upTop)}" width="${f(pw)}" height="${f(g.floorY - upTop)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="1"/>`);
+    let d = '';
+    for (let p = 1; p <= N; p++) d += holePath(mid, g.slotTop(p), u);
+    out.push(`<path d="${d}" fill="${rc().hole}"/>`);
+  }
   // Frentes: detrás de cualquier aditamento
   for (const it of items.filter(i => i.kind === 'board')) out.push(rangeSVG(it, g, interactive));
   // Paneles (detrás de las vigas delanteras)
@@ -586,7 +600,7 @@ function buildSVG(W, H, interactive) {
   // Vigas delanteras
   for (const it of items.filter(i => i.kind === 'beam' && !i.rear)) out.push(beamSVG(it, g, interactive));
   // Piezas delante de las vigas
-  for (const k of ['pallet', 'tray', 'dtray', 'hbasket', 'basket', 'wbasket', 'cart', 'bandeja', 'barra']) {
+  for (const k of ['pallet', 'tray', 'dtray', 'hbasket', 'basket', 'wbasket', 'cart', 'bandeja', 'barra', 'barraad']) {
     for (const it of items.filter(i => i.kind === k)) out.push(rangeSVG(it, g, interactive));
   }
 
@@ -603,6 +617,14 @@ function dropPath(cx, y, w, h) {
   const yT = y + R, yB = y + h - r0;
   return `M${f(cx - R)} ${f(yT)}A${f(R)} ${f(R)} 0 1 1 ${f(cx + R)} ${f(yT)}`
     + `L${f(cx + r0)} ${f(yB)}A${f(r0)} ${f(r0)} 0 1 1 ${f(cx - r0)} ${f(yB)}Z`;
+}
+const isGondola = () => S.opts.rackType === 'gondola';
+// Perforación del parante: gota (rack) o ranura rectangular (góndola)
+function holePath(cx, top, u) {
+  const { hw, hh } = dropDims(u);
+  if (!isGondola()) return dropPath(cx, top + u * 0.06, hw, hh);
+  const w = Math.max(2.4, hw * 0.5), h = hh * 0.9, y = top + u * 0.08;
+  return `M${f(cx - w / 2)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}Z`;
 }
 // medidas de la gota del parante, compartidas por el parante y el conector
 function dropDims(u) { return { hw: Math.min(9, Math.max(3.5, u * 0.62)), hh: Math.max(2.4, u * 0.66) }; }
@@ -633,10 +655,16 @@ function connectorSVG(g, pos, up) {
     // placa del conector (va soldada a la viga y se monta sobre el parante)
     out.push(`<rect x="${f(sd.x1)}" y="${f(yTop - u * 0.12)}" width="${f(sd.x2 - sd.x1)}" height="${f(yBot - yTop + u * 0.24)}" rx="1.5" fill="${rc().conn}" stroke="${rc().connStroke}" stroke-width="0.9"/>`);
     let holes = '';
-    for (let k = 0; k < 3; k++) if (has(k)) holes += dropPath(pcx, g.slotTop(top - k) + u * 0.06, hw, hh);
+    for (let k = 0; k < 3; k++) if (has(k)) holes += holePath(pcx, g.slotTop(top - k), u);
     out.push(`<path d="${holes}" fill="${rc().hole}" fill-opacity="0.85"/>`);
     for (let k = 0; k < 3; k++) {
       if (!has(k)) continue;
+      if (isGondola()) {
+        // en la góndola la uña del conector entra en la ranura y queda abajo
+        const w = Math.max(2.4, hw * 0.5) * 0.7, lh = Math.max(1.4, u * 0.22);
+        out.push(`<rect x="${f(pcx - w / 2)}" y="${f(g.slotTop(top - k) + u * 0.08 + hh * 0.9 - lh)}" width="${f(w)}" height="${f(lh)}" fill="${rc().conn}" stroke="${rc().connStroke}" stroke-width="0.6"/>`);
+        continue;
+      }
       // el perno baja y se traba en la parte angosta de la gota
       const py = g.slotTop(top - k) + u * 0.06 + hh - r0;
       out.push(`<circle cx="${f(pcx)}" cy="${f(py)}" r="${f(pr)}" fill="${rc().conn}" stroke="${rc().connStroke}" stroke-width="0.8"/>`);
@@ -702,6 +730,7 @@ function rangeSVG(it, g, interactive) {
   if (isFondo(it.kind)) parts.push(fondoShapes(it, x1, x2, y1, y2, u));
   if (it.kind === 'bandeja') parts.push(bandejaShapes(it, x1, x2, y1, y2, u));
   if (it.kind === 'barra') parts.push(barraShapes(it, x1, x2, y1, y2, u));
+  if (it.kind === 'barraad') parts.push(barraAdShapes(it, x1, x2, y1, y2, u));
   if (it.kind === 'wbasket') parts.push(wbasketShapes(it, x1, x2, y1, y2, u));
   if (it.kind === 'pallet') parts.push(palletShapes(it, g, x1, x2, y1, y2, u));
   if (it.kind === 'tray') parts.push(trayShapes(it, x1, x2, y1, y2, u));
@@ -1000,6 +1029,17 @@ function bandejaShapes(it, x1, x2, y1, y2, u) {
       // ganchos del brazo metidos en los hoyos rectangulares
       for (const k of [0, 1]) p.push(`<rect x="${f(hx - (dir > 0 ? 2.5 : 0.5))}" y="${f(yS - u * 0.3 + k * u * 0.55)}" width="3" height="${f(Math.max(1.4, u * 0.22))}" fill="#3a3d42"/>`);
     }
+  }
+  return p.join('');
+}
+
+function barraAdShapes(it, x1, x2, y1, y2, u) {
+  const p = [];
+  const barY = y1 + (y2 - y1) * 0.45, barW = Math.max(2.4, u * 0.32);
+  for (const [a, b] of sideSpans(it, x1, x2)) {
+    p.push(`<rect x="${f(a)}" y="${f(barY - barW / 2)}" width="${f(b - a)}" height="${f(barW)}" rx="${f(barW / 2)}" fill="#7d8188" stroke="#4a4e54" stroke-width="0.7"/>`);
+    // soportes en los extremos
+    for (const ex of [a - 3, b - 1]) p.push(`<rect x="${f(ex)}" y="${f(barY - barW)}" width="4" height="${f(barW * 2)}" fill="#5b616a"/>`);
   }
   return p.join('');
 }
@@ -1607,6 +1647,7 @@ function syncInputs() {
   document.getElementById('inpN').value = S.N;
   document.getElementById('chkTable').checked = !!S.opts.table;
   document.getElementById('selRackColor').value = S.opts.rackColor || 'gris';
+  document.getElementById('selRackType').value = S.opts.rackType || 'rack';
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
 }
 function bindInput(el, apply) {
@@ -1626,6 +1667,7 @@ document.querySelectorAll('[data-meta]').forEach(el => bindInput(el, e => {
   if (e.dataset.meta === 'largo') for (const it of S.items) if (isFondo(it.kind)) it.cols = oneCol() ? 1 : 2;
 }));
 bindInput(document.getElementById('chkTable'), e => { S.opts.table = e.checked; });
+bindInput(document.getElementById('selRackType'), e => { S.opts.rackType = e.value; });
 bindInput(document.getElementById('selRackColor'), e => {
   S.opts.rackColor = e.value;
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
@@ -1653,6 +1695,7 @@ document.querySelectorAll('[data-model]').forEach(btn => btn.addEventListener('c
   const gondola = btn.dataset.model === 'gondola';
   S.items = gondola ? gondolaItems() : modelItems();
   Object.assign(S.meta, gondola ? GONDOLA_META : DEFAULT_META);
+  S.opts.rackType = gondola ? 'gondola' : 'rack';
   nextId = Math.max(...S.items.map(i => i.id)) + 1;
   sel = null;
   pushHistory(before); syncInputs(); save(); render(true);
