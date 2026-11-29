@@ -107,6 +107,11 @@
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
   .swatches button { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
   .swatches button.on { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .sel-title { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-weight: 700; }
+  .sel-title span { flex: 1; }
+  .icon-btn { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .icon-btn.del { color: var(--danger); }
   .layers { display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow-y: auto; }
   .layers button { text-align: left; font-weight: 500; padding: 6px 8px; display: flex; justify-content: space-between; gap: 8px; }
   .layers button.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
@@ -335,10 +340,10 @@
 
 /* ---------- Modelo ---------- */
 const TYPES = {
-  termino: { name: 'Viga Término 10',     label: 'VIGA DE TERMINO 10 CM', short: 'Término 10', cm: 10, slots: 2 },
-  v10:     { name: 'Viga Intermedia 10',  label: 'VIGA DE 10 CMS',        short: 'Viga 10',    cm: 10, slots: 2 },
-  v7:      { name: 'Viga Intermedia 7',   label: 'VIGA DE 7 CMS',         short: 'Viga 7',     cm: 7,  slots: 1 },
-  inicio:  { name: 'Viga Inicio 10',      label: 'VIGA DE INICIO 10 cm',  short: 'Inicio 10',  cm: 10, slots: 2 },
+  termino: { name: 'Viga Término 10',     label: 'VIGA DE TERMINO 10 CM', short: 'Término 10', cm: 10, slots: 2, up: 0 },
+  v10:     { name: 'Viga Intermedia 10',  label: 'VIGA DE 10 CMS',        short: 'Viga 10',    cm: 10, slots: 2, up: 0 },
+  v7:      { name: 'Viga Intermedia 7',   label: 'VIGA DE 7 CMS',         short: 'Viga 7',     cm: 7,  slots: 1, up: 1 },
+  inicio:  { name: 'Viga Inicio 10',      label: 'VIGA DE INICIO 10 cm',  short: 'Inicio 10',  cm: 10, slots: 2, up: 1 },
 };
 const TYPE_ORDER = ['inicio', 'v7', 'v10', 'termino'];
 // Piezas que ocupan un rango de perforaciones (arriba / abajo)
@@ -426,6 +431,10 @@ function normalizeItem(it, N) {
     it.l = clamp(it.l ?? 0, 0, 90); it.r = clamp(it.r ?? 100, it.l + 10, 100);
   }
   if (it.kind === 'beam' && it.rear && it.type !== 'termino') it.type = 'termino';
+  if (it.kind === 'beam' && TYPES[it.type]) {
+    const t = TYPES[it.type];
+    it.pos = clamp(it.pos, Math.max(t.slots, 3 - t.up), N - t.up);
+  }
   return it;
 }
 function load() {
@@ -472,11 +481,15 @@ function newRangeItem(kind, top) {
 }
 const isFondo = k => k === 'fondo' || k === 'fondop';
 
+// El conector toma siempre las mismas 3 gotas respecto a la viga (de pos+up a pos+up-2),
+// así que la viga solo puede ir donde sus 3 gotas existan.
+const posMin = (type, N = S.N) => Math.max(TYPES[type].slots, 3 - TYPES[type].up);
+const posMax = (type, N = S.N) => N - TYPES[type].up;
 function beamRange(type, pos) { return [pos - TYPES[type].slots + 1, pos]; }
 // Las vigas delanteras y las traseras solo chocan entre las de su mismo plano
 function canPlaceBeam(type, pos, ignoreId, rear) {
   const [a, b] = beamRange(type, pos);
-  if (a < 1 || b > S.N) return false;
+  if (pos < posMin(type) || pos > posMax(type)) return false;
   return !beams().some(o => {
     if (o.id === ignoreId || !!o.rear !== !!rear) return false;
     const [c, d] = beamRange(o.type, o.pos);
@@ -484,7 +497,7 @@ function canPlaceBeam(type, pos, ignoreId, rear) {
   });
 }
 function firstFreePos(type, rear) {
-  for (let p = S.N; p >= TYPES[type].slots; p--) if (canPlaceBeam(type, p, undefined, rear)) return p;
+  for (let p = posMax(type); p >= posMin(type); p--) if (canPlaceBeam(type, p, undefined, rear)) return p;
   return null;
 }
 
@@ -659,11 +672,11 @@ function stateOf(it) {
 }
 
 // Conector de viga: placa sobre cada parante, enganchada en 3 gotas
-function connectorSVG(g, pos, slots) {
+function connectorSVG(g, pos, up) {
   const u = g.u;
-  let top = pos + (slots === 1 ? 1 : 0);          // 3 perforaciones centradas en la viga
-  top = clamp(top, 3, g.N);
-  const yTop = g.slotTop(top), yBot = g.slotTop(top - 2) + u;
+  const top = pos + up;                              // siempre las mismas 3 gotas respecto a la viga
+  const has = k => top - k >= 1 && top - k <= g.N;
+  const yTop = g.slotTop(Math.min(top, g.N)), yBot = g.slotTop(Math.max(top - 2, 1)) + u;
   const out = [];
   const { hw, hh } = dropDims(u);
   const R = Math.min(hw / 2, hh * 0.36), r0 = R * 0.42;
@@ -677,9 +690,10 @@ function connectorSVG(g, pos, slots) {
     // placa del conector (va soldada a la viga y se monta sobre el parante)
     out.push(`<rect x="${f(sd.x1)}" y="${f(yTop - u * 0.12)}" width="${f(sd.x2 - sd.x1)}" height="${f(yBot - yTop + u * 0.24)}" rx="1.5" fill="${rc().conn}" stroke="${rc().connStroke}" stroke-width="0.9"/>`);
     let holes = '';
-    for (let k = 0; k < 3; k++) holes += dropPath(pcx, g.slotTop(top - k) + u * 0.06, hw, hh);
+    for (let k = 0; k < 3; k++) if (has(k)) holes += dropPath(pcx, g.slotTop(top - k) + u * 0.06, hw, hh);
     out.push(`<path d="${holes}" fill="${rc().hole}" fill-opacity="0.85"/>`);
     for (let k = 0; k < 3; k++) {
+      if (!has(k)) continue;
       // el perno baja y se traba en la parte angosta de la gota
       const py = g.slotTop(top - k) + u * 0.06 + hh - r0;
       out.push(`<circle cx="${f(pcx)}" cy="${f(py)}" r="${f(pr)}" fill="${rc().conn}" stroke="${rc().connStroke}" stroke-width="0.8"/>`);
@@ -706,7 +720,7 @@ function beamSVG(it, g, interactive) {
   const parts = [];
   const op = (drag && drag.id === it.id && drag.removing) ? ' opacity="0.4"' : it.rear ? ' opacity="0.7"' : isPrev ? ' opacity="0.65"' : '';
   parts.push(`<g${interactive && !isPrev ? ` data-id="${it.id}"` : ''}${op}>`);
-  parts.push(connectorsSVG(g, it.pos, t.slots));
+  parts.push(connectorSVG(g, it.pos, t.up));
   const yellow = S.opts.rackColor === 'amarillo';
   const stroke = bad ? '#c62828' : (isSel ? (yellow ? '#1f3fa8' : '#f2d600') : rc().beamStroke);
   const sw = bad || isSel ? 3 : 1;
@@ -791,11 +805,50 @@ function selectionOverlay(g) {
   if (it.kind === 'beam') {
     const t = TYPES[it.type];
     const y = g.slotTop(it.pos) + 0.04 * g.u, h = (t.cm / 7) * 0.92 * g.u;
-    return `<g data-id="${it.id}"><rect x="${f(g.innerL)}" y="${f(y)}" width="${f(g.innerR - g.innerL)}" height="${f(h)}" fill="transparent"/></g>`;
+    return `<g data-id="${it.id}"><rect x="${f(g.innerL)}" y="${f(y)}" width="${f(g.innerR - g.innerL)}" height="${f(h)}" fill="transparent"/></g>`
+      + (drag ? '' : itemTools(g, g.innerR, y, y + h));
   }
   const { x1, x2, y1, y2 } = rangeBox(it, g);
   return `<g data-id="${it.id}"><rect x="${f(x1)}" y="${f(y1)}" width="${f(x2 - x1)}" height="${f(y2 - y1)}" fill="transparent"/>`
-    + rangeHandles(it, g, true, true, false, x1, x2, y1, y2) + `</g>`;
+    + rangeHandles(it, g, true, true, false, x1, x2, y1, y2) + `</g>`
+    + (drag ? '' : itemTools(g, x2, y1, y2));
+}
+
+// Iconos pequeños junto a la pieza seleccionada: duplicar y eliminar
+const ICON_COPY = 'M-3.5 -1.5h5v6h-5z M-1.5 -4.5h5v6';
+const ICON_TRASH = 'M-4 -3h8 M-2.5 -3v-1.5h5v1.5 M-3 -3l0.6 7.5h4.8l0.6 -7.5 M-1 -1v4 M1 -1v4';
+function itemTools(g, xRight, yTop, yBot) {
+  const r0 = 11, gap = 6;
+  let cy = yTop - r0 - 6;
+  if (cy < r0 + 2) cy = yBot + r0 + 6;
+  const cxDel = Math.min(g.W - r0 - 2, xRight - r0 - 30), cxDup = cxDel - 2 * r0 - gap;
+  const btn = (cx, tool, path, color, title) => `<g data-tool="${tool}" style="cursor:pointer"><title>${title}</title>`
+    + `<circle cx="${f(cx)}" cy="${f(cy)}" r="${r0}" fill="#ffffff" stroke="${color}" stroke-width="1.6"/>`
+    + `<path d="${path}" transform="translate(${f(cx)} ${f(cy)}) scale(1.35)" fill="none" stroke="${color}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  return btn(cxDup, 'dup', ICON_COPY, '#1f3fa8', 'Duplicar') + btn(cxDel, 'del', ICON_TRASH, '#c62828', 'Eliminar');
+}
+
+function duplicateItem(it) {
+  const before = snapshot();
+  const copy = JSON.parse(JSON.stringify(it));
+  copy.id = nextId++;
+  if (it.kind === 'beam') {
+    let pos = null;
+    for (let d = 1; d <= S.N && pos == null; d++) {
+      for (const cand of [it.pos - d, it.pos + d]) if (pos == null && canPlaceBeam(it.type, cand, undefined, it.rear)) pos = cand;
+    }
+    if (pos == null) { flash('No hay espacio libre para duplicar esa viga.', true); return; }
+    copy.pos = pos;
+  } else {
+    const h = it.top - it.bottom;
+    let top = it.bottom - 1;                                   // justo debajo
+    if (top - h < 1) top = it.top + h + 1;                     // o justo arriba
+    top = clamp(top, h + 1, maxTop(it.kind));
+    copy.top = top; copy.bottom = top - h;
+  }
+  S.items.push(copy); sel = copy.id;
+  pushHistory(before); save(); render(true);
+  flash('Pieza duplicada.');
 }
 
 function rangeHandles(it, g, interactive, isSel, isPrev, x1, x2, y1, y2) {
@@ -991,13 +1044,19 @@ function sideSpans(it, x1, x2) {
 function bandejaShapes(it, x1, x2, y1, y2, u) {
   const p = [];
   const th = Math.max(3, u * 0.55);
+  const yS = y2 - th;
   for (const [a, b] of sideSpans(it, x1, x2)) {
-    // ménsulas a los lados
-    for (const bx of [a, b - 4]) p.push(`<path d="M${f(bx)} ${f(y2 - th)}h4v${f(-u * 0.9)}z" fill="#8b9097"/>`);
-    p.push(`<rect x="${f(a)}" y="${f(y2 - th)}" width="${f(b - a)}" height="${f(th)}" fill="#b9bec5" stroke="#5b616a" stroke-width="1"/>`);
-    p.push(`<rect x="${f(a)}" y="${f(y2 - th)}" width="${f(b - a)}" height="${f(Math.max(1, th * 0.28))}" fill="#e3e5e8"/>`);
+    p.push(`<rect x="${f(a)}" y="${f(yS)}" width="${f(b - a)}" height="${f(th)}" fill="#b9bec5" stroke="#5b616a" stroke-width="1"/>`);
+    p.push(`<rect x="${f(a)}" y="${f(yS)}" width="${f(b - a)}" height="${f(Math.max(1, th * 0.28))}" fill="#e3e5e8"/>`);
     // portaprecio al frente
-    p.push(`<rect x="${f(a + 1)}" y="${f(y2 - th * 0.62)}" width="${f(b - a - 2)}" height="${f(th * 0.42)}" fill="#ffffff" fill-opacity="0.85"/>`);
+    p.push(`<rect x="${f(a + 1)}" y="${f(yS + th * 0.38)}" width="${f(b - a - 2)}" height="${f(th * 0.42)}" fill="#ffffff" fill-opacity="0.85"/>`);
+    // dos brazos metálicos: enganchan en la cremallera del pilar y sostienen la charola por debajo
+    const armH = Math.max(7, u * 1.5), armW = Math.max(10, Math.min(u * 2.4, (b - a) * 0.2));
+    for (const [hx, dir] of [[a - 4, 1], [b + 4, -1]]) {
+      p.push(`<path d="M${f(hx)} ${f(yS - u * 0.4)}h${f(4 * dir)}V${f(y2)}H${f(hx + armW * dir)}L${f(hx + 4 * dir)} ${f(y2 + armH)}H${f(hx)}Z" fill="#7d8188" stroke="#3a3d42" stroke-width="0.9" stroke-linejoin="round"/>`);
+      // ganchos del brazo metidos en los hoyos rectangulares
+      for (const k of [0, 1]) p.push(`<rect x="${f(hx - (dir > 0 ? 2.5 : 0.5))}" y="${f(yS - u * 0.3 + k * u * 0.55)}" width="3" height="${f(Math.max(1.4, u * 0.22))}" fill="#3a3d42"/>`);
+    }
   }
   return p.join('');
 }
@@ -1029,7 +1088,7 @@ function fondoPanels(it) { return Math.max(1, Math.round((it.top - it.bottom + 1
 function fondoShapes(it, x1, x2, y1, y2, u) {
   const color = /^#[0-9a-fA-F]{6}$/.test(it.color || '') ? it.color : '#2b2e33';
   const cols = fondoCols(it), rows = fondoPanels(it);
-  const pw = it.pillars ? 7 : 0;
+  const pw = it.pillars ? 9 : 0;
   const p = [];
   const inner = splitCols(x1 + pw, x2 - pw, cols, pw);
   const ph = (y2 - y1) / rows;
@@ -1047,7 +1106,9 @@ function fondoShapes(it, x1, x2, y1, y2, u) {
     for (const px of xs) {
       p.push(`<rect x="${f(px)}" y="${f(y1)}" width="${pw}" height="${f(y2 - y1)}" fill="#a9adb3" stroke="#6b717a" stroke-width="0.6"/>`);
       let d = '';
-      for (let yy = y1 + 2; yy < y2 - 2; yy += Math.max(2.5, u * 0.38)) d += `M${f(px + pw / 2 - 1)} ${f(yy)}h2v${f(Math.max(1, u * 0.18))}h-2Z`;
+      // hoyos rectangulares de la cremallera
+      const sh = Math.max(1.6, u * 0.3), step = Math.max(3.2, u * 0.5);
+      for (let yy = y1 + 2; yy < y2 - sh - 1; yy += step) d += `M${f(px + pw / 2 - 1.6)} ${f(yy)}h3.2v${f(sh)}h-3.2Z`;
       p.push(`<path d="${d}" fill="#4a4e54"/>`);
     }
   }
@@ -1182,7 +1243,7 @@ function insideRack(e) {
 function makePreview(kind, type, v, rear) {
   if (kind === 'beam') {
     const t = TYPES[type];
-    const pos = clamp(Math.round(v + t.slots / 2), t.slots, S.N);
+    const pos = clamp(Math.round(v + t.slots / 2), posMin(type), posMax(type));
     return { id: -1, kind, type, pos, ...(rear ? { rear: true } : {}), invalid: !canPlaceBeam(type, pos, undefined, rear) };
   }
   const h = Math.min(KINDS[kind].h, maxTop(kind)) - 1;
@@ -1214,6 +1275,14 @@ palette.addEventListener('pointerdown', e => {
 
 /* ---------- Arrastre en el rack ---------- */
 svg.addEventListener('pointerdown', e => {
+  const tool = e.target.closest('[data-tool]');
+  if (tool) {
+    e.preventDefault();
+    const it = sel != null ? byId(sel) : null;
+    if (it && tool.dataset.tool === 'dup') duplicateItem(it);
+    if (it && tool.dataset.tool === 'del') removeItem(it.id);
+    return;
+  }
   const g = e.target.closest('[data-id]');
   if (!g) { if (sel !== null) { sel = null; render(true); } return; }
   e.preventDefault();
@@ -1245,7 +1314,7 @@ window.addEventListener('pointermove', e => {
     drag.removing = drag.handle === 'move' && !insideRack(e);   // estirar un asa nunca elimina
     if (it.kind === 'beam') {
       const t = TYPES[it.type];
-      const pos = clamp(Math.round(v + drag.offset), t.slots, S.N);
+      const pos = clamp(Math.round(v + drag.offset), posMin(it.type), posMax(it.type));
       if (pos !== it.pos) { it.pos = pos; drag.changed = true; }
       drag.invalid = !canPlaceBeam(it.type, it.pos, it.id, it.rear);
     } else if (drag.handle === 'move') {
@@ -1375,7 +1444,7 @@ window.addEventListener('keydown', e => {
 function moveBy(it, d) {
   const before = snapshot();
   if (it.kind === 'beam') {
-    const pos = clamp(it.pos + d, TYPES[it.type].slots, S.N);
+    const pos = clamp(it.pos + d, posMin(it.type), posMax(it.type));
     if (pos === it.pos) return;
     if (!canPlaceBeam(it.type, pos, it.id, it.rear)) { flash('Choca con otra viga.', true); return; }
     it.pos = pos;
@@ -1406,6 +1475,8 @@ function removeItem(id) {
 /* ---------- Panel de propiedades ---------- */
 const propsEl = document.getElementById('props');
 let propsKey = null;
+const SEL_ICONS = `<button type="button" class="icon-btn" data-act="dup" title="Duplicar" aria-label="Duplicar"><svg viewBox="-6 -6 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON_COPY}"/></svg></button>`
+  + `<button type="button" class="icon-btn del" data-act="del" title="Eliminar" aria-label="Eliminar"><svg viewBox="-6 -6 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON_TRASH}"/></svg></button>`;
 function renderProps(force) {
   const it = sel != null ? byId(sel) : null;
   const key = it ? `${it.id}:${it.kind}:${it.type || ''}` : 'none';
@@ -1427,11 +1498,12 @@ function renderProps(force) {
   if (it.kind === 'beam') {
     const t = TYPES[it.type];
     propsEl.innerHTML = `
+      <p class="sel-title"><span>${esc(t.name)}${it.rear ? ' (trasera)' : ''}</span>${SEL_ICONS}</p>
       <div class="fields">
         <label class="full">Tipo
           <select data-prop="type"${it.rear ? ' disabled title="Las vigas traseras son siempre de término 10"' : ''}>${TYPE_ORDER.map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPES[k].name)}</option>`).join('')}</select>
         </label>
-        <label>Perforación <input data-prop="pos" type="number" min="${t.slots}" max="${S.N}" step="1" value="${it.pos}"></label>
+        <label>Perforación <input data-prop="pos" type="number" min="${posMin(it.type)}" max="${posMax(it.type)}" step="1" value="${it.pos}"></label>
         <label>Ocupa <input value="${it.pos - t.slots + 1 === it.pos ? it.pos : (it.pos - t.slots + 1) + ' – ' + it.pos}" disabled></label>
         ${it.type === 'termino' ? `<label class="check full" style="flex-direction:row"><input data-prop="rear" type="checkbox"${it.rear ? ' checked' : ''}> Viga trasera (70% opacidad)</label>` : ''}
       </div>
@@ -1475,7 +1547,7 @@ function renderProps(force) {
         <label>Color <input data-prop="color" type="color" value="${esc(it.color)}" style="height:34px;padding:2px"></label>
         <div class="swatches">${COLOR_PRESETS.map(([c, n]) => `<button type="button" data-color="${c}" title="${n}" aria-label="${n}" class="${(it.color || '').toLowerCase() === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>`;
     propsEl.innerHTML = `
-      <p style="margin:0 0 8px;font-weight:700">${esc(K.name)}</p>
+      <p class="sel-title"><span>${esc(K.name)}</span>${SEL_ICONS}</p>
       <div class="fields">
         <label>Arriba (perf.) <input data-prop="top" type="number" min="1" max="${maxTop(it.kind)}" step="1" value="${it.top}"></label>
         <label>Abajo (perf.) <input data-prop="bottom" type="number" min="1" max="${maxTop(it.kind)}" step="1" value="${it.bottom}"></label>${extra}
@@ -1511,11 +1583,11 @@ propsEl.addEventListener('change', e => {
   const raw = e.target.value;
   if (it.kind === 'beam') {
     if (prop === 'type') {
-      const pos = clamp(it.pos, TYPES[raw].slots, S.N);
+      const pos = clamp(it.pos, posMin(raw), posMax(raw));
       if (!canPlaceBeam(raw, pos, it.id, it.rear)) { flash('Ese tipo no cabe en esa posición.', true); render(true); return; }
       it.type = raw; it.pos = pos;
     } else if (prop === 'pos') {
-      const pos = clamp(Math.round(+raw || 0), TYPES[it.type].slots, S.N);
+      const pos = clamp(Math.round(+raw || 0), posMin(it.type), posMax(it.type));
       if (!canPlaceBeam(it.type, pos, it.id, it.rear)) { flash('Choca con otra viga.', true); render(true); return; }
       it.pos = pos;
     } else if (prop === 'rear') {
@@ -1574,12 +1646,14 @@ propsEl.addEventListener('click', e => {
     pushHistory(before); save(); render(true);
     return;
   }
-  const act = e.target.dataset.act;
+  const actEl = e.target.closest('[data-act]');
+  const act = actEl && actEl.dataset.act;
   const it = sel != null ? byId(sel) : null;
   if (!act || !it) return;
   if (act === 'left') moveX(it, -5);
   if (act === 'right') moveX(it, 5);
   if (act === 'del') removeItem(it.id);
+  if (act === 'dup') duplicateItem(it);
   if (act === 'up') moveBy(it, 1);
   if (act === 'down') moveBy(it, -1);
 });
@@ -1746,7 +1820,7 @@ bindInput(document.getElementById('inpRange'), e => {
     S.N = n;
     // reubicar piezas que quedan fuera
     for (const it of S.items) {
-      if (it.kind === 'beam') it.pos = clamp(it.pos, TYPES[it.type].slots, n);
+      if (it.kind === 'beam') it.pos = clamp(it.pos, posMin(it.type, n), posMax(it.type, n));
       else { it.top = clamp(it.top, 1, n); it.bottom = clamp(it.bottom, 1, it.top); }
     }
     el.value = n;
