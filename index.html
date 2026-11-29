@@ -158,6 +158,11 @@
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; align-self: flex-start; }
   .seg:empty { display: none; }
   .seg-full { display: flex; align-self: stretch; }
+  .lado-field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); }
+  .lado-field { min-width: 0; }
+  .lado-field .seg { padding: 2px; width: 100%; min-width: 0; }
+  #ladoSeg button { padding: 4px 1px; font-size: 11.5px; flex: 1; min-width: 0; }
+  #ladoSeg button[data-lado="Cabecera"] { flex: 2.6; }
   .seg-full button { flex: 1; min-width: 0; white-space: nowrap; padding: 5px 4px; font-size: 12px; }
   .seg button { border: none; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; background: transparent; }
   .seg button.on { background: var(--accent); color: var(--on-accent); }
@@ -353,7 +358,7 @@
       <h2>Racks guardados</h2>
       <div class="fields" id="saveFields">
         <label>Pasillo<span class="stepper"><button type="button" data-mstep="-1" data-for="pasillo" aria-label="Menos">−</button><input data-meta="pasillo" inputmode="numeric"><button type="button" data-mstep="1" data-for="pasillo" aria-label="Más">+</button></span></label>
-        <label>Lado<span class="stepper"><button type="button" data-mstep="-1" data-for="lado" aria-label="Menos">−</button><input data-meta="lado" inputmode="numeric"><button type="button" data-mstep="1" data-for="lado" aria-label="Más">+</button></span></label>
+        <div class="lado-field">Lado<div class="seg seg-full" id="ladoSeg"><button type="button" data-lado="1">1</button><button type="button" data-lado="2">2</button><button type="button" data-lado="Cabecera">Cabecera</button></div></div>
         <label>Metro<span class="stepper"><button type="button" data-mstep="-1" data-for="metro" aria-label="Menos">−</button><input data-meta="metro" inputmode="numeric"><button type="button" data-mstep="1" data-for="metro" aria-label="Más">+</button></span></label>
         <label>Bays<span class="stepper"><button type="button" data-mstep="-1" data-for="bays" aria-label="Menos">−</button><input data-meta="bays" inputmode="numeric"><button type="button" data-mstep="1" data-for="bays" aria-label="Más">+</button></span></label>
       </div>
@@ -364,7 +369,7 @@
       <h2>Buscar racks</h2>
       <div class="qsearch">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-        <input id="qSearch" type="search" placeholder="Pasillo lado metro · ej. 18 1 4" autocomplete="off">
+        <input id="qSearch" type="search" placeholder="Pasillo lado metro · ej. 18 1 4 o 18 cab 2" autocomplete="off">
       </div>
       <div class="qresults" id="qResults"></div>
       <div class="browse">
@@ -397,10 +402,10 @@
 
 /* ---------- Modelo ---------- */
 const TYPES = {
-  termino: { name: 'Viga Término 10',     label: 'VIGA DE TERMINO 10 CM', short: 'Término 10', cm: 10, slots: 2, up: 1 },
-  v10:     { name: 'Viga Intermedia 10',  label: 'VIGA DE 10 CMS',        short: 'Viga 10',    cm: 10, slots: 2, up: 1 },
-  v7:      { name: 'Viga Intermedia 7',   label: 'VIGA DE 7 CMS',         short: 'Viga 7',     cm: 7,  slots: 1, up: 1 },
-  inicio:  { name: 'Viga Inicio 10',      label: 'VIGA DE INICIO 10 cm',  short: 'Inicio 10',  cm: 10, slots: 2, up: 1 },
+  termino: { name: 'Viga Término 10',     label: 'VIGA DE TERMINO 10 CM', short: 'Término 10', cm: 10, slots: 2, up: 0 },
+  v10:     { name: 'Viga Intermedia 10',  label: 'VIGA DE 10 CMS',        short: 'Viga 10',    cm: 10, slots: 2, up: 0 },
+  v7:      { name: 'Viga Intermedia 7',   label: 'VIGA DE 7 CMS',         short: 'Viga 7',     cm: 7,  slots: 1, up: 0 },
+  inicio:  { name: 'Viga Inicio 10',      label: 'VIGA DE INICIO 10 cm',  short: 'Inicio 10',  cm: 10, slots: 2, up: 0 },
 };
 const TYPE_ORDER = ['inicio', 'v7', 'v10', 'termino'];
 // Piezas que ocupan un rango de perforaciones (arriba / abajo)
@@ -456,8 +461,8 @@ function modelState(name) {
 }
 function modelItems() {
   return [
-    { id: 1, kind: 'beam', type: 'termino', pos: 47 },
-    { id: 2, kind: 'beam', type: 'inicio', pos: 2 },
+    { id: 1, kind: 'beam', type: 'termino', pos: 48 },
+    { id: 2, kind: 'beam', type: 'inicio', pos: 3 },
   ];
 }
 
@@ -553,9 +558,9 @@ function freeRangeTop(it, from) {
   }
   return null;
 }
-// La viga va en medio de los 3 agujeros de su conector: ocupa del agujero de abajo al de arriba,
-// así dos vigas nunca comparten agujeros.
-function beamRange(type, pos) { return [pos - 1, pos + 1]; }
+// La viga va en medio de los 3 agujeros de su conector. Su número es la PRIMERA gota (la de arriba):
+// el conector toma pos, pos-1 y pos-2, y la viga queda centrada en pos-1. Dos vigas nunca comparten agujeros.
+function beamRange(type, pos) { return [pos - 2, pos]; }
 // Las vigas delanteras y las traseras solo chocan entre las de su mismo plano
 function canPlaceBeam(type, pos, ignoreId, rear) {
   const [a, b] = beamRange(type, pos);
@@ -786,7 +791,7 @@ function beamSVG(it, g, interactive) {
   const t = TYPES[it.type];
   const u = g.u;
   const h = (t.cm / 7) * 0.92 * u;
-  const y = g.slotTop(it.pos) + u / 2 - h / 2;   // centrada en el agujero del medio
+  const y = g.slotTop(it.pos - 1) + u / 2 - h / 2;   // centrada en el agujero del medio del conector
   const x1 = g.innerL, x2 = g.innerR, w = x2 - x1;
   const { isSel, isPrev, bad } = stateOf(it);
   const parts = [];
@@ -923,7 +928,7 @@ function selectionOverlay(g) {
   if (!it || (drag && drag.removing)) return '';
   if (it.kind === 'beam') {
     const t = TYPES[it.type];
-    const h = (t.cm / 7) * 0.92 * g.u, y = g.slotTop(it.pos) + g.u / 2 - h / 2;
+    const h = (t.cm / 7) * 0.92 * g.u, y = g.slotTop(it.pos - 1) + g.u / 2 - h / 2;
     return `<g data-id="${it.id}"><rect x="${f(g.innerL)}" y="${f(y)}" width="${f(g.innerR - g.innerL)}" height="${f(h)}" fill="transparent"/></g>`
       + (drag ? '' : itemTools(g, g.innerR, y, y + h));
   }
@@ -1352,6 +1357,7 @@ function render(forceProps) {
   document.getElementById('secRear').hidden = isGondola();
   document.getElementById('gondolaHint').hidden = !isGondola();
   syncWidthLock();
+  document.querySelectorAll('#ladoSeg [data-lado]').forEach(b => b.classList.toggle('on', b.dataset.lado === norm(S.meta.lado)));
   renderSaved();
   document.getElementById('btnUndo').disabled = !undoStack.length;
   document.getElementById('btnRedo').disabled = !redoStack.length;
@@ -1398,7 +1404,7 @@ function insideRack(e) {
 function makePreview(kind, type, v, rear) {
   if (kind === 'beam') {
     const t = TYPES[type];
-    const pos = clamp(Math.ceil(v), posMin(type), posMax(type));
+    const pos = clamp(Math.ceil(v) + 1, posMin(type), posMax(type));
     return { id: -1, kind, type, pos, ...(rear ? { rear: true } : {}), invalid: !canPlaceBeam(type, pos, undefined, rear) };
   }
   const h = Math.min(KINDS[kind].h, maxTop(kind)) - 1;
@@ -1667,7 +1673,7 @@ function renderProps(force) {
           <select data-prop="type"${it.rear ? ' disabled title="Las vigas traseras son siempre de término 10"' : ''}>${TYPE_ORDER.map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPES[k].name)}</option>`).join('')}</select>
         </label>
         <label>Perforación <input data-prop="pos" type="number" min="${posMin(it.type)}" max="${posMax(it.type)}" step="1" value="${it.pos}"></label>
-        <label>Conector <input value="${it.pos - 1} – ${it.pos + 1}" disabled title="Agujeros del conector; la viga va en el del medio"></label>
+        <label>Conector <input value="${it.pos} – ${it.pos - 2}" disabled title="Agujeros del conector; la viga va en el del medio"></label>
         ${it.type === 'termino' ? `<label class="check full" style="flex-direction:row"><input data-prop="rear" type="checkbox"${it.rear ? ' checked' : ''}> Viga trasera (70% opacidad)</label>` : ''}
       </div>
       <div class="row" style="margin-top:10px">
@@ -1999,7 +2005,8 @@ function storeSaved(list) {
 }
 const norm = v => String(v ?? '').trim();
 const rackKey = m => [m.pasillo, m.lado, m.metro].map(v => norm(v).toUpperCase()).join('|');
-const rackName = m => `Pasillo ${norm(m.pasillo)} · Lado ${norm(m.lado)} · Metro ${norm(m.metro)}`;
+const ladoName = l => norm(l).toUpperCase() === 'CABECERA' ? 'Cabecera' : `Lado ${norm(l)}`;
+const rackName = m => `Pasillo ${norm(m.pasillo)} · ${ladoName(m.lado)} · Metro ${norm(m.metro)}`;
 const natural = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
 function fmtDate(t) {
   try { return new Date(t).toLocaleDateString('es', { day: '2-digit', month: 'short' }); } catch (e) { return ''; }
@@ -2049,11 +2056,12 @@ function renderBrowser(list) {
   const q = norm(document.getElementById('qSearch').value);
   const qr = document.getElementById('qResults');
   if (q) {
-    const tok = q.toUpperCase().replace(/[PLM]/g, ' ').split(/[\s,\-\/·]+/).filter(Boolean);
+    const tok = q.toUpperCase().replace(/CABECERA|CAB/g, ' CABECERA ').replace(/(^|\s)[PLM](?=\d)/g, ' ').split(/[\s,\-\/·]+/).filter(Boolean)
+      .map((t, i) => (i === 1 && t.startsWith('C')) ? 'CABECERA' : t);
     const hits = list.filter(e => [e.pasillo, e.lado, e.metro].every((v, i) => !tok[i] || norm(v).toUpperCase() === tok[i]))
       .sort((a, b) => natural(a.pasillo, b.pasillo) || natural(a.lado, b.lado) || natural(a.metro, b.metro));
     qr.innerHTML = hits.length
-      ? hits.slice(0, 6).map(e => `<button type="button" class="qcard" data-pick="${esc(e.key)}"><span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>P${esc(e.pasillo)} · L${esc(e.lado)} · M${esc(e.metro)}</button>`).join('')
+      ? hits.slice(0, 6).map(e => `<button type="button" class="qcard" data-pick="${esc(e.key)}"><span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>P${esc(e.pasillo)} · ${norm(e.lado).toUpperCase() === 'CABECERA' ? 'Cab.' : 'L' + esc(e.lado)} · M${esc(e.metro)}</button>`).join('')
         + (hits.length > 6 ? `<p class="hint" style="grid-column:1/-1;margin:0">y ${hits.length - 6} más. Escribe lado y metro para afinar.</p>` : '')
       : `<p class="hint" style="grid-column:1/-1;margin:0">No hay racks guardados con esos datos.</p>`;
   } else qr.innerHTML = '';
@@ -2068,7 +2076,7 @@ function renderBrowser(list) {
   const sides = [...new Set(inAisle.map(e => e.lado))].sort(natural);
   if (browse.pasillo && !sides.includes(browse.lado)) browse.lado = sides[0] || null;
   document.getElementById('sideTabs').innerHTML = browse.pasillo
-    ? sides.map(l => `<button type="button" class="${l === browse.lado ? 'on' : ''}" data-side-tab="${esc(l)}">Lado ${esc(l)}</button>`).join('') : '';
+    ? sides.map(l => `<button type="button" class="${l === browse.lado ? 'on' : ''}" data-side-tab="${esc(l)}">${esc(ladoName(l))}</button>`).join('') : '';
   const here = inAisle.filter(e => e.lado === browse.lado);
   const nums = here.map(e => parseInt(e.metro, 10)).filter(n => !isNaN(n));
   const byMetro = new Map(here.map(e => [norm(e.metro), e]));
@@ -2090,7 +2098,7 @@ function renderBrowser(list) {
   card.hidden = !e;
   if (e) {
     card.innerHTML = `<span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>
-      <div><h3>Pasillo ${esc(e.pasillo)} · Lado ${esc(e.lado)} · Metro ${esc(e.metro)}</h3>
+      <div><h3>Pasillo ${esc(e.pasillo)} · ${esc(ladoName(e.lado))} · Metro ${esc(e.metro)}</h3>
         <div class="meta">${esc((e.state.meta && e.state.meta.bays) ? 'Bays ' + e.state.meta.bays + ' · ' : '')}Guardado ${esc(fmtDate(e.savedAt))}${e.key === cur ? ' · abierto' : ''}</div>
         <div class="row"><button type="button" class="primary" data-open="${esc(e.key)}">Abrir</button><button type="button" class="danger${delArmed === e.key ? ' armed' : ''}" data-del="${esc(e.key)}">${delArmed === e.key ? '¿Borrar?' : 'Borrar'}</button></div>
       </div>`;
@@ -2158,7 +2166,15 @@ document.getElementById('searchSec').addEventListener('click', ev => {
 });
 document.getElementById('qSearch').addEventListener('input', () => renderBrowser());
 
-// botones − / + de pasillo, lado, metro y bays
+// lado del pasillo: 1, 2 o Cabecera
+document.getElementById('ladoSeg').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-lado]');
+  if (!b || norm(S.meta.lado) === b.dataset.lado) return;
+  const before = snapshot();
+  S.meta.lado = b.dataset.lado;
+  pushHistory(before); save(); render();
+});
+// botones − / + de pasillo, metro y bays
 document.getElementById('saveFields').addEventListener('click', ev => {
   const b = ev.target.closest('[data-mstep]');
   if (!b) return;

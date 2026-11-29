@@ -8,10 +8,10 @@ Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni int
 
 - **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Inicio 10, Viga 7, Viga 10, Término 10), **Vigas traseras** (término 10 al 70% de opacidad) y **Aditamentos** (panel, canasto con ruedas, carrito, viga + tarima, frente, fondo, fondo perforado 120 x 30, charola (lisa, con rejilla o con divisores; sus brazos ocupan 4 ranuras y no se enciman), gancheras de precios y barra adelantada).
 - **Duplicar / eliminar**: la pieza seleccionada muestra dos iconos pequeños (duplicar y eliminar) junto a ella y en el panel *Selección*.
-- **Agarre de las vigas**: cada viga va centrada en el agujero del medio de los 3 de su conector; el número resaltado es ese agujero. Dos vigas no pueden compartir agujeros.
+- **Agarre de las vigas**: cada viga va centrada en el agujero del medio de los 3 de su conector. Su número (el resaltado) es la primera gota, la de arriba. Dos vigas no pueden compartir agujeros.
 - **Mover**: arrastra una pieza desde cualquier parte. Las asas para estirar aparecen solo en la pieza seleccionada, y la pieza seleccionada se puede arrastrar aunque esté detrás de otra. En *Piezas en el rack* puedes seleccionar cualquier pieza de la lista.
 - **Ancho del rack**: 1.22 m (lo más común con fondo: una columna) o 2.50 m (dos columnas de 120 cm). Se elige en *Datos del rack*.
-- **Modelos de ejemplo**: "Rack Default" (parantes de gotas, viga de inicio en la 2 y término en la 47) y "Góndola" (solo de 1.22 m; mueble de 180 cm con parantes delgados de ranuras rectangulares, zócalo y travesaño, sin vigas ni aditamentos). Cada parante lleva dos filas verticales de perforaciones (gotas en el rack, ranuras en la góndola); en la góndola los aditamentos cuelgan de las ranuras. Cargar un modelo no cambia pasillo, lado, metro ni bays.
+- **Modelos de ejemplo**: "Rack Default" (parantes de gotas, viga de inicio en la 3 y término en la 48) y "Góndola" (solo de 1.22 m; mueble de 180 cm con parantes delgados de ranuras rectangulares, zócalo y travesaño, sin vigas ni aditamentos). Cada parante lleva dos filas verticales de perforaciones (gotas en el rack, ranuras en la góndola); en la góndola los aditamentos cuelgan de las ranuras. Cargar un modelo no cambia pasillo, lado, metro ni bays.
 - **Modo noche / modo luz**: botón en el encabezado. La imagen para Excel siempre sale con fondo blanco.
 - **Logo**: el encabezado muestra `logo.svg`; reemplaza ese archivo para cambiarlo.
 - **Mover**: arrastra la viga. Se ajusta a las perforaciones (los números azules de 1 a 48). El número amarillo indica la perforación donde está la viga.
@@ -22,7 +22,7 @@ Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni int
 
 ## Racks guardados
 
-- En *Racks guardados* escribe o ajusta con − / + **pasillo, lado, metro y bays** y pulsa **Guardar rack**. Si ya existe uno con esos datos, se reemplaza.
+- En *Racks guardados* escribe o ajusta con − / + **pasillo, metro y bays**, elige el **lado** (1, 2 o Cabecera) y pulsa **Guardar rack**. Si ya existe uno con esos datos, se reemplaza.
 - En *Buscar racks* escribe "18 1 4" (pasillo, lado, metro) para ver miniaturas, o navega: elige el pasillo, el lado y toca el metro en el mapa. La tarjeta muestra la miniatura con **Abrir** y **Borrar**.
 - Se guardan en el navegador. Usa **Descargar respaldo** para tener una copia o pasarlos a otra computadora, y **Cargar respaldo** para recuperarlos.
 
