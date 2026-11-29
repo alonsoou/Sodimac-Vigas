@@ -67,11 +67,22 @@
 
   main {
     display: grid;
-    grid-template-columns: 250px minmax(0, 1fr) 300px;
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
     gap: 14px; padding: 14px;
     height: calc(100vh - 52px);
   }
   aside { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+  /* barra izquierda compacta: solo icono y nombre */
+  aside.left { gap: 10px; }
+  aside.left section { padding: 10px 12px; }
+  aside.left section h2 { margin-bottom: 8px; }
+  aside.left .palette { gap: 5px; }
+  aside.left .pal-item { padding: 5px 8px; gap: 9px; border-radius: 6px; }
+  aside.left .pal-item .pal-swatch { width: 34px; max-height: 18px; }
+  aside.left .pal-item b { font-size: 12.5px; }
+  aside.left .pal-item small { display: none; }
+  aside.left .models { gap: 6px; }
+  aside.left .models button { padding: 6px 8px; }
   section {
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 12px 14px;
@@ -265,7 +276,7 @@
   }
 
   @media (max-width: 1100px) {
-    main { grid-template-columns: 230px minmax(0, 1fr); height: auto; }
+    main { grid-template-columns: 220px minmax(0, 1fr); height: auto; }
     aside.right { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
     aside.right section { flex: 1 1 280px; }
     .stage { height: 80vh; }
@@ -299,7 +310,6 @@
   <aside class="left">
     <section class="sec-pal">
       <h2>Modelos de ejemplo</h2>
-      <p class="hint">Carga el modelo y ajústalo. Se puede deshacer.</p>
       <div class="models">
         <button data-model="default">Rack Default</button>
         <button data-model="gondola">Góndola</button>
@@ -307,12 +317,10 @@
     </section>
     <section class="sec-pal" id="secBeams">
       <h2>Vigas</h2>
-      <p class="hint">Arrastra una pieza al rack, o tócala para agregarla en el primer espacio libre.</p>
       <div class="palette" id="paletteBeams"></div>
     </section>
     <section class="sec-pal">
       <h2>Aditamentos</h2>
-      <p class="hint" id="gondolaHint" hidden>La góndola no lleva vigas: solo aditamentos.</p>
       <div class="palette" id="paletteAcc"></div>
     </section>
   </aside>
@@ -1368,7 +1376,6 @@ function render(forceProps) {
   svg.innerHTML = inner;
   renderProps(forceProps);
   document.getElementById('secBeams').hidden = isGondola();
-  document.getElementById('gondolaHint').hidden = !isGondola();
   syncWidthLock();
   document.querySelectorAll('#ladoSeg [data-lado]').forEach(b => b.classList.toggle('on', b.dataset.lado === norm(S.meta.lado)));
   renderSaved();
