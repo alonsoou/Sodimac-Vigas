@@ -270,6 +270,8 @@
   .msg { font-size: 12px; margin-top: 6px; min-height: 1em; }
   .msg.ok { color: var(--ok); }
   .msg.err { color: var(--danger); }
+  .rack-code { margin: 6px 0 10px; font-size: 12px; color: var(--muted); }
+  .rack-code b { color: var(--ink); font-variant-numeric: tabular-nums; }
   kbd {
     font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px;
     border-radius: 4px; padding: 0 4px; background: var(--soft);
@@ -337,13 +339,17 @@
     </section>
     <section class="sec-data">
       <h2>Datos del rack</h2>
-      <div class="fields">
-        <label class="full">Rack <input data-meta="rack"></label>
-        <label>Ancho del rack
-          <select data-meta="largo"><option value="122">1.22 m</option><option value="250">2.50 m</option></select>
+      <div class="fields three">
+        <label>Fondo (cm) <input data-meta="fondo" type="number" min="1" step="1" inputmode="numeric" title="Profundidad en cm"></label>
+        <label>Largo (cm)
+          <select data-meta="largo" title="Ancho en cm"><option value="122">122</option><option value="250">250</option></select>
         </label>
+        <label>Alto (cm) <input data-meta="alto" type="number" min="1" step="1" inputmode="numeric" title="Altura en cm"></label>
+      </div>
+      <p class="rack-code" id="rackCode"></p>
+      <div class="fields">
         <label>Perforaciones <input id="inpN" type="number" min="10" max="120" step="1"></label>
-        <label class="full">Color del rack
+        <label>Color del rack
           <select id="selRackColor"><option value="gris">Gris</option><option value="amarillo">Amarillo</option></select>
         </label>
       </div>
@@ -433,7 +439,20 @@ const TRAY_KINDS = { basket: 'Con rejilla', tray: 'Lisa', dtray: 'Con divisores'
 const maxTop = () => S.N;  // ninguna pieza sale del rack
 const STORE_KEY = 'editorVigas.v1';
 
-const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', rack: '61/365/122', largo: '122' };
+// Medida del rack: Fondo / Largo / Alto en cm (profundidad x ancho x altura)
+const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/122/365' };
+const rackCodeOf = m => `${m.fondo}/${m.largo}/${m.alto}`;
+// Junta los datos guardados con los de fábrica. Los guardados antes traían "rack" como fondo/alto/largo.
+function mergeMeta(raw) {
+  const m = { ...DEFAULT_META, ...(raw || {}) };
+  if (raw && raw.fondo == null && raw.rack) {
+    const [a, b] = String(raw.rack).split('/').map(x => x.trim());
+    if (a) m.fondo = a;
+    if (b) m.alto = b;
+  }
+  m.rack = rackCodeOf(m);
+  return m;
+}
 function defaultState() {
   return {
     N: 48,
@@ -449,7 +468,7 @@ function modelState(name) {
   return {
     N: g ? 24 : 48,
     items: g ? [] : modelItems(),
-    meta: { ...S.meta, rack: g ? '56/180/122' : DEFAULT_META.rack, largo: '122' },
+    meta: { ...S.meta, fondo: g ? '56' : DEFAULT_META.fondo, alto: g ? '180' : DEFAULT_META.alto, largo: '122', rack: g ? '56/122/180' : DEFAULT_META.rack },
     opts: { ...S.opts, rackType: g ? 'gondola' : 'rack', table: false },
   };
 }
@@ -497,7 +516,7 @@ function load() {
     if (!s || !Array.isArray(s.items)) return null;
     const d = defaultState();
     const N = s.N || d.N;
-    return { N, meta: { ...d.meta, ...s.meta }, opts: { ...d.opts, ...s.opts }, items: s.items.map(it => normalizeItem(it, N)) };
+    return { N, meta: mergeMeta(s.meta), opts: { ...d.opts, ...s.opts }, items: s.items.map(it => normalizeItem(it, N)) };
   } catch (e) { return null; }
 }
 function save() {
@@ -1377,6 +1396,7 @@ function render(forceProps) {
   renderProps(forceProps);
   document.getElementById('secBeams').hidden = isGondola();
   syncWidthLock();
+  document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.largo)} / ${esc(S.meta.alto)}</b> cm`;
   document.querySelectorAll('#ladoSeg [data-lado]').forEach(b => b.classList.toggle('on', b.dataset.lado === norm(S.meta.lado)));
   renderSaved();
   document.getElementById('btnUndo').disabled = !undoStack.length;
@@ -1884,10 +1904,10 @@ function syncInputs() {
 function syncWidthLock() {
   const selW = document.querySelector('select[data-meta="largo"]');
   const g = S.opts.rackType === 'gondola';
-  if (g && S.meta.largo !== '122') S.meta.largo = '122';
+  if (g && S.meta.largo !== '122') { S.meta.largo = '122'; S.meta.rack = rackCodeOf(S.meta); }
   selW.value = S.meta.largo;
   selW.disabled = g;
-  selW.title = g ? 'La góndola solo existe de 1.22 m' : '';
+  selW.title = g ? 'La góndola solo existe de 122 cm' : 'Ancho en cm';
 }
 function bindInput(el, apply) {
   el.addEventListener('focus', () => { inputBefore = snapshot(); });
@@ -1902,6 +1922,7 @@ function bindInput(el, apply) {
 }
 document.querySelectorAll('[data-meta]').forEach(el => bindInput(el, e => {
   S.meta[e.dataset.meta] = e.value;
+  S.meta.rack = rackCodeOf(S.meta);
   // al cambiar el ancho, los fondos de 120 cm pasan a 1 columna (1.22 m) o 2 columnas (2.50 m)
   if (e.dataset.meta === 'largo') for (const it of S.items) if (isFondo(it.kind)) it.cols = oneCol() ? 1 : 2;
 }));
@@ -1933,8 +1954,7 @@ document.querySelectorAll('[data-model]').forEach(btn => btn.addEventListener('c
   const m = modelState(btn.dataset.model);
   S.N = m.N;
   S.items = m.items;
-  S.meta.rack = m.meta.rack;
-  S.meta.largo = m.meta.largo;
+  for (const k of ['fondo', 'largo', 'alto', 'rack']) S.meta[k] = m.meta[k];
   S.opts.rackType = m.opts.rackType;
   nextId = Math.max(0, ...S.items.map(i => i.id)) + 1;
   sel = null;
@@ -2052,7 +2072,7 @@ function thumbSVG(state, cacheKey) {
   try {
     const d = defaultState();
     const N = state.N || d.N;
-    S = { N, meta: { ...d.meta, ...state.meta }, opts: { ...d.opts, ...state.opts, table: false }, items: (state.items || []).map(it => normalizeItem(JSON.parse(JSON.stringify(it)), N)) };
+    S = { N, meta: mergeMeta(state.meta), opts: { ...d.opts, ...state.opts, table: false }, items: (state.items || []).map(it => normalizeItem(JSON.parse(JSON.stringify(it)), N)) };
     sel = null; preview = null;
     const W = 600, H = 800;
     out = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${buildSVG(W, H, false).inner}</svg>`;
@@ -2167,7 +2187,7 @@ function openSaved(key) {
   const d = defaultState();
   const st = e.state || {};
   const N = st.N || d.N;
-  S = { N, meta: { ...d.meta, ...st.meta }, opts: { ...d.opts, ...st.opts }, items: (st.items || []).map(it => normalizeItem({ ...it }, N)) };
+  S = { N, meta: mergeMeta(st.meta), opts: { ...d.opts, ...st.opts }, items: (st.items || []).map(it => normalizeItem({ ...it }, N)) };
   nextId = Math.max(0, ...S.items.map(it => it.id)) + 1;
   sel = null;
   pushHistory(before); syncInputs(); save(); render(true);
