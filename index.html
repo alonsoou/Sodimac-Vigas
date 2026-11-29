@@ -80,7 +80,6 @@
   aside.left .hint { display: none; }
   aside.left #gondolaHint:not([hidden]) { display: block; margin: 0 0 6px; }
   aside.left .palette { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); gap: 5px; }
-  aside.left #paletteRear { grid-template-rows: auto; }
   aside.left #paletteAcc { grid-template-rows: repeat(3, auto); }
   aside.left .pal-item { gap: 7px; padding: 4px 8px; border-radius: 6px; }
   aside.left .pal-item .pal-swatch { width: 28px; height: 16px; }
@@ -119,7 +118,6 @@
   .pal-swatch.tray { height: 10px; background: #c3c7cc; border: 1px solid #6b6f75; }
   .pal-swatch.dtray { height: 22px; background: linear-gradient(#c3c7cc, #c3c7cc) bottom/100% 35% no-repeat, repeating-linear-gradient(90deg, transparent 0 9px, #8b9097 9px 11px); border-bottom: 1px solid #6b6f75; }
   .pal-swatch.hbasket { height: 24px; background: linear-gradient(90deg, transparent 18%, #8b9097 18% 21%, transparent 21% 79%, #8b9097 79% 82%, transparent 82%) top/100% 35% no-repeat, repeating-linear-gradient(90deg, #b3b8be 0 1px, #eceef1 1px 4px) bottom/100% 65% no-repeat; }
-  .pal-swatch.rear { opacity: .7; }
   .pal-swatch.bandeja { height: 12px; background: linear-gradient(#e3e5e8, #e3e5e8) top/100% 30% no-repeat, #b9bec5; border: 1px solid #5b616a; }
   .pal-swatch.barraad { height: 10px; background: linear-gradient(#7d8188, #7d8188) center/100% 4px no-repeat; }
   .pal-swatch.barra { height: 26px; background: linear-gradient(#7d8188, #7d8188) top 4px left 0/100% 3px no-repeat, repeating-linear-gradient(90deg, transparent 0 6px, #c3c7cc 6px 7px, transparent 7px 12px) top 7px left 0/100% 13px no-repeat; }
@@ -334,11 +332,6 @@
       <p class="hint">Arrastra una pieza al rack, o tócala para agregarla en el primer espacio libre.</p>
       <div class="palette" id="paletteBeams"></div>
     </section>
-    <section class="sec-pal" id="secRear">
-      <h2>Vigas traseras</h2>
-      <p class="hint">Viga de término 10, dibujada al 70% de opacidad.</p>
-      <div class="palette" id="paletteRear"></div>
-    </section>
     <section class="sec-pal sec-acc">
       <h2>Aditamentos</h2>
       <p class="hint" id="gondolaHint" hidden>La góndola no lleva vigas: solo aditamentos.</p>
@@ -506,7 +499,6 @@ function normalizeItem(it, N) {
     it.top = clamp(it.top, 1, N); it.bottom = clamp(it.bottom, 1, it.top);
     it.l = clamp(it.l ?? 0, 0, 90); it.r = clamp(it.r ?? 100, it.l + 10, 100);
   }
-  if (it.kind === 'beam' && it.rear && it.type !== 'termino') it.type = 'termino';
   if (it.kind === 'pallet') {
     const id = it.id, pos = it.bottom + 1;
     for (const k of Object.keys(it)) delete it[k];
@@ -600,6 +592,18 @@ function canPlaceBeam(type, pos, ignoreId, rear) {
     return a <= d && c <= b;
   });
 }
+// Nombre automático según la altura: en cada plano (delantero / trasero) la viga más alta es de
+// término y la más baja de inicio; las de en medio son intermedias (7 o 10 cm, lo que se eligió).
+function autoName(list) {
+  for (const rear of [false, true]) {
+    const bs = list.filter(i => i.kind === 'beam' && !!i.rear === rear).sort((a, b) => b.pos - a.pos);
+    bs.forEach((b, i) => {
+      if (!b.mid) b.mid = b.type === 'v7' ? 'v7' : 'v10';
+      if (bs.length === 1) b.type = b.pos > S.N / 2 ? 'termino' : 'inicio';
+      else b.type = i === 0 ? 'termino' : i === bs.length - 1 ? 'inicio' : b.mid;
+    });
+  }
+}
 function firstFreePos(type, rear) {
   for (let p = posMax(type); p >= posMin(type); p--) if (canPlaceBeam(type, p, undefined, rear)) return p;
   return null;
@@ -660,6 +664,7 @@ function geometry(W, H, N, withTable, extra) {
 function buildSVG(W, H, interactive) {
   const N = S.N;
   const items = preview ? [...S.items, preview] : S.items;
+  autoName(items);
   const g = geometry(W, H, N, S.opts.table, 0);
   const out = [];
   const u = g.u;
@@ -669,7 +674,8 @@ function buildSVG(W, H, interactive) {
 
   // Números azules de perforación
   // números resaltados: perforación de cada viga y ranuras donde se ancla cada aditamento
-  const occupiedTops = new Set(beams().map(b => b.pos));
+  const occupiedTops = new Set(beams().filter(b => !b.rear).map(b => b.pos));
+  const rearTops = new Set(beams().filter(b => b.rear).map(b => b.pos));
   for (const it of S.items) {
     if (it.kind === 'bandeja') occupiedTops.add(it.top);        // charola: su primer anclaje
   }
@@ -679,6 +685,11 @@ function buildSVG(W, H, interactive) {
     const hot = interactive && occupiedTops.has(p);
     if (hot) out.push(`<rect x="${f(g.upL - 34)}" y="${f(g.slotTop(p) + u * 0.06)}" width="30" height="${f(u * 0.88)}" rx="3" fill="#f2d600"/>`);
     out.push(`<text x="${f(g.upL - 7)}" y="${f(y)}" text-anchor="end" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${f(fsNum)}" fill="${hot ? '#1d2126' : P.num}">${p}</text>`);
+    // numeración de la derecha: el highlight rojo marca las vigas traseras
+    const xr = g.upR + g.upW;
+    const hotR = interactive && rearTops.has(p);
+    if (hotR) out.push(`<rect x="${f(xr + 4)}" y="${f(g.slotTop(p) + u * 0.06)}" width="30" height="${f(u * 0.88)}" rx="3" fill="#e53935"/>`);
+    out.push(`<text x="${f(xr + 7)}" y="${f(y)}" text-anchor="start" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${f(fsNum)}" fill="${hotR ? '#ffffff' : P.num}">${p}</text>`);
   }
 
   // Parantes (uprights) con perforaciones
@@ -712,7 +723,7 @@ function buildSVG(W, H, interactive) {
   // Fondos: detrás de todo
   out.push(`<defs><pattern id="perf" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.8" fill="#000000" fill-opacity="0.6"/></pattern></defs>`);
   for (const it of items.filter(i => isFondo(i.kind))) out.push(rangeSVG(it, g, interactive));
-  // Vigas traseras (al 70%)
+  // Vigas traseras (al 50%)
   for (const it of items.filter(i => i.kind === 'beam' && i.rear)) out.push(beamSVG(it, g, interactive));
   // Góndola de 2.50 m: soporte central con ranuras rectangulares
   if (isGondola() && !oneCol()) {
@@ -823,7 +834,7 @@ function beamSVG(it, g, interactive) {
   const x1 = g.innerL, x2 = g.innerR, w = x2 - x1;
   const { isSel, isPrev, bad } = stateOf(it);
   const parts = [];
-  const op = (drag && drag.id === it.id && drag.removing) ? ' opacity="0.4"' : it.rear ? ' opacity="0.7"' : isPrev ? ' opacity="0.65"' : '';
+  const op = (drag && drag.id === it.id && drag.removing) ? ' opacity="0.4"' : it.rear ? ' opacity="0.5"' : isPrev ? ' opacity="0.65"' : '';
   parts.push(`<g${interactive && !isPrev ? ` data-id="${it.id}"` : ''}${op}>`);
   parts.push(connectorSVG(g, it.pos, t.up));
   const yellow = S.opts.rackColor === 'amarillo';
@@ -846,8 +857,8 @@ function beamSVG(it, g, interactive) {
     // etiqueta con la perforación
     const pw = 26, ph = Math.max(10, Math.min(h * 0.8, 16));
     const px = x2 - pw - 6, py = y + (h - ph) / 2;
-    parts.push(`<rect x="${f(px)}" y="${f(py)}" width="${pw}" height="${f(ph)}" rx="4" fill="${bad ? '#c62828' : '#f2d600'}"/>`);
-    parts.push(`<text x="${f(px + pw / 2)}" y="${f(py + ph / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="${f(ph * 0.7)}" fill="${bad ? '#fff' : '#1d2126'}">${it.pos}</text>`);
+    parts.push(`<rect x="${f(px)}" y="${f(py)}" width="${pw}" height="${f(ph)}" rx="4" fill="${bad ? '#c62828' : it.rear ? '#e53935' : '#f2d600'}"/>`);
+    parts.push(`<text x="${f(px + pw / 2)}" y="${f(py + ph / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="${f(ph * 0.7)}" fill="${bad || it.rear ? '#fff' : '#1d2126'}">${it.pos}</text>`);
   }
   parts.push('</g>');
   return parts.join('');
@@ -1387,7 +1398,6 @@ function render(forceProps) {
   svg.innerHTML = inner;
   renderProps(forceProps);
   document.getElementById('secBeams').hidden = isGondola();
-  document.getElementById('secRear').hidden = isGondola();
   document.getElementById('gondolaHint').hidden = !isGondola();
   syncWidthLock();
   document.querySelectorAll('#ladoSeg [data-lado]').forEach(b => b.classList.toggle('on', b.dataset.lado === norm(S.meta.lado)));
@@ -1408,10 +1418,6 @@ function buildPalette() {
   document.getElementById('paletteBeams').innerHTML = TYPE_ORDER.map(k => {
     const t = TYPES[k];
     return `<div class="pal-item" data-kind="beam" data-type="${k}" title="${t.cm} cm · ${t.slots} perf."><div class="pal-swatch beam" style="height:${t.cm === 10 ? 14 : 10}px"></div><div><b>${esc(t.short)}</b><small>${t.cm} cm · ${t.slots} perf.</small></div></div>`;
-  }).join('');
-  document.getElementById('paletteRear').innerHTML = ['termino'].map(k => {
-    const t = TYPES[k];
-    return `<div class="pal-item" data-kind="beam" data-type="${k}" data-rear="1" title="${t.cm} cm · ${t.slots} perf."><div class="pal-swatch beam rear" style="height:${t.cm === 10 ? 14 : 10}px"></div><div><b>${esc(t.short)} trasera</b><small>${t.cm} cm · ${t.slots} perf.</small></div></div>`;
   }).join('');
   document.getElementById('paletteAcc').innerHTML = KIND_ORDER.map(k => {
     const K = KINDS[k];
@@ -1703,14 +1709,17 @@ function renderProps(force) {
       <p class="sel-title"><span>${esc(t.name)}${it.rear ? ' (trasera)' : ''}</span>${SEL_ICONS}</p>
       <div class="fields">
         <label class="full">Tipo
-          <select data-prop="type"${it.rear ? ' disabled title="Las vigas traseras son siempre de término 10"' : ''}>${TYPE_ORDER.map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPES[k].name)}</option>`).join('')}</select>
+          ${it.type === 'termino' || it.type === 'inicio'
+            ? `<input value="${esc(t.name)}" disabled title="La viga más alta es de término y la más baja de inicio">`
+            : `<select data-prop="type">${['v7', 'v10'].map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPES[k].name)}</option>`).join('')}</select>`}
         </label>
+        <p class="hint full" style="margin:0">El nombre cambia solo: arriba de todas es de término y abajo de todas es de inicio.</p>
         <label>Perforación <input data-prop="pos" type="number" min="${posMin(it.type)}" max="${posMax(it.type)}" step="1" value="${it.pos}"></label>
         <label>Conector <input value="${it.pos} – ${it.pos - 2}" disabled title="Agujeros del conector; la viga va en el del medio"></label>
         <div class="full" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Sobre la viga
           <div class="seg seg-full">${[['', 'Nada'], ['tarima', 'Tarima']].map(([k, n]) => `<button type="button" title="${n}" data-acc="${k}" class="${(it.acc || '') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
         </div>
-        ${it.type === 'termino' ? `<label class="check full" style="flex-direction:row"><input data-prop="rear" type="checkbox"${it.rear ? ' checked' : ''}> Viga trasera (70% opacidad)</label>` : ''}
+        <label class="check full" style="flex-direction:row"><input data-prop="rear" type="checkbox"${it.rear ? ' checked' : ''}> Convertir en viga trasera (50% opacidad)</label>
       </div>
       <div class="row" style="margin-top:10px">
         <button data-act="up">▲ Subir</button><button data-act="down">▼ Bajar</button>
@@ -1789,7 +1798,7 @@ propsEl.addEventListener('change', e => {
     if (prop === 'type') {
       const pos = clamp(it.pos, posMin(raw), posMax(raw));
       if (!canPlaceBeam(raw, pos, it.id, it.rear)) { flash('Ese tipo no cabe en esa posición.', true); render(true); return; }
-      it.type = raw; it.pos = pos;
+      it.type = raw; it.mid = raw; it.pos = pos;
     } else if (prop === 'pos') {
       const pos = clamp(Math.round(+raw || 0), posMin(it.type), posMax(it.type));
       if (!canPlaceBeam(it.type, pos, it.id, it.rear)) { flash('Choca con otra viga.', true); render(true); return; }
