@@ -397,8 +397,8 @@
 
 /* ---------- Modelo ---------- */
 const TYPES = {
-  termino: { name: 'Viga Término 10',     label: 'VIGA DE TERMINO 10 CM', short: 'Término 10', cm: 10, slots: 2, up: 0 },
-  v10:     { name: 'Viga Intermedia 10',  label: 'VIGA DE 10 CMS',        short: 'Viga 10',    cm: 10, slots: 2, up: 0 },
+  termino: { name: 'Viga Término 10',     label: 'VIGA DE TERMINO 10 CM', short: 'Término 10', cm: 10, slots: 2, up: 1 },
+  v10:     { name: 'Viga Intermedia 10',  label: 'VIGA DE 10 CMS',        short: 'Viga 10',    cm: 10, slots: 2, up: 1 },
   v7:      { name: 'Viga Intermedia 7',   label: 'VIGA DE 7 CMS',         short: 'Viga 7',     cm: 7,  slots: 1, up: 1 },
   inicio:  { name: 'Viga Inicio 10',      label: 'VIGA DE INICIO 10 cm',  short: 'Inicio 10',  cm: 10, slots: 2, up: 1 },
 };
@@ -456,7 +456,7 @@ function modelState(name) {
 }
 function modelItems() {
   return [
-    { id: 1, kind: 'beam', type: 'termino', pos: 48 },
+    { id: 1, kind: 'beam', type: 'termino', pos: 47 },
     { id: 2, kind: 'beam', type: 'inicio', pos: 2 },
   ];
 }
@@ -553,7 +553,9 @@ function freeRangeTop(it, from) {
   }
   return null;
 }
-function beamRange(type, pos) { return [pos - TYPES[type].slots + 1, pos]; }
+// La viga va en medio de los 3 agujeros de su conector: ocupa del agujero de abajo al de arriba,
+// así dos vigas nunca comparten agujeros.
+function beamRange(type, pos) { return [pos - 1, pos + 1]; }
 // Las vigas delanteras y las traseras solo chocan entre las de su mismo plano
 function canPlaceBeam(type, pos, ignoreId, rear) {
   const [a, b] = beamRange(type, pos);
@@ -784,7 +786,7 @@ function beamSVG(it, g, interactive) {
   const t = TYPES[it.type];
   const u = g.u;
   const h = (t.cm / 7) * 0.92 * u;
-  const y = g.slotTop(it.pos) + 0.04 * u;
+  const y = g.slotTop(it.pos) + u / 2 - h / 2;   // centrada en el agujero del medio
   const x1 = g.innerL, x2 = g.innerR, w = x2 - x1;
   const { isSel, isPrev, bad } = stateOf(it);
   const parts = [];
@@ -921,7 +923,7 @@ function selectionOverlay(g) {
   if (!it || (drag && drag.removing)) return '';
   if (it.kind === 'beam') {
     const t = TYPES[it.type];
-    const y = g.slotTop(it.pos) + 0.04 * g.u, h = (t.cm / 7) * 0.92 * g.u;
+    const h = (t.cm / 7) * 0.92 * g.u, y = g.slotTop(it.pos) + g.u / 2 - h / 2;
     return `<g data-id="${it.id}"><rect x="${f(g.innerL)}" y="${f(y)}" width="${f(g.innerR - g.innerL)}" height="${f(h)}" fill="transparent"/></g>`
       + (drag ? '' : itemTools(g, g.innerR, y, y + h));
   }
@@ -1396,7 +1398,7 @@ function insideRack(e) {
 function makePreview(kind, type, v, rear) {
   if (kind === 'beam') {
     const t = TYPES[type];
-    const pos = clamp(Math.round(v + t.slots / 2), posMin(type), posMax(type));
+    const pos = clamp(Math.ceil(v), posMin(type), posMax(type));
     return { id: -1, kind, type, pos, ...(rear ? { rear: true } : {}), invalid: !canPlaceBeam(type, pos, undefined, rear) };
   }
   const h = Math.min(KINDS[kind].h, maxTop(kind)) - 1;
@@ -1665,7 +1667,7 @@ function renderProps(force) {
           <select data-prop="type"${it.rear ? ' disabled title="Las vigas traseras son siempre de término 10"' : ''}>${TYPE_ORDER.map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPES[k].name)}</option>`).join('')}</select>
         </label>
         <label>Perforación <input data-prop="pos" type="number" min="${posMin(it.type)}" max="${posMax(it.type)}" step="1" value="${it.pos}"></label>
-        <label>Ocupa <input value="${it.pos - t.slots + 1 === it.pos ? it.pos : (it.pos - t.slots + 1) + ' – ' + it.pos}" disabled></label>
+        <label>Conector <input value="${it.pos - 1} – ${it.pos + 1}" disabled title="Agujeros del conector; la viga va en el del medio"></label>
         ${it.type === 'termino' ? `<label class="check full" style="flex-direction:row"><input data-prop="rear" type="checkbox"${it.rear ? ' checked' : ''}> Viga trasera (70% opacidad)</label>` : ''}
       </div>
       <div class="row" style="margin-top:10px">
