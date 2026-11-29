@@ -426,7 +426,7 @@ const KINDS = {
   dtray:  { name: 'Charola con divisores', sub: 'divisores de alambre',   h: 4, defaults: { count: 2, dividers: 4 } },
   hbasket:{ name: 'Canastilla colgante', sub: 'cuelga de la viga',        h: 5, defaults: { count: 3 } },
 };
-const KIND_ORDER = ['panel', 'wbasket', 'cart', 'pallet', 'board', 'fondo', 'fondop', 'bandeja', 'barra', 'barraad'];
+const KIND_ORDER = ['panel', 'wbasket', 'cart', 'board', 'fondo', 'fondop', 'bandeja', 'barra', 'barraad'];
 const SIDES = { L: 'Izquierda', R: 'Derecha', B: 'Ambas' };
 const TRAYS = { lisa: 'Lisa', rejilla: 'Rejilla', divisores: 'Divisores' };
 const CM_PER_SLOT = 7.5;            // paso entre perforaciones (aprox.)
@@ -484,6 +484,11 @@ function normalizeItem(it, N) {
     it.l = clamp(it.l ?? 0, 0, 90); it.r = clamp(it.r ?? 100, it.l + 10, 100);
   }
   if (it.kind === 'beam' && it.rear && it.type !== 'termino') it.type = 'termino';
+  if (it.kind === 'pallet') {
+    const id = it.id, pos = it.bottom + 1;
+    for (const k of Object.keys(it)) delete it[k];
+    Object.assign(it, { id, kind: 'beam', type: 'v7', pos, acc: 'tarima' });
+  }
   if (it.kind === 'beam' && TYPES[it.type]) {
     const t = TYPES[it.type];
     it.pos = clamp(it.pos, Math.max(t.slots, 3 - t.up), N - t.up);
@@ -643,7 +648,6 @@ function buildSVG(W, H, interactive) {
   const occupiedTops = new Set(beams().map(b => b.pos));
   for (const it of S.items) {
     if (it.kind === 'bandeja') occupiedTops.add(it.top);        // charola: su primer anclaje
-    if (it.kind === 'pallet') occupiedTops.add(it.bottom);      // viga + tarima: donde va su viga
   }
   const fsNum = clamp(u * 0.74, 5, 15);
   for (let p = 1; p <= N; p++) {
@@ -803,6 +807,18 @@ function beamSVG(it, g, interactive) {
   const sw = bad || isSel ? 3 : 1;
   parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${rc().beam}" stroke="${stroke}" stroke-width="${sw}"/>`);
   parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(Math.max(1, h * 0.12))}" fill="${rc().beamTop}"/>`);
+  // sobre la viga: tarima (franja café) con sus brazos internos, o solo los brazos internos
+  if (it.acc === 'tarima' || it.acc === 'brazos') {
+    const armH = Math.max(4, u * 0.55), aw = 6;
+    for (const [ax, dir] of [[x1 + 2, 1], [x2 - 2 - aw, -1]]) {
+      // brazo interno: escuadra que sale del extremo de la viga hacia adentro
+      parts.push(`<path d="M${f(ax)} ${f(y)}v${f(-armH)}h${f(aw)}v${f(armH * 0.45)}h${f(aw * 1.6 * dir)}v${f(armH * 0.55)}Z" fill="${rc().conn}" stroke="${rc().connStroke}" stroke-width="0.7" stroke-linejoin="round"/>`);
+    }
+    if (it.acc === 'tarima') {
+      const th = Math.max(2.2, u * 0.32), ty = y - armH * 0.55 - th;
+      parts.push(`<rect x="${f(x1 + 4)}" y="${f(ty)}" width="${f(w - 8)}" height="${f(th)}" fill="#9a6a3a" stroke="#5e3d1d" stroke-width="1"/>`);
+    }
+  }
   // arista del perfil, como en la viga real
   parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.22)}" x2="${f(x2)}" y2="${f(y + h * 0.22)}" stroke="${rc().beamTop}" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
   parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.82)}" x2="${f(x2)}" y2="${f(y + h * 0.82)}" stroke="${rc().beamStroke}" stroke-opacity="0.5" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
@@ -1674,6 +1690,9 @@ function renderProps(force) {
         </label>
         <label>Perforación <input data-prop="pos" type="number" min="${posMin(it.type)}" max="${posMax(it.type)}" step="1" value="${it.pos}"></label>
         <label>Conector <input value="${it.pos} – ${it.pos - 2}" disabled title="Agujeros del conector; la viga va en el del medio"></label>
+        <div class="full" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Sobre la viga
+          <div class="seg seg-full">${[['', 'Nada'], ['tarima', 'Tarima'], ['brazos', 'Brazos']].map(([k, n]) => `<button type="button" title="${k === 'brazos' ? 'Brazos internos' : n}" data-acc="${k}" class="${(it.acc || '') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+        </div>
         ${it.type === 'termino' ? `<label class="check full" style="flex-direction:row"><input data-prop="rear" type="checkbox"${it.rear ? ' checked' : ''}> Viga trasera (70% opacidad)</label>` : ''}
       </div>
       <div class="row" style="margin-top:10px">
@@ -1798,6 +1817,15 @@ propsEl.addEventListener('click', e => {
     inp.value = v;
     propBefore = snapshot();
     inp.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
+  const accBtn = e.target.closest('[data-acc]');
+  if (accBtn) {
+    const it = sel != null ? byId(sel) : null;
+    if (!it || (it.acc || '') === accBtn.dataset.acc) return;
+    const before = snapshot();
+    if (accBtn.dataset.acc) it.acc = accBtn.dataset.acc; else delete it.acc;
+    pushHistory(before); save(); render(true);
     return;
   }
   const trayBtn = e.target.closest('[data-tray]');
