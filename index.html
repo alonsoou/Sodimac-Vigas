@@ -347,10 +347,10 @@
       <h2>Datos del rack</h2>
       <div class="fields three">
         <label>Fondo (cm) <input data-meta="fondo" type="number" min="1" step="1" inputmode="numeric" title="Profundidad en cm"></label>
+        <label>Alto (cm) <input data-meta="alto" type="number" min="1" step="1" inputmode="numeric" title="Cada perforación mide 7.62 cm (3 pulgadas)"></label>
         <label>Largo (cm)
           <input data-meta="largo" type="number" min="30" max="400" step="1" inputmode="numeric" title="Ancho en cm (libre: 122, 250 u otro)">
         </label>
-        <label>Alto (cm) <input data-meta="alto" type="number" min="1" step="1" inputmode="numeric" title="Cada perforación mide 7.62 cm (3 pulgadas)"></label>
       </div>
       <p class="rack-code" id="rackCode"></p>
       <div class="fields">
@@ -444,14 +444,14 @@ const TRAY_KINDS = { basket: 'Con rejilla', tray: 'Lisa', dtray: 'Con divisores'
 const maxTop = () => S.N;  // ninguna pieza sale del rack
 const STORE_KEY = 'editorVigas.v1';
 
-// Medida del rack: Fondo / Largo / Alto en cm (profundidad x ancho x altura)
-const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/122/365' };
-const rackCodeOf = m => `${m.fondo}/${m.largo}/${m.alto}`;
+// Medida del rack: Fondo / Alto / Largo en cm (profundidad x altura x ancho)
+const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/365/122' };
+const rackCodeOf = m => `${m.fondo}/${m.alto}/${m.largo}`;
 // Alto según perforaciones: cada gota del rack mide 7.62 cm (3 pulgadas). 48 gotas = 365 cm.
 // La góndola (ranuras) conserva su paso de 7.5 cm: 24 ranuras = 180 cm.
 const pitchCm = () => S.opts.rackType === 'gondola' ? 7.5 : 7.62;
 const altoFor = n => String(Math.floor(n * pitchCm() + 1e-6));
-// Junta los datos guardados con los de fábrica. Los guardados antes traían "rack" como fondo/alto/largo.
+// Junta los datos guardados con los de fábrica. Los guardados antes solo traían el texto "rack" (fondo/alto/largo).
 function mergeMeta(raw) {
   const m = { ...DEFAULT_META, ...(raw || {}) };
   if (raw && raw.fondo == null && raw.rack) {
@@ -477,7 +477,7 @@ function modelState(name) {
   return {
     N: g ? 24 : 48,
     items: g ? [] : modelItems(),
-    meta: { ...S.meta, fondo: g ? '56' : DEFAULT_META.fondo, alto: g ? '180' : DEFAULT_META.alto, largo: '122', rack: g ? '56/122/180' : DEFAULT_META.rack },
+    meta: { ...S.meta, fondo: g ? '56' : DEFAULT_META.fondo, alto: g ? '180' : DEFAULT_META.alto, largo: '122', rack: g ? '56/180/122' : DEFAULT_META.rack },
     opts: { ...S.opts, rackType: g ? 'gondola' : 'rack', table: false },
   };
 }
@@ -1410,7 +1410,7 @@ function render(forceProps) {
   renderProps(forceProps);
   document.getElementById('secBeams').hidden = isGondola();
   syncWidthLock();
-  document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.largo)} / ${esc(S.meta.alto)}</b> cm · ${S.N} perf. × ${String(pitchCm()).replace(/0$/, '')} cm`;
+  document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.alto)} / ${esc(S.meta.largo)}</b> cm · ${S.N} perf. × ${String(pitchCm()).replace(/0$/, '')} cm`;
   document.querySelectorAll('#ladoSeg [data-lado]').forEach(b => b.classList.toggle('on', b.dataset.lado === norm(S.meta.lado)));
   renderSaved();
   document.getElementById('btnUndo').disabled = !undoStack.length;
