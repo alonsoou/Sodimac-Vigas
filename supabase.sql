@@ -23,3 +23,8 @@ create policy "leer racks"   on public.racks for select to authenticated using (
 create policy "crear racks"  on public.racks for insert to authenticated with check (true);
 create policy "editar racks" on public.racks for update to authenticated using (true) with check (true);
 create policy "borrar racks" on public.racks for delete to authenticated using (true);
+
+-- Permisos de la tabla para quien inició sesión (las reglas de arriba deciden qué puede hacer).
+-- Quien no inició sesión (anon) no recibe ningún permiso.
+grant select, insert, update, delete on public.racks to authenticated;
+revoke all on public.racks from anon;
