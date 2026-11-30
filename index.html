@@ -81,6 +81,7 @@
   aside.left .pal-item .pal-swatch { width: 34px; max-height: 18px; }
   aside.left .pal-item b { font-size: 12.5px; }
   aside.left .pal-item small { display: none; }
+  aside.left .pal-item .spec { display: block; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 1px; }
   aside.left .models { gap: 6px; }
   aside.left .models button { padding: 6px 8px; }
   /* vigas: dos botones grandes lado a lado */
@@ -756,8 +757,6 @@ function buildSVG(W, H, interactive) {
     for (const it of items.filter(i => i.kind === k)) out.push(rangeSVG(it, g, interactive));
   }
 
-  // medidas de cada aditamento (solo en pantalla), encima de todo para que se lean
-  if (interactive) for (const it of items) if (it.kind !== 'beam' && it.id !== -1) out.push(sizeTag(it, g));
   if (interactive) out.push(selectionOverlay(g));
 
   // Tabla inferior
@@ -987,15 +986,6 @@ function sizeOf(it, g) {
   const w = frac >= 0.93 ? inner : (!oneCol() && frac >= 0.42 && frac <= 0.52) ? 120 : Math.round(frac * inner);
   const h = Math.round((y2 - y1) / g.u * pitchCm());
   return { w, h };
-}
-function sizeTag(it, g) {
-  const { x1, y1 } = rangeBox(it, g);
-  const { w, h } = sizeOf(it, g);
-  const txt = `${w} × ${h} cm`;
-  const tw = txt.length * 7 + 12, th = 18;
-  const x = x1 + 4, y = Math.max(2, y1 + 3);
-  return `<g pointer-events="none"><rect x="${f(x)}" y="${f(y)}" width="${f(tw)}" height="${th}" rx="9" fill="#1d2126" fill-opacity="0.82"/>`
-    + `<text x="${f(x + tw / 2)}" y="${f(y + th / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#ffffff">${txt}</text></g>`;
 }
 function rangeTag(it, interactive, isPrev, x2, y1, y2) {
   return '';   // el anclaje se indica resaltando el número al costado
@@ -1439,6 +1429,7 @@ function render(forceProps) {
   renderProps(forceProps);
   document.getElementById('secBeams').hidden = isGondola();
   syncWidthLock();
+  updatePaletteSpecs();
   document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.alto)} / ${esc(S.meta.largo)}</b> cm · ${S.N} perf. × ${String(pitchCm()).replace(/0$/, '')} cm`;
   document.querySelectorAll('#ladoSeg [data-lado]').forEach(b => b.classList.toggle('on', b.dataset.lado === norm(S.meta.lado)));
   renderSaved();
@@ -1461,10 +1452,21 @@ function buildPalette() {
   }).join('');
   document.getElementById('paletteAcc').innerHTML = KIND_ORDER.map(k => {
     const K = KINDS[k];
-    return `<div class="pal-item" data-kind="${k}" title="${esc(K.palSub || K.sub)}"><div class="pal-swatch ${k}"></div><div><b>${esc(K.palName || K.name)}</b><small>${esc(K.palSub || K.sub)}</small></div></div>`;
+    return `<div class="pal-item" data-kind="${k}" title="${esc(K.palSub || K.sub)}"><div class="pal-swatch ${k}"></div><div><b>${esc(K.palName || K.name)}</b><span class="spec" data-spec="${k}"></span></div></div>`;
   }).join('');
 }
 
+// Medida de cada aditamento en su botón (ancho × alto en cm). Cambia con el largo del rack.
+const FIXED_SPEC = { fondo: '120 × 30 cm c/panel', fondop: '120 × 30 cm c/panel', wbasket: '120 × 70 × 60 cm' };
+function paletteSpec(k) {
+  if (FIXED_SPEC[k]) return FIXED_SPEC[k];
+  const K = KINDS[k], inner = largoCm() - 2;
+  const w = K.sided && !oneCol() ? 120 : inner;
+  return `${w} × ${Math.round(K.h * pitchCm())} cm`;
+}
+function updatePaletteSpecs() {
+  document.querySelectorAll('[data-spec]').forEach(el => { el.textContent = paletteSpec(el.dataset.spec); });
+}
 function svgPoint(e) {
   const pt = svg.createSVGPoint();
   pt.x = e.clientX; pt.y = e.clientY;
