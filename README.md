@@ -4,18 +4,19 @@ App web de una sola página para armar el plano de vigas de un rack arrastrando 
 
 ## Cómo usar
 
-Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni internet.
+Abre la página en Chrome o Edge (GitHub Pages) o `index.html` con doble clic. El editor funciona sin internet; los racks guardados en la nube necesitan conexión e iniciar sesión (ver al final).
 
 - **Barra lateral izquierda**: *Modelos de ejemplo*, *Vigas* y *Aditamentos*, uno debajo del otro; cada pieza muestra solo su icono y su nombre (la medida aparece al pasar el mouse).
-- **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Inicio 10, Viga 7, Viga 10, Término 10) y **Aditamentos** (panel, canasto con ruedas, carrito, frente, fondo, fondo perforado 120 x 30, charola (lisa, con rejilla o con divisores; sus brazos ocupan 4 ranuras y no se enciman), gancheras de precios y barra adelantada).
+- **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Viga 7 cm y Viga 10 cm; la de arriba se vuelve de término y la de abajo de inicio solas) y **Aditamentos** (panel, canasto con ruedas, carrito, frente, fondo y fondo perforado (los dos en paneles de 120 x 30 cm), charola (lisa, con rejilla o con divisores; sus brazos ocupan 3 ranuras y no se enciman), gancheras de precios y barra adelantada).
 - **Nombre automático de las vigas**: la viga más alta es de término y la más baja de inicio; las de en medio son intermedias (7 o 10 cm, se elige en *Tipo*). Si arrastras una viga hasta arriba se vuelve de término, y hasta abajo, de inicio. Las traseras se nombran aparte, entre ellas.
-- **Vigas traseras**: selecciona una viga y marca *Convertir en viga trasera*. Se dibuja al 50% de opacidad y su número se resalta en rojo en la numeración de la derecha (las delanteras se resaltan en amarillo a la izquierda).
+- **Vigas traseras**: selecciona una viga y marca *Convertir en viga trasera*. Se dibuja al 50% de opacidad y su número se resalta en rojo en la numeración de la derecha (las delanteras se resaltan en amarillo a la izquierda). El texto de la viga trasera no se aclara, para que se lea bien. Una **viga de 7 cm trasera** se llama **"Viga 7cm para forrado"**, se dibuja siempre en gris y conserva sus 7 cm (no se vuelve de inicio ni de término).
 - **Duplicar / eliminar**: la pieza seleccionada muestra dos iconos pequeños (duplicar y eliminar) junto a ella y en el panel *Selección*.
 - **Tarima**: al seleccionar una viga, en *Sobre la viga* elige Nada o Tarima (apoyada directo sobre la viga).
+- **Medidas de los aditamentos**: cada botón de *Aditamentos* muestra cuánto mide la pieza (ancho × alto en cm). El ancho sale del largo del rack (el hueco entre parantes es el largo menos 2 cm: 120 cm en 1.22 m) y el alto de las perforaciones que ocupa (7.62 cm cada una). Al seleccionar una pieza, *Selección* muestra su medida actual. La imagen exportada no lleva medidas. Solo las vigas resaltan su número de anclaje.
 - **Agarre de las vigas**: cada viga va centrada en el agujero del medio de los 3 de su conector. Su número (el resaltado) es la primera gota, la de arriba. Dos vigas no pueden compartir agujeros.
 - **Mover**: arrastra una pieza desde cualquier parte. Las asas para estirar aparecen solo en la pieza seleccionada, y la pieza seleccionada se puede arrastrar aunque esté detrás de otra. En *Piezas en el rack* puedes seleccionar cualquier pieza de la lista.
-- **Medida del rack**: en *Datos del rack* se captura **Fondo / Largo / Alto** en cm (profundidad x ancho x altura), por ejemplo 61 / 122 / 365. El largo es 122 (lo más común con fondo: una columna) o 250 (dos columnas de 120 cm) y cambia el dibujo. Los racks guardados con el formato anterior se convierten solos. El **alto se calcula con las perforaciones**: cada gota mide 7.62 cm (3 pulgadas), así que 48 gotas = 365 cm (se redondea hacia abajo). Si cambias *Perforaciones* se actualiza el alto, y si escribes un alto se ajusta al número de gotas más cercano. En la góndola cada ranura mide 7.5 cm (24 = 180 cm).
-- **Modelos de ejemplo**: "Rack Default" (parantes de gotas, viga de inicio en la 3 y término en la 48) y "Góndola" (solo de 1.22 m; mueble de 180 cm con parantes delgados de ranuras rectangulares, zócalo y travesaño, sin vigas ni aditamentos). Cada parante lleva dos filas verticales de perforaciones (gotas en el rack, ranuras en la góndola); en la góndola los aditamentos cuelgan de las ranuras. Cargar un modelo no cambia pasillo, lado, metro ni bays.
+- **Medida del rack**: en *Datos del rack* se captura **Fondo / Alto / Largo** en cm (profundidad x altura x ancho), por ejemplo 61 / 365 / 122. El largo se elige con dos botones: **1.22 m** o **2.50 m**, en rack y en góndola. En 2.50 m el dibujo es más ancho, el hueco se divide en dos columnas y los fondos de 120 cm llevan 2 paneles. Los racks guardados con el formato anterior se convierten solos. El **alto se calcula con las perforaciones**: cada gota mide 7.62 cm (3 pulgadas), así que 48 gotas = 365 cm (se redondea hacia abajo). Si cambias *Perforaciones* se actualiza el alto, y si escribes un alto se ajusta al número de gotas más cercano. En la góndola cada ranura mide 7.5 cm (24 = 180 cm).
+- **Modelos de ejemplo**: "Rack Default" (parantes de gotas, viga de inicio en la 3 y término en la 48) y "Góndola" (mueble de 56 / 180 / 122 cm, largo editable, con parantes delgados de ranuras rectangulares, zócalo y travesaño, sin vigas ni aditamentos). Cada parante lleva dos filas verticales de perforaciones (gotas en el rack, ranuras en la góndola); en la góndola los aditamentos cuelgan de las ranuras. Cargar un modelo no cambia pasillo, lado, metro ni bays.
 - **Modo noche / modo luz**: botón en el encabezado. La imagen para Excel siempre sale con fondo blanco.
 - **Logo**: el encabezado muestra `logo.svg`; reemplaza ese archivo para cambiarlo.
 - **Mover**: arrastra la viga. Se ajusta a las perforaciones (los números azules de 1 a 48). El número amarillo indica la perforación donde está la viga.
@@ -32,4 +33,26 @@ Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni int
 
 ## Imagen
 
-- **Descargar PNG** o **Copiar imagen** (para pegarla con Ctrl+V). Opcionalmente incluye la tabla Pasillo / Lado / Metro / Bays.
+- **Descargar PNG** o **Copiar imagen** (para pegarla con Ctrl+V). La imagen lleva solo el rack: la tabla Pasillo / Lado / Metro / Bays se ve siempre en pantalla pero no se copia ni se descarga.
+
+## Racks guardados en la nube (Supabase)
+
+Los racks guardados se guardan en una base de datos en la nube (Supabase), no en el navegador. Así se ven iguales desde cualquier computadora o celular, y todos los que inician sesión trabajan sobre los mismos racks.
+
+Mientras la nube no esté configurada, la app sigue guardando en el navegador como antes.
+
+### Configurarla (una sola vez)
+
+1. Crea una cuenta gratis en https://supabase.com y un proyecto nuevo (elige una contraseña de base de datos y la región más cercana).
+2. En el proyecto, abre **SQL Editor → New query**, pega el contenido de [`supabase.sql`](supabase.sql) y presiona **Run**. Eso crea la tabla `racks` y las reglas para que solo quien inicia sesión pueda leer, guardar y borrar.
+3. En **Authentication → Sign In / Providers**, apaga **Allow new users to sign up**. Así nadie puede crearse una cuenta solo.
+4. En **Authentication → Users → Add user → Create new user**, crea un usuario (correo y contraseña) por cada persona que va a usar la app. Marca **Auto Confirm User**.
+5. En **Project Settings → API** copia la **Project URL** y la clave **anon public**, y ponlas en `index.html`, en el bloque `const CLOUD = { url: '', key: '' }`. La clave *anon* es pública por diseño: lo que protege los datos son las reglas del paso 2 y el inicio de sesión. **Nunca** pongas ahí la clave `service_role`.
+
+### Usarla
+
+- En *Racks guardados* aparece **Inicia sesión**: cada persona entra con su correo y contraseña. La sesión se queda abierta en ese navegador hasta que toque **Salir**.
+- **Guardar rack**, **Buscar racks**, **Borrar** y **Cargar respaldo** trabajan directo en la nube. **Actualizar** vuelve a traer los racks (también se actualiza solo al volver a la pestaña).
+- Si en ese navegador había racks guardados de antes, aparece **Subir N rack(s) guardados en este navegador** para pasarlos a la nube una sola vez.
+- **Descargar respaldo** sigue funcionando: baja un archivo con todos los racks de la nube.
+- La nube funciona en GitHub Pages. El enlace de Claude no se conecta a la nube y guarda en el navegador.

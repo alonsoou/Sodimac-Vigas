@@ -81,8 +81,15 @@
   aside.left .pal-item .pal-swatch { width: 34px; max-height: 18px; }
   aside.left .pal-item b { font-size: 12.5px; }
   aside.left .pal-item small { display: none; }
+  aside.left .pal-item .spec { display: block; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 1px; }
   aside.left .models { gap: 6px; }
   aside.left .models button { padding: 6px 8px; }
+  /* vigas: dos botones grandes lado a lado */
+  aside.left #paletteBeams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  aside.left #paletteBeams .pal-item { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 10px; text-align: center; border-radius: 8px; }
+  aside.left #paletteBeams .pal-item .pal-swatch { width: 100%; max-height: none; border-radius: 3px; }
+  aside.left #paletteBeams .pal-item b { font-size: 13.5px; white-space: nowrap; }
+  aside.left #paletteBeams .pal-item small { display: block; font-size: 11px; }
   section {
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 12px 14px;
@@ -114,13 +121,27 @@
   .pal-swatch.bandeja { height: 12px; background: linear-gradient(#e3e5e8, #e3e5e8) top/100% 30% no-repeat, #b9bec5; border: 1px solid #5b616a; }
   .pal-swatch.barraad { height: 10px; background: linear-gradient(#7d8188, #7d8188) center/100% 4px no-repeat; }
   .pal-swatch.barra { height: 26px; background: linear-gradient(#7d8188, #7d8188) top 4px left 0/100% 3px no-repeat, repeating-linear-gradient(90deg, transparent 0 6px, #c3c7cc 6px 7px, transparent 7px 12px) top 7px left 0/100% 13px no-repeat; }
-  .pal-swatch.fondop { height: 30px; background: radial-gradient(circle, #000 0 1px, transparent 1.4px) 0 0/5px 5px, #4a4e54; border: 1px solid var(--line); }
-  .pal-swatch.fondo { height: 30px; background: linear-gradient(135deg, #1f5f8b 0 33%, #c62828 33% 66%, #f2c200 66%); border: 1px solid var(--line); }
+  .pal-swatch.fondop { height: 17px; background: linear-gradient(var(--panel), var(--panel)) center/100% 1px no-repeat, radial-gradient(circle, #000 0 0.8px, transparent 1.1px) 0 0/3px 3px, #4a4e54; border: 1px solid var(--line); }
+  .pal-swatch.fondo { height: 17px; background: linear-gradient(#1f5f8b 0 50%, #c62828 50%); box-shadow: inset 0 -8px 0 -7px var(--panel); border: 1px solid var(--line); }
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
   .swatches button { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
   .swatches button.on { outline: 3px solid var(--accent); outline-offset: 1px; }
   .sel-title { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-weight: 700; }
   .sel-title span { flex: 1; }
+  .cloud-bar { margin: -2px 0 10px; }
+  .cloud-note { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+  .cloud-note.err { color: var(--danger); margin-top: 6px; }
+  .cloud-login { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cloud-login .cloud-note, .cloud-login button { grid-column: 1 / -1; }
+  .cloud-ok { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .cloud-ok .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cloud-ok button { padding: 3px 8px; font-size: 12px; }
+  .cloud-ok .dot { width: 8px; height: 8px; border-radius: 50%; background: #2e7d32; flex: none; }
+  .cloud-ok .dot.bad { background: var(--danger); }
+  .cloud-ok .dot.busy { background: #f2b600; }
+  .cloud-migrate { width: 100%; margin-top: 8px; font-size: 12px; }
+  .size-spec { margin: -4px 0 10px; font-size: 12px; color: var(--muted); }
+  .size-spec b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .icon-btn { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
   .icon-btn svg { width: 16px; height: 16px; }
   .icon-btn.del { color: var(--danger); }
@@ -270,6 +291,8 @@
   .msg { font-size: 12px; margin-top: 6px; min-height: 1em; }
   .msg.ok { color: var(--ok); }
   .msg.err { color: var(--danger); }
+  .largo-presets { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .largo-presets .seg button { padding: 3px 12px; font-size: 12px; }
   .rack-code { margin: 6px 0 10px; font-size: 12px; color: var(--muted); }
   .rack-code b { color: var(--ink); font-variant-numeric: tabular-nums; }
   kbd {
@@ -339,13 +362,11 @@
     </section>
     <section class="sec-data">
       <h2>Datos del rack</h2>
-      <div class="fields three">
+      <div class="fields">
         <label>Fondo (cm) <input data-meta="fondo" type="number" min="1" step="1" inputmode="numeric" title="Profundidad en cm"></label>
-        <label>Largo (cm)
-          <select data-meta="largo" title="Ancho en cm"><option value="122">122</option><option value="250">250</option></select>
-        </label>
         <label>Alto (cm) <input data-meta="alto" type="number" min="1" step="1" inputmode="numeric" title="Cada perforación mide 7.62 cm (3 pulgadas)"></label>
       </div>
+      <div class="largo-presets"><span>Largo</span><div class="seg seg-full" id="largoSeg"><button type="button" data-largo="122">1.22 m</button><button type="button" data-largo="250">2.50 m</button></div></div>
       <p class="rack-code" id="rackCode"></p>
       <div class="fields">
         <label>Perforaciones <input id="inpN" type="number" min="10" max="120" step="1"></label>
@@ -356,6 +377,7 @@
     </section>
     <section id="savedSec" class="compact">
       <h2>Racks guardados</h2>
+      <div id="cloudBar" class="cloud-bar"></div>
       <div class="fields" id="saveFields">
         <label>Pasillo<span class="stepper"><button type="button" data-mstep="-1" data-for="pasillo" aria-label="Menos">−</button><input data-meta="pasillo" inputmode="numeric"><button type="button" data-mstep="1" data-for="pasillo" aria-label="Más">+</button></span></label>
         <div class="lado-field">Lado<div class="seg seg-full" id="ladoSeg"><button type="button" data-lado="1">1</button><button type="button" data-lado="2">2</button><button type="button" data-lado="Cabecera">Cabecera</button></div></div>
@@ -387,7 +409,6 @@
     </section>
     <section class="compact">
       <h2>Imagen</h2>
-      <label class="check"><input type="checkbox" id="chkTable"> Incluir tabla Pasillo / Lado / Metro / Bays</label>
       <div class="row">
         <button class="primary" id="btnPng">Descargar PNG</button>
         <button id="btnCopy">Copiar imagen</button>
@@ -415,8 +436,8 @@ const KINDS = {
             palName: 'Charola', palSub: 'con rejilla, lisa o con divisores' },
   cart:   { name: 'Carrito con ruedas',  sub: 'carro móvil',           h: 7,  defaults: { count: 2 } },
   fondop: { name: 'Fondo perforado',     sub: 'paneles de 120 x 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
-  fondo:  { name: 'Fondo',               sub: 'paneles de 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
-  bandeja:{ name: 'Charola',             sub: 'lisa, con rejilla o con divisores', h: 4, fixedH: true, defaults: { side: 'L', tray: 'lisa' }, sided: true },
+  fondo:  { name: 'Fondo',               sub: 'paneles de 120 x 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
+  bandeja:{ name: 'Charola',             sub: 'lisa, con rejilla o con divisores', h: 3, fixedH: true, defaults: { side: 'L', tray: 'lisa' }, sided: true },
   barra:  { name: 'Gancheras de precios', sub: 'barra con gancheras y etiquetero', h: 3, defaults: { side: 'L', hooks: 8 }, sided: true },
   barraad:{ name: 'Barra adelantada',    sub: 'barra sola, sin gancheras',  h: 2, defaults: { side: 'L' }, sided: true },
   board:  { name: 'Frente',              sub: 'va detrás de los aditamentos', h: 24, defaults: { color: '#1f5f8b', l: 0, r: 100 }, wide: true },
@@ -439,14 +460,14 @@ const TRAY_KINDS = { basket: 'Con rejilla', tray: 'Lisa', dtray: 'Con divisores'
 const maxTop = () => S.N;  // ninguna pieza sale del rack
 const STORE_KEY = 'editorVigas.v1';
 
-// Medida del rack: Fondo / Largo / Alto en cm (profundidad x ancho x altura)
-const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/122/365' };
-const rackCodeOf = m => `${m.fondo}/${m.largo}/${m.alto}`;
+// Medida del rack: Fondo / Alto / Largo en cm (profundidad x altura x ancho)
+const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/365/122' };
+const rackCodeOf = m => `${m.fondo}/${m.alto}/${m.largo}`;
 // Alto según perforaciones: cada gota del rack mide 7.62 cm (3 pulgadas). 48 gotas = 365 cm.
 // La góndola (ranuras) conserva su paso de 7.5 cm: 24 ranuras = 180 cm.
 const pitchCm = () => S.opts.rackType === 'gondola' ? 7.5 : 7.62;
 const altoFor = n => String(Math.floor(n * pitchCm() + 1e-6));
-// Junta los datos guardados con los de fábrica. Los guardados antes traían "rack" como fondo/alto/largo.
+// Junta los datos guardados con los de fábrica. Los guardados antes solo traían el texto "rack" (fondo/alto/largo).
 function mergeMeta(raw) {
   const m = { ...DEFAULT_META, ...(raw || {}) };
   if (raw && raw.fondo == null && raw.rack) {
@@ -454,6 +475,7 @@ function mergeMeta(raw) {
     if (a) m.fondo = a;
     if (b) m.alto = b;
   }
+  m.largo = +m.largo >= 186 ? '250' : '122';   // solo hay racks de 1.22 m y 2.50 m
   m.rack = rackCodeOf(m);
   return m;
 }
@@ -472,7 +494,7 @@ function modelState(name) {
   return {
     N: g ? 24 : 48,
     items: g ? [] : modelItems(),
-    meta: { ...S.meta, fondo: g ? '56' : DEFAULT_META.fondo, alto: g ? '180' : DEFAULT_META.alto, largo: '122', rack: g ? '56/122/180' : DEFAULT_META.rack },
+    meta: { ...S.meta, fondo: g ? '56' : DEFAULT_META.fondo, alto: g ? '180' : DEFAULT_META.alto, largo: '122', rack: g ? '56/180/122' : DEFAULT_META.rack },
     opts: { ...S.opts, rackType: g ? 'gondola' : 'rack', table: false },
   };
 }
@@ -495,7 +517,7 @@ let undoStack = [], redoStack = [];
 // Ajusta dibujos guardados con reglas anteriores (frente fuera del rack, traseras de otro tipo)
 function normalizeItem(it, N) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));   // se usa antes de declarar el clamp global
-  if (it.kind === 'bandeja') { it.top = clamp(it.top, 4, N); it.bottom = it.top - 3; }   // los brazos ocupan 4 ranuras
+  if (it.kind === 'bandeja') { it.top = clamp(it.top, 3, N); it.bottom = it.top - 2; }   // los brazos ocupan 3 ranuras
   if (it.kind === 'board') {
     it.top = clamp(it.top, 1, N); it.bottom = clamp(it.bottom, 1, it.top);
     it.l = clamp(it.l ?? 0, 0, 90); it.r = clamp(it.r ?? 100, it.l + 10, 100);
@@ -552,7 +574,7 @@ function newRangeItem(kind, top) {
   top = clamp(top, h + 1, maxTop(kind));
   const it = { id: -1, kind, top, bottom: top - h, ...K.defaults };
   if (isFondo(kind)) {
-    it.cols = oneCol() ? 1 : 2;          // fondos de 120 cm: 1 en rack de 1.22 m, 2 en 2.50 m
+    it.cols = fondoColsFor();          // fondos de 120 cm: cuántos paneles caben a lo largo
     if (isGondola()) it.pillars = false; // en la góndola los soportes son los propios parantes
   }
   return it;
@@ -563,7 +585,7 @@ const isFondo = k => k === 'fondo' || k === 'fondop';
 // así que la viga solo puede ir donde sus 3 gotas existan.
 const posMin = (type, N = S.N) => Math.max(TYPES[type].slots, 3 - TYPES[type].up);
 const posMax = (type, N = S.N) => N - TYPES[type].up;
-// Las charolas (brazos de 4 ranuras) no pueden encimarse con otra charola del mismo lado
+// Las charolas (brazos de 3 ranuras) no pueden encimarse con otra charola del mismo lado
 const sidesOf = it => (oneCol() || it.side === 'B') ? ['L', 'R'] : [it.side];
 function canPlaceRange(it, top, bottom, side, ignoreId) {
   if (it.kind !== 'bandeja') return true;
@@ -600,6 +622,7 @@ function autoName(list) {
     const bs = list.filter(i => i.kind === 'beam' && !!i.rear === rear).sort((a, b) => b.pos - a.pos);
     bs.forEach((b, i) => {
       if (!b.mid) b.mid = b.type === 'v7' ? 'v7' : 'v10';
+      if (rear && b.mid === 'v7') { b.type = 'v7'; return; }   // la viga 7 trasera (forrado) no cambia de tamaño
       if (bs.length === 1) b.type = b.pos > S.N / 2 ? 'termino' : 'inicio';
       else b.type = i === 0 ? 'termino' : i === bs.length - 1 ? 'inicio' : b.mid;
     });
@@ -639,8 +662,11 @@ function drawPal(interactive) {
 }
 
 // 1.22 m se dibuja más angosto que 2.50 m, centrado (proporción visual, no a escala)
-const oneCol = () => String(S.meta.largo).trim() !== '250';
-const rackWidthFactor = () => oneCol() ? 0.62 : 1;
+// Largo libre (cm). El dibujo se ensancha con el largo: 122 cm ocupa 62% del espacio y 250 cm o más, todo.
+const largoCm = () => clamp(+S.meta.largo || 122, 30, 400);
+const oneCol = () => largoCm() < 200;                       // desde 200 cm el hueco se divide en dos columnas
+const fondoColsFor = () => Math.max(1, Math.min(4, Math.floor((largoCm() + 20) / 122)));   // paneles de 120 cm
+const rackWidthFactor = () => clamp(0.62 + (largoCm() - 122) * 0.38 / 128, 0.3, 1);
 
 function geometry(W, H, N, withTable, extra) {
   const tableH = withTable ? 74 : 0;
@@ -666,7 +692,9 @@ function buildSVG(W, H, interactive) {
   const N = S.N;
   const items = preview ? [...S.items, preview] : S.items;
   autoName(items);
-  const g = geometry(W, H, N, S.opts.table, 0);
+  // la tabla Pasillo / Lado / Metro / Bays solo se ve en pantalla; la imagen lleva solo el rack
+  const withTable = !!interactive;
+  const g = geometry(W, H, N, withTable, 0);
   const out = [];
   const u = g.u;
 
@@ -674,12 +702,9 @@ function buildSVG(W, H, interactive) {
   out.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="${P.bg}"/>`);
 
   // Números azules de perforación
-  // números resaltados: perforación de cada viga y ranuras donde se ancla cada aditamento
+  // números resaltados: solo la perforación de cada viga (amarillo delante, rojo detrás)
   const occupiedTops = new Set(beams().filter(b => !b.rear).map(b => b.pos));
   const rearTops = new Set(beams().filter(b => b.rear).map(b => b.pos));
-  for (const it of S.items) {
-    if (it.kind === 'bandeja') occupiedTops.add(it.top);        // charola: su primer anclaje
-  }
   const fsNum = clamp(u * 0.74, 5, 15);
   for (let p = 1; p <= N; p++) {
     const y = g.slotTop(p) + u / 2;
@@ -748,7 +773,7 @@ function buildSVG(W, H, interactive) {
   if (interactive) out.push(selectionOverlay(g));
 
   // Tabla inferior
-  if (S.opts.table) out.push(tableSVG(g, P));
+  if (withTable) out.push(tableSVG(g, P));
   return { inner: out.join(''), geo: g };
 }
 
@@ -827,8 +852,12 @@ function connectorSVG(g, pos, up) {
 }
 const connectorsSVG = connectorSVG;
 
+// Viga de 7 cm trasera: "Viga 7cm para forrado", siempre gris
+const isForrado = it => it.kind === 'beam' && it.rear && it.type === 'v7';
+const beamName = it => isForrado(it) ? 'Viga 7cm para forrado' : TYPES[it.type].name + (it.rear ? ' (trasera)' : '');
 function beamSVG(it, g, interactive) {
   const t = TYPES[it.type];
+  const C = isForrado(it) ? RACK_COLORS.gris : rc();
   const u = g.u;
   const h = (t.cm / 7) * 0.92 * u;
   const y = g.slotTop(it.pos - 1) + u / 2 - h / 2;   // centrada en el agujero del medio del conector
@@ -839,21 +868,24 @@ function beamSVG(it, g, interactive) {
   parts.push(`<g${interactive && !isPrev ? ` data-id="${it.id}"` : ''}${op}>`);
   parts.push(connectorSVG(g, it.pos, t.up));
   const yellow = S.opts.rackColor === 'amarillo';
-  const stroke = bad ? '#c62828' : (isSel ? (yellow ? '#1f3fa8' : '#f2d600') : rc().beamStroke);
+  const stroke = bad ? '#c62828' : (isSel ? (yellow ? '#1f3fa8' : '#f2d600') : C.beamStroke);
   const sw = bad || isSel ? 3 : 1;
-  parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${rc().beam}" stroke="${stroke}" stroke-width="${sw}"/>`);
-  parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(Math.max(1, h * 0.12))}" fill="${rc().beamTop}"/>`);
+  parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${C.beam}" stroke="${stroke}" stroke-width="${sw}"/>`);
+  parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(Math.max(1, h * 0.12))}" fill="${C.beamTop}"/>`);
   // tarima: franja café apoyada directo sobre la viga
   if (it.acc === 'tarima') {
     const th = Math.max(2.2, u * 0.32);
     parts.push(`<rect x="${f(x1 + 2)}" y="${f(y - th)}" width="${f(w - 4)}" height="${f(th)}" fill="#9a6a3a" stroke="#5e3d1d" stroke-width="1"/>`);
   }
   // arista del perfil, como en la viga real
-  parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.22)}" x2="${f(x2)}" y2="${f(y + h * 0.22)}" stroke="${rc().beamTop}" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
-  parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.82)}" x2="${f(x2)}" y2="${f(y + h * 0.82)}" stroke="${rc().beamStroke}" stroke-opacity="0.5" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
-  const label = it.rear ? "VIGA TRASERA" : t.label;
+  parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.22)}" x2="${f(x2)}" y2="${f(y + h * 0.22)}" stroke="${C.beamTop}" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
+  parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.82)}" x2="${f(x2)}" y2="${f(y + h * 0.82)}" stroke="${C.beamStroke}" stroke-opacity="0.5" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
+  // el texto y la etiqueta van fuera del grupo con opacidad: la viga trasera se ve al 50% pero se lee bien
+  parts.push('</g>');
+  parts.push(`<g${interactive && !isPrev ? ` data-id="${it.id}"` : ''}${isPrev ? ' opacity="0.65"' : ''}>`);
+  const label = isForrado(it) ? 'Viga 7cm para forrado' : it.rear ? 'VIGA TRASERA' : t.label;
   const fs = Math.max(4, Math.min(h * 0.8, 17, (w * 0.86) / (label.length * 0.62)));
-  parts.push(`<text x="${f(x1 + w / 2)}" y="${f(y + h / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="${f(fs)}" fill="${rc().label}">${esc(label)}</text>`);
+  parts.push(`<text x="${f(x1 + w / 2)}" y="${f(y + h / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="${f(fs)}" fill="${C.label}">${esc(label)}</text>`);
   if (interactive) {
     // etiqueta con la perforación
     const pw = 26, ph = Math.max(10, Math.min(h * 0.8, 16));
@@ -899,7 +931,7 @@ function rangeSVG(it, g, interactive) {
 // Ganchos de un aditamento de góndola: desde el borde de la pieza hasta la ranura interior de cada parante,
 // metidos en la ranura de las perforaciones donde cuelga.
 const HANG_SLOTS = {
-  bandeja: it => [it.top, it.top - 1, it.top - 2, it.top - 3],
+  bandeja: it => [it.top, it.top - 1, it.top - 2],
   barra: it => [it.top],
   barraad: it => [it.top],
   panel: it => [it.top, it.bottom + 1],
@@ -954,9 +986,19 @@ function rangeBox(it, g) {
 }
 
 function anchorSlots(it) {
-  if (it.kind === 'bandeja') return [it.top, it.top - 1, it.top - 2, it.top - 3];
+  if (it.kind === 'bandeja') return [it.top, it.top - 1, it.top - 2];
   const fn = HANG_SLOTS[it.kind];
   return fn ? fn(it) : [it.top];
+}
+// Medida de un aditamento en cm: ancho según el largo del rack, alto según las perforaciones que ocupa
+function sizeOf(it, g) {
+  const { x1, x2, y1, y2 } = rangeBox(it, g);
+  // el hueco libre entre parantes mide el largo menos 2 cm (120 cm en 1.22 m); las piezas que llenan el
+  // hueco (o una columna de 120 cm en 2.50 m) se redondean a esa medida
+  const inner = largoCm() - 2, frac = (x2 - x1) / (g.innerR - g.innerL);
+  const w = frac >= 0.93 ? inner : (!oneCol() && frac >= 0.42 && frac <= 0.52) ? 120 : Math.round(frac * inner);
+  const h = Math.round((y2 - y1) / g.u * pitchCm());
+  return { w, h };
 }
 function rangeTag(it, interactive, isPrev, x2, y1, y2) {
   return '';   // el anclaje se indica resaltando el número al costado
@@ -1217,7 +1259,7 @@ function sideSpans(it, x1, x2) {
 function bandejaShapes(it, x1, x2, y1, y2, u) {
   const p = [];
   const th = Math.max(3, u * 0.55);
-  const yS = y1 + u * 0.45;            // la charola va en la ranura superior; los brazos bajan las 4 ranuras
+  const yS = y1 + u * 0.45;            // la charola va en la ranura superior; los brazos bajan las 3 ranuras
   for (const [a, b] of sideSpans(it, x1, x2)) {
     p.push(`<rect x="${f(a)}" y="${f(yS)}" width="${f(b - a)}" height="${f(th)}" fill="#b9bec5" stroke="#5b616a" stroke-width="1"/>`);
     p.push(`<rect x="${f(a)}" y="${f(yS)}" width="${f(b - a)}" height="${f(Math.max(1, th * 0.28))}" fill="#e3e5e8"/>`);
@@ -1242,7 +1284,7 @@ function bandejaShapes(it, x1, x2, y1, y2, u) {
       }
     }
     // dos brazos metálicos: enganchan en la cremallera del pilar y sostienen la charola por debajo
-    // brazos vistos de frente: solo se ve el canto del brazo, una placa delgada que baja las 4 ranuras
+    // brazos vistos de frente: solo se ve el canto del brazo, una placa delgada que baja las 3 ranuras
     const yA = yS + th, yB = y2 - u * 0.1, aw = 3.2;
     for (const hx of [a + 1, b - 1 - aw]) {
       p.push(`<path d="M${f(hx)} ${f(yA)}h${f(aw)}L${f(hx + aw * 0.75)} ${f(yB)}h${f(-aw * 0.5)}Z" fill="#8b9097" fill-opacity="0.8" stroke="#5b616a" stroke-width="0.5"/>`);
@@ -1400,7 +1442,8 @@ function render(forceProps) {
   renderProps(forceProps);
   document.getElementById('secBeams').hidden = isGondola();
   syncWidthLock();
-  document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.largo)} / ${esc(S.meta.alto)}</b> cm · ${S.N} perf. × ${String(pitchCm()).replace(/0$/, '')} cm`;
+  updatePaletteSpecs();
+  document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.alto)} / ${esc(S.meta.largo)}</b> cm · ${S.N} perf. × ${String(pitchCm()).replace(/0$/, '')} cm`;
   document.querySelectorAll('#ladoSeg [data-lado]').forEach(b => b.classList.toggle('on', b.dataset.lado === norm(S.meta.lado)));
   renderSaved();
   document.getElementById('btnUndo').disabled = !undoStack.length;
@@ -1416,16 +1459,27 @@ function showTip(text, bad) {
 /* ---------- Paleta ---------- */
 const palette = document.querySelector('aside.left');
 function buildPalette() {
-  document.getElementById('paletteBeams').innerHTML = TYPE_ORDER.map(k => {
+  document.getElementById('paletteBeams').innerHTML = ['v7', 'v10'].map(k => {
     const t = TYPES[k];
-    return `<div class="pal-item" data-kind="beam" data-type="${k}" title="${t.cm} cm · ${t.slots} perf."><div class="pal-swatch beam" style="height:${t.cm === 10 ? 14 : 10}px"></div><div><b>${esc(t.short)}</b><small>${t.cm} cm · ${t.slots} perf.</small></div></div>`;
+    return `<div class="pal-item" data-kind="beam" data-type="${k}" title="${t.cm} cm · ${t.slots} perf."><div class="pal-swatch beam" style="height:${t.cm === 10 ? 20 : 14}px"></div><div><b>Viga ${t.cm} cm</b><small>${t.slots} perf.</small></div></div>`;
   }).join('');
   document.getElementById('paletteAcc').innerHTML = KIND_ORDER.map(k => {
     const K = KINDS[k];
-    return `<div class="pal-item" data-kind="${k}" title="${esc(K.palSub || K.sub)}"><div class="pal-swatch ${k}"></div><div><b>${esc(K.palName || K.name)}</b><small>${esc(K.palSub || K.sub)}</small></div></div>`;
+    return `<div class="pal-item" data-kind="${k}" title="${esc(K.palSub || K.sub)}"><div class="pal-swatch ${k}"></div><div><b>${esc(K.palName || K.name)}</b><span class="spec" data-spec="${k}"></span></div></div>`;
   }).join('');
 }
 
+// Medida de cada aditamento en su botón (ancho × alto en cm). Cambia con el largo del rack.
+const FIXED_SPEC = { fondo: '120 × 30 cm c/panel', fondop: '120 × 30 cm c/panel', wbasket: '120 × 70 × 60 cm' };
+function paletteSpec(k) {
+  if (FIXED_SPEC[k]) return FIXED_SPEC[k];
+  const K = KINDS[k], inner = largoCm() - 2;
+  const w = K.sided && !oneCol() ? 120 : inner;
+  return `${w} × ${Math.round(K.h * pitchCm())} cm`;
+}
+function updatePaletteSpecs() {
+  document.querySelectorAll('[data-spec]').forEach(el => { el.textContent = paletteSpec(el.dataset.spec); });
+}
 function svgPoint(e) {
   const pt = svg.createSVGPoint();
   pt.x = e.clientX; pt.y = e.clientY;
@@ -1707,7 +1761,7 @@ function renderProps(force) {
   if (it.kind === 'beam') {
     const t = TYPES[it.type];
     propsEl.innerHTML = `
-      <p class="sel-title"><span>${esc(t.name)}${it.rear ? ' (trasera)' : ''}</span>${SEL_ICONS}</p>
+      <p class="sel-title"><span>${esc(beamName(it))}</span>${SEL_ICONS}</p>
       <div class="fields">
         <label class="full">Tipo
           ${it.type === 'termino' || it.type === 'inicio'
@@ -1743,7 +1797,7 @@ function renderProps(force) {
         <label class="full">Charolas ${stepper('count', it.count, 1, 8)}</label>
         <label class="full">Divisores por charola ${stepper('dividers', it.dividers ?? 4, 0, 12)}</label>`;
     if (KINDS[it.kind].sided) extra = (oneCol() ? `
-        <p class="note full" style="margin:0">Rack de 1.22 m: una sola columna.</p>` : `
+        <p class="note full" style="margin:0">Rack de menos de 200 cm de largo: una sola columna.</p>` : `
         <div class="full" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Columna
           <div class="row">${Object.entries(SIDES).map(([k, n]) => `<button type="button" data-side="${k}" class="${it.side === k ? 'primary' : ''}">${n}</button>`).join('')}</div>
         </div>`) + (it.kind === 'bandeja' ? `
@@ -1762,6 +1816,7 @@ function renderProps(force) {
         <div class="swatches">${COLOR_PRESETS.map(([c, n]) => `<button type="button" data-color="${c}" title="${n}" aria-label="${n}" class="${(it.color || '').toLowerCase() === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>`;
     propsEl.innerHTML = `
       <p class="sel-title"><span>${esc(K.name)}</span>${SEL_ICONS}</p>
+      ${lastGeo ? (() => { const z = sizeOf(it, lastGeo); return `<p class="size-spec">Mide <b>${z.w} × ${z.h} cm</b> (ancho × alto)</p>`; })() : ''}
       <div class="fields">
         <label>Arriba (perf.) <input data-prop="top" type="number" min="1" max="${maxTop(it.kind)}" step="1" value="${it.top}"></label>
         <label>Abajo (perf.) <input data-prop="bottom" type="number" min="1" max="${maxTop(it.kind)}" step="1" value="${it.bottom}"${KINDS[it.kind].fixedH ? ' disabled' : ''}></label>${extra}
@@ -1770,8 +1825,8 @@ function renderProps(force) {
         <label class="full">Columnas ${stepper('cols', fondoCols(it), 1, 4)}</label>
         <label class="check full" style="flex-direction:row"><input data-prop="pillars" type="checkbox"${it.pillars ? ' checked' : ''}> Pilares de góndola</label>
       </div>
-      <p class="note" style="margin-top:4px">${fondoPanels(it)} panel(es) de 30 cm por columna · ${fondoPanels(it) * fondoCols(it)} en total</p>` : ''}
-      <p class="note">${KINDS[it.kind].sided ? (oneCol() ? 'Muévela arrastrándola o con Subir / Bajar.' : 'Arrástrala hacia la columna izquierda o derecha, o elige "Ambas" para ponerla en las dos.') : isFondo(it.kind) ? 'El fondo va detrás de todo, en paneles de 30 cm (4 perforaciones). Elige un color o usa el selector. Arrastra las asas para cambiar alto y ancho.' : it.kind === 'board' ? 'Arrastra las asas de los bordes para cambiar alto y ancho. Siempre queda dentro del rack y detrás de los aditamentos. 0% – 100% es el ancho entre parantes.' : 'Arrastra el borde superior o inferior para cambiar el alto.'}</p>
+      <p class="note" style="margin-top:4px">${fondoPanels(it)} panel(es) de 120 x 30 cm por columna · ${fondoPanels(it) * fondoCols(it)} en total</p>` : ''}
+      <p class="note">${KINDS[it.kind].sided ? (oneCol() ? 'Muévela arrastrándola o con Subir / Bajar.' : 'Arrástrala hacia la columna izquierda o derecha, o elige "Ambas" para ponerla en las dos.') : isFondo(it.kind) ? 'El fondo va detrás de todo, en paneles de 120 x 30 cm (cada panel ocupa 4 perforaciones). Elige un color o usa el selector. Arrastra las asas para cambiar alto y ancho.' : it.kind === 'board' ? 'Arrastra las asas de los bordes para cambiar alto y ancho. Siempre queda dentro del rack y detrás de los aditamentos. 0% – 100% es el ancho entre parantes.' : 'Arrastra el borde superior o inferior para cambiar el alto.'}</p>
       <div class="row" style="margin-top:4px">
         <button data-act="up">▲ Subir</button><button data-act="down">▼ Bajar</button>
       </div>${KINDS[it.kind].wide ? `
@@ -1900,19 +1955,22 @@ let inputBefore = null;
 function syncInputs() {
   document.querySelectorAll('[data-meta]').forEach(i => { i.value = S.meta[i.dataset.meta] ?? ''; });
   document.getElementById('inpN').value = S.N;
-  document.getElementById('chkTable').checked = !!S.opts.table;
   document.getElementById('selRackColor').value = S.opts.rackColor || 'gris';
   syncWidthLock();
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
 }
+// largo: solo 1.22 m o 2.50 m (rack y góndola)
 function syncWidthLock() {
-  const selW = document.querySelector('select[data-meta="largo"]');
-  const g = S.opts.rackType === 'gondola';
-  if (g && S.meta.largo !== '122') { S.meta.largo = '122'; S.meta.rack = rackCodeOf(S.meta); }
-  selW.value = S.meta.largo;
-  selW.disabled = g;
-  selW.title = g ? 'La góndola solo existe de 122 cm' : 'Ancho en cm';
+  document.querySelectorAll('#largoSeg [data-largo]').forEach(b => b.classList.toggle('on', String(+S.meta.largo) === b.dataset.largo));
 }
+document.querySelectorAll('#largoSeg [data-largo]').forEach(b => b.addEventListener('click', () => {
+  const before = snapshot();
+  S.meta.largo = b.dataset.largo;
+  S.meta.rack = rackCodeOf(S.meta);
+  for (const it of S.items) if (isFondo(it.kind)) it.cols = fondoColsFor();
+  if (before !== snapshot()) pushHistory(before);
+  syncInputs(); save(); render(true);
+}));
 function bindInput(el, apply) {
   el.addEventListener('focus', () => { inputBefore = snapshot(); });
   el.addEventListener('input', () => { apply(el); save(); render(); });
@@ -1928,9 +1986,8 @@ document.querySelectorAll('[data-meta]:not([data-meta="alto"])').forEach(el => b
   S.meta[e.dataset.meta] = e.value;
   S.meta.rack = rackCodeOf(S.meta);
   // al cambiar el ancho, los fondos de 120 cm pasan a 1 columna (1.22 m) o 2 columnas (2.50 m)
-  if (e.dataset.meta === 'largo') for (const it of S.items) if (isFondo(it.kind)) it.cols = oneCol() ? 1 : 2;
+  if (e.dataset.meta === 'largo') for (const it of S.items) if (isFondo(it.kind)) it.cols = fondoColsFor();
 }));
-bindInput(document.getElementById('chkTable'), e => { S.opts.table = e.checked; });
 bindInput(document.getElementById('selRackColor'), e => {
   S.opts.rackColor = e.value;
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
@@ -2062,14 +2119,173 @@ document.getElementById('btnCopy').onclick = async () => {
 };
 
 /* ---------- Racks guardados (por pasillo, lado y metro) ---------- */
-const SAVED_KEY = 'editorVigas.saved.v1';
-function loadSaved() {
+// Los racks se guardan en la nube (Supabase): una fila por rack en la tabla "racks".
+// Para conectarla, pon aquí la URL del proyecto y su clave pública "anon" (Project Settings → API).
+// La clave anon es pública por diseño: lo que protege los datos son las reglas (RLS) y el inicio de sesión.
+const CLOUD = {
+  url: '',      // ej. 'https://abcdxyz.supabase.co'
+  key: '',      // clave "anon public"
+};
+const SAVED_KEY = 'editorVigas.saved.v1';       // racks guardados en el navegador (versiones anteriores)
+const SESSION_KEY = 'editorVigas.session.v1';   // sesión iniciada en este navegador
+const cloudOn = () => !!(CLOUD.url && CLOUD.key);
+let SAVED = [];                                  // copia en memoria de los racks de la nube
+const cloud = { session: null, status: 'off', error: '', loading: false };
+
+function localSaved() {
   try { const a = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
 }
-function storeSaved(list) {
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); return true; }
-  catch (e) { flash('No se pudo guardar en este navegador. Descarga un respaldo.', true); return false; }
+function loadSaved() { return cloudOn() ? SAVED : localSaved(); }
+
+const rowOf = e => ({ key: e.key, pasillo: e.pasillo, lado: e.lado, metro: e.metro, state: e.state,
+  saved_at: new Date(e.savedAt || Date.now()).toISOString(), saved_by: cloud.session?.email || null });
+const entryOf = r => ({ key: r.key, pasillo: r.pasillo, lado: r.lado, metro: r.metro, state: r.state,
+  savedAt: Date.parse(r.saved_at) || 0, savedBy: r.saved_by || '' });
+
+function readSession() {
+  try { const x = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); return x && x.access_token ? x : null; } catch (e) { return null; }
 }
+function writeSession(x) {
+  cloud.session = x;
+  try { if (x) localStorage.setItem(SESSION_KEY, JSON.stringify(x)); else localStorage.removeItem(SESSION_KEY); } catch (e) { /* sin almacenamiento */ }
+}
+async function authCall(path, body, token) {
+  const r = await fetch(`${CLOUD.url}/auth/v1/${path}`, {
+    method: 'POST',
+    headers: { apikey: CLOUD.key, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(body || {}),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error_description || data.msg || data.message || `Error ${r.status}`), { status: r.status });
+  return data;
+}
+const sessionFrom = d => ({ access_token: d.access_token, refresh_token: d.refresh_token,
+  expires_at: Date.now() + (d.expires_in || 3600) * 1000, email: d.user?.email || cloud.session?.email || '' });
+async function token() {
+  const x = cloud.session;
+  if (!x) throw Object.assign(new Error('Inicia sesión para usar los racks guardados.'), { status: 401 });
+  if (Date.now() < x.expires_at - 60000) return x.access_token;
+  try { writeSession(sessionFrom(await authCall('token?grant_type=refresh_token', { refresh_token: x.refresh_token }))); }
+  catch (e) { writeSession(null); throw Object.assign(new Error('La sesión venció. Vuelve a iniciar sesión.'), { status: 401 }); }
+  return cloud.session.access_token;
+}
+async function rest(method, query, body, extra) {
+  const r = await fetch(`${CLOUD.url}/rest/v1/racks${query}`, {
+    method,
+    headers: { apikey: CLOUD.key, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json', ...(extra || {}) },
+    body: body == null ? undefined : JSON.stringify(body),
+  });
+  if (r.status === 401) { writeSession(null); throw Object.assign(new Error('La sesión venció. Vuelve a iniciar sesión.'), { status: 401 }); }
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || `Error ${r.status} de la nube`); }
+  return r;
+}
+// Trae todos los racks (de 1000 en 1000)
+async function cloudFetchAll() {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const r = await rest('GET', '?select=key,pasillo,lado,metro,state,saved_at,saved_by&order=key', null, { 'Range-Unit': 'items', Range: `${from}-${from + 999}` });
+    const rows = await r.json();
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out.map(entryOf);
+}
+async function cloudUpsert(entries) {
+  for (let i = 0; i < entries.length; i += 200) {
+    await rest('POST', '?on_conflict=key', entries.slice(i, i + 200).map(rowOf), { Prefer: 'resolution=merge-duplicates,return=minimal' });
+  }
+  for (const e of entries) {
+    const i = SAVED.findIndex(x => x.key === e.key);
+    const v = { ...e, savedBy: cloud.session?.email || '' };
+    if (i >= 0) SAVED[i] = v; else SAVED.push(v);
+  }
+}
+async function cloudDelete(key) {
+  await rest('DELETE', `?key=eq.${encodeURIComponent(key)}`);
+  SAVED = SAVED.filter(x => x.key !== key);
+}
+async function cloudRefresh(quiet) {
+  if (!cloudOn() || !cloud.session || cloud.loading) return;
+  cloud.loading = true; cloud.error = ''; renderCloud();
+  try { SAVED = await cloudFetchAll(); thumbCache.clear(); cloud.status = 'ok'; }
+  catch (e) { cloud.error = e.message; cloud.status = cloud.session ? 'error' : 'login'; if (!quiet) flash(e.message, true); }
+  cloud.loading = false;
+  renderCloud(); renderSaved();
+}
+// Guarda / borra / restaura: en la nube si está conectada; si no, en el navegador como antes
+async function putSaved(entries) {
+  if (!cloudOn()) {
+    const list = localSaved();
+    for (const e of entries) { const i = list.findIndex(x => x.key === e.key); if (i >= 0) list[i] = e; else list.push(e); }
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); return true; }
+    catch (e) { flash('No se pudo guardar en este navegador. Descarga un respaldo.', true); return false; }
+  }
+  try { await cloudUpsert(entries); return true; }
+  catch (e) { flash(`No se pudo guardar en la nube: ${e.message}`, true); renderCloud(); return false; }
+}
+async function dropSaved(key) {
+  if (!cloudOn()) {
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(localSaved().filter(x => x.key !== key))); return true; } catch (e) { return false; }
+  }
+  try { await cloudDelete(key); return true; }
+  catch (e) { flash(`No se pudo borrar en la nube: ${e.message}`, true); renderCloud(); return false; }
+}
+
+// Barra de la nube: iniciar sesión, estado y subir los racks que quedaron en este navegador
+function renderCloud() {
+  const bar = document.getElementById('cloudBar');
+  if (!bar) return;
+  if (!cloudOn()) {
+    bar.innerHTML = `<p class="cloud-note">Guardando en este navegador. La nube aún no está configurada.</p>`;
+    return;
+  }
+  if (!cloud.session) {
+    bar.innerHTML = `<form class="cloud-login" id="cloudLogin">
+        <p class="cloud-note"><b>Inicia sesión</b> para guardar y ver los racks en la nube.</p>
+        <input id="cloudEmail" type="email" placeholder="Correo" autocomplete="username" required>
+        <input id="cloudPass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+        <button class="primary" type="submit">Entrar</button>
+        ${cloud.error ? `<p class="cloud-note err">${esc(cloud.error)}</p>` : ''}
+      </form>`;
+    return;
+  }
+  const pending = localSaved().filter(e => !SAVED.some(x => x.key === e.key)).length;
+  bar.innerHTML = `<div class="cloud-ok">
+      <span class="dot ${cloud.status === 'error' ? 'bad' : cloud.loading ? 'busy' : ''}"></span>
+      <span class="who">${cloud.loading ? 'Sincronizando…' : cloud.status === 'error' ? 'Sin conexión con la nube' : 'Nube conectada'} · ${esc(cloud.session.email)}</span>
+      <button type="button" id="cloudSync" title="Volver a cargar los racks de la nube">Actualizar</button>
+      <button type="button" id="cloudOut">Salir</button>
+    </div>
+    ${cloud.error ? `<p class="cloud-note err">${esc(cloud.error)}</p>` : ''}
+    ${pending && cloud.status === 'ok' ? `<button type="button" id="cloudMigrate" class="cloud-migrate">Subir ${pending} rack(s) guardados en este navegador</button>` : ''}`;
+}
+document.addEventListener('submit', async ev => {
+  if (ev.target.id !== 'cloudLogin') return;
+  ev.preventDefault();
+  const email = document.getElementById('cloudEmail').value.trim(), pass = document.getElementById('cloudPass').value;
+  const btn = ev.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Entrando…';
+  try { writeSession(sessionFrom(await authCall('token?grant_type=password', { email, password: pass }))); cloud.error = ''; await cloudRefresh(); }
+  catch (e) { cloud.error = e.status === 400 ? 'Correo o contraseña incorrectos.' : `No se pudo entrar: ${e.message}`; renderCloud(); }
+});
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('#cloudSync,#cloudOut,#cloudMigrate');
+  if (!t) return;
+  if (t.id === 'cloudSync') return cloudRefresh();
+  if (t.id === 'cloudOut') {
+    try { await authCall('logout', {}, cloud.session?.access_token); } catch (e) { /* ya no importa */ }
+    writeSession(null); SAVED = []; cloud.status = 'login'; renderCloud(); renderSaved();
+    return;
+  }
+  const pend = localSaved().filter(e => !SAVED.some(x => x.key === e.key));
+  t.disabled = true; t.textContent = 'Subiendo…';
+  if (await putSaved(pend)) {
+    // ya están en la nube: se guardan aparte en este navegador (por si acaso) y deja de ofrecerse subirlos
+    try { localStorage.setItem(SAVED_KEY + '.subidos', localStorage.getItem(SAVED_KEY) || '[]'); localStorage.removeItem(SAVED_KEY); } catch (e) { /* sin almacenamiento */ }
+    flash(`${pend.length} rack(s) subidos a la nube.`);
+  }
+  renderCloud(); renderSaved();
+});
+window.addEventListener('focus', () => cloudRefresh(true));
 const norm = v => String(v ?? '').trim();
 const rackKey = m => [m.pasillo, m.lado, m.metro].map(v => norm(v).toUpperCase()).join('|');
 const ladoName = l => norm(l).toUpperCase() === 'CABECERA' ? 'Cabecera' : `Lado ${norm(l)}`;
@@ -2117,7 +2333,7 @@ function renderSaved() {
 function renderBrowser(list) {
   list = list || loadSaved();
   const cur = rackKey(S.meta);
-  document.getElementById('savedCount').textContent = list.length ? `${list.length} guardado${list.length === 1 ? '' : 's'}` : 'ninguno guardado';
+  document.getElementById('savedCount').textContent = cloudOn() && !cloud.session ? 'inicia sesión' : list.length ? `${list.length} guardado${list.length === 1 ? '' : 's'}` : 'ninguno guardado';
 
   // buscador rápido: "18 1 4", "p18 l1 m4", "18-1-4"... cada número va a pasillo, lado y metro en ese orden
   const q = norm(document.getElementById('qSearch').value);
@@ -2180,20 +2396,20 @@ function pick(key) {
 }
 
 document.getElementById('btnSave').onclick = () => {
+  if (cloudOn() && !cloud.session) { flash('Inicia sesión para guardar en la nube.', true); return; }
   const m = S.meta;
   if (!(norm(m.pasillo) && norm(m.lado) && norm(m.metro))) return;
-  const list = loadSaved();
   const key = rackKey(m);
   const entry = {
     key, pasillo: norm(m.pasillo), lado: norm(m.lado), metro: norm(m.metro), savedAt: Date.now(),
     state: JSON.parse(JSON.stringify({ N: S.N, meta: S.meta, opts: S.opts, items: S.items })),
   };
-  const i = list.findIndex(e => e.key === key);
-  if (i >= 0) list[i] = entry; else list.push(entry);
-  if (storeSaved(list)) {
-    Object.assign(browse, { pasillo: entry.pasillo, lado: entry.lado, key });
-    flash(`${rackName(m)} guardado.`); render();
-  }
+  const btn = document.getElementById('btnSave');
+  btn.disabled = true;
+  putSaved([entry]).then(ok => {
+    if (ok) { Object.assign(browse, { pasillo: entry.pasillo, lado: entry.lado, key }); thumbCache.delete(key); flash(`${rackName(m)} guardado${cloudOn() ? ' en la nube' : ''}.`); }
+    render();
+  });
 };
 
 function openSaved(key) {
@@ -2226,10 +2442,10 @@ document.getElementById('searchSec').addEventListener('click', ev => {
     return;
   }
   delArmed = null; clearTimeout(delTimer);
-  storeSaved(loadSaved().filter(x => x.key !== key));
-  browse.key = null;
-  flash('Rack guardado borrado.');
-  renderSaved();
+  dropSaved(key).then(ok => {
+    if (ok) { browse.key = null; flash('Rack guardado borrado.'); }
+    renderSaved();
+  });
 });
 document.getElementById('qSearch').addEventListener('input', () => renderBrowser());
 
@@ -2269,12 +2485,8 @@ document.getElementById('fileBackup').addEventListener('change', async ev => {
     const data = JSON.parse(await file.text());
     const incoming = (Array.isArray(data) ? data : data.racks || []).filter(e => e && e.key && e.state && Array.isArray(e.state.items));
     if (!incoming.length) { flash('El archivo no tiene racks guardados.', true); return; }
-    const list = loadSaved();
-    for (const e of incoming) {
-      const i = list.findIndex(x => x.key === e.key);
-      if (i >= 0) list[i] = e; else list.push(e);
-    }
-    if (storeSaved(list)) { flash(`${incoming.length} rack(s) cargado(s) del respaldo.`); renderSaved(); }
+    if (cloudOn() && !cloud.session) { flash('Inicia sesión para subir el respaldo a la nube.', true); return; }
+    if (await putSaved(incoming)) { thumbCache.clear(); flash(`${incoming.length} rack(s) cargado(s) del respaldo.`); renderSaved(); }
   } catch (err) {
     flash('No se pudo leer el respaldo. Debe ser el archivo .json que descargó esta app.', true);
   }
@@ -2284,6 +2496,10 @@ document.getElementById('fileBackup').addEventListener('change', async ev => {
 buildPalette();
 syncInputs();
 render(true);
+cloud.session = cloudOn() ? readSession() : null;
+cloud.status = cloud.session ? 'ok' : 'login';
+renderCloud();
+cloudRefresh(true);
 </script>
 </body>
 </html>
