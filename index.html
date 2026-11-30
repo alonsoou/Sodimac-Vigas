@@ -2231,6 +2231,7 @@ async function rest(method, query, body, extra) {
   if (!r.ok) {
     const d = await r.json().catch(() => ({}));
     if (d.code === '42501') throw new Error('La tabla "racks" no tiene permisos. Corre de nuevo supabase.sql en el SQL Editor de Supabase.');
+    if (d.code === '42P10') throw new Error('A la tabla "racks" le falta que la columna "key" sea única. Corre de nuevo supabase.sql en el SQL Editor de Supabase.');
     if (d.code === '42P01' || d.code === 'PGRST205') throw new Error('No existe la tabla "racks". Corre supabase.sql en el SQL Editor de Supabase.');
     throw new Error(d.message || `Error ${r.status} de la nube`);
   }
