@@ -56,7 +56,7 @@ Mientras la nube no esté configurada, la app sigue guardando en el navegador co
 
 ### Usarla
 
-- Al abrir la app aparece primero la pantalla **Inicia sesión**: cada persona entra con su correo y contraseña (o con **Entrar con Microsoft**, si está activado). La app no se abre sin sesión.
+- Al abrir la app aparece primero la pantalla **Inicia sesión**: cada persona entra con su correo (el `@sodimac.com.mx` ya está puesto, solo se escribe `nombre.apellido`; si se escribe un correo completo con otro dominio, se respeta) y contraseña. Debajo del botón *Entrar* está el switch de *Modo noche* (o con **Entrar con Microsoft**, si está activado). La app no se abre sin sesión.
 - Ya dentro, el nombre de la persona y el botón **Salir** están en la cabecera (al pasar el mouse sobre el nombre se ve su correo), arriba a la derecha. El punto verde indica que la nube está conectada (amarillo: sincronizando; rojo: sin conexión). La sesión se queda abierta en ese navegador hasta que toque **Salir**.
 - **Guardar rack**, **Buscar racks**, **Borrar** y **Cargar respaldo** trabajan directo en la nube. **Actualizar** vuelve a traer los racks (también se actualiza solo al volver a la pestaña).
 - Si en ese navegador había racks guardados de antes, aparece **Subir N rack(s) guardados en este navegador** para pasarlos a la nube una sola vez.
