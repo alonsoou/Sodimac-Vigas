@@ -127,6 +127,8 @@
   .swatches button.on { outline: 3px solid var(--accent); outline-offset: 1px; }
   .sel-title { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-weight: 700; }
   .sel-title span { flex: 1; }
+  .size-spec { margin: -4px 0 10px; font-size: 12px; color: var(--muted); }
+  .size-spec b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .icon-btn { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
   .icon-btn svg { width: 16px; height: 16px; }
   .icon-btn.del { color: var(--danger); }
@@ -686,12 +688,9 @@ function buildSVG(W, H, interactive) {
   out.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="${P.bg}"/>`);
 
   // Números azules de perforación
-  // números resaltados: perforación de cada viga y ranuras donde se ancla cada aditamento
+  // números resaltados: solo la perforación de cada viga (amarillo delante, rojo detrás)
   const occupiedTops = new Set(beams().filter(b => !b.rear).map(b => b.pos));
   const rearTops = new Set(beams().filter(b => b.rear).map(b => b.pos));
-  for (const it of S.items) {
-    if (it.kind === 'bandeja') occupiedTops.add(it.top);        // charola: su primer anclaje
-  }
   const fsNum = clamp(u * 0.74, 5, 15);
   for (let p = 1; p <= N; p++) {
     const y = g.slotTop(p) + u / 2;
@@ -757,6 +756,8 @@ function buildSVG(W, H, interactive) {
     for (const it of items.filter(i => i.kind === k)) out.push(rangeSVG(it, g, interactive));
   }
 
+  // medidas de cada aditamento (solo en pantalla), encima de todo para que se lean
+  if (interactive) for (const it of items) if (it.kind !== 'beam' && it.id !== -1) out.push(sizeTag(it, g));
   if (interactive) out.push(selectionOverlay(g));
 
   // Tabla inferior
@@ -976,6 +977,25 @@ function anchorSlots(it) {
   if (it.kind === 'bandeja') return [it.top, it.top - 1, it.top - 2];
   const fn = HANG_SLOTS[it.kind];
   return fn ? fn(it) : [it.top];
+}
+// Medida de un aditamento en cm: ancho según el largo del rack, alto según las perforaciones que ocupa
+function sizeOf(it, g) {
+  const { x1, x2, y1, y2 } = rangeBox(it, g);
+  // el hueco libre entre parantes mide el largo menos 2 cm (120 cm en 1.22 m); las piezas que llenan el
+  // hueco (o una columna de 120 cm en 2.50 m) se redondean a esa medida
+  const inner = largoCm() - 2, frac = (x2 - x1) / (g.innerR - g.innerL);
+  const w = frac >= 0.93 ? inner : (!oneCol() && frac >= 0.42 && frac <= 0.52) ? 120 : Math.round(frac * inner);
+  const h = Math.round((y2 - y1) / g.u * pitchCm());
+  return { w, h };
+}
+function sizeTag(it, g) {
+  const { x1, y1 } = rangeBox(it, g);
+  const { w, h } = sizeOf(it, g);
+  const txt = `${w} × ${h} cm`;
+  const tw = txt.length * 7 + 12, th = 18;
+  const x = x1 + 4, y = Math.max(2, y1 + 3);
+  return `<g pointer-events="none"><rect x="${f(x)}" y="${f(y)}" width="${f(tw)}" height="${th}" rx="9" fill="#1d2126" fill-opacity="0.82"/>`
+    + `<text x="${f(x + tw / 2)}" y="${f(y + th / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#ffffff">${txt}</text></g>`;
 }
 function rangeTag(it, interactive, isPrev, x2, y1, y2) {
   return '';   // el anclaje se indica resaltando el número al costado
@@ -1781,6 +1801,7 @@ function renderProps(force) {
         <div class="swatches">${COLOR_PRESETS.map(([c, n]) => `<button type="button" data-color="${c}" title="${n}" aria-label="${n}" class="${(it.color || '').toLowerCase() === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>`;
     propsEl.innerHTML = `
       <p class="sel-title"><span>${esc(K.name)}</span>${SEL_ICONS}</p>
+      ${lastGeo ? (() => { const z = sizeOf(it, lastGeo); return `<p class="size-spec">Mide <b>${z.w} × ${z.h} cm</b> (ancho × alto)</p>`; })() : ''}
       <div class="fields">
         <label>Arriba (perf.) <input data-prop="top" type="number" min="1" max="${maxTop(it.kind)}" step="1" value="${it.top}"></label>
         <label>Abajo (perf.) <input data-prop="bottom" type="number" min="1" max="${maxTop(it.kind)}" step="1" value="${it.bottom}"${KINDS[it.kind].fixedH ? ' disabled' : ''}></label>${extra}
