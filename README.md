@@ -54,7 +54,7 @@ Mientras la nube no esté configurada, la app sigue guardando en el navegador co
 ### Usarla
 
 - Al abrir la app aparece primero la pantalla **Inicia sesión**: cada persona entra con su correo y contraseña (o con **Entrar con Microsoft**, si está activado). La app no se abre sin sesión.
-- Ya dentro, el correo de la persona y el botón **Salir** están en la cabecera, arriba a la derecha. El punto verde indica que la nube está conectada (amarillo: sincronizando; rojo: sin conexión). La sesión se queda abierta en ese navegador hasta que toque **Salir**.
+- Ya dentro, el nombre de la persona y el botón **Salir** están en la cabecera (al pasar el mouse sobre el nombre se ve su correo), arriba a la derecha. El punto verde indica que la nube está conectada (amarillo: sincronizando; rojo: sin conexión). La sesión se queda abierta en ese navegador hasta que toque **Salir**.
 - **Guardar rack**, **Buscar racks**, **Borrar** y **Cargar respaldo** trabajan directo en la nube. **Actualizar** vuelve a traer los racks (también se actualiza solo al volver a la pestaña).
 - Si en ese navegador había racks guardados de antes, aparece **Subir N rack(s) guardados en este navegador** para pasarlos a la nube una sola vez.
 - **Descargar respaldo** sigue funcionando: baja un archivo con todos los racks de la nube.
@@ -69,3 +69,16 @@ El botón **Entrar con Microsoft** aparece solo cuando se activa en Supabase. Lo
 3. En Supabase → **Authentication → Sign In / Providers → Azure**: actívalo y pega el Client ID, el secreto y en **Azure Tenant URL** `https://login.microsoftonline.com/<Directory (tenant) ID>`.
 4. En Supabase → **Authentication → URL Configuration**: en **Site URL** y en **Redirect URLs** pon `https://alonsoou.github.io/Sodimac-Vigas/`.
 5. Como el registro libre está apagado, crea en **Authentication → Users** a cada persona con **el mismo correo de su cuenta Microsoft**: al entrar con Microsoft, Supabase la une a ese usuario. Así solo entran las personas que tú das de alta.
+
+### Nombre que se muestra en la cabecera
+
+- Con **Entrar con Microsoft**, el nombre llega solo desde la cuenta de la empresa.
+- Con correo y contraseña, ponle nombre a cada usuario en Supabase → **SQL Editor** (cambia el nombre y el correo):
+
+  ```sql
+  update auth.users
+  set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || '{"full_name": "Nombre Apellido"}'
+  where email = 'correo@empresa.com';
+  ```
+
+- Si un usuario no tiene nombre, la app lo arma con su correo: `maria.lopez@...` se muestra como "Maria Lopez".

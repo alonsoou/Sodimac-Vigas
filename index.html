@@ -2279,8 +2279,29 @@ async function authCall(path, body, token) {
   if (!r.ok) throw Object.assign(new Error(data.error_description || data.msg || data.message || `Error ${r.status}`), { status: r.status });
   return data;
 }
+// Nombre para mostrar: el de la cuenta (Microsoft lo trae solo; en Supabase se pone en los datos del usuario).
+// Si no tiene, se arma con el correo: "maria.perez@..." → "Maria Perez".
+function nameOf(u) {
+  const m = (u && u.user_metadata) || {};
+  const n = m.full_name || m.name || m.display_name || [m.first_name, m.last_name].filter(Boolean).join(' ');
+  if (n && String(n).trim()) return String(n).trim();
+  const local = String(u?.email || '').split('@')[0];
+  return local.split(/[._-]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+}
 const sessionFrom = d => ({ access_token: d.access_token, refresh_token: d.refresh_token,
-  expires_at: Date.now() + (d.expires_in || 3600) * 1000, email: d.user?.email || cloud.session?.email || '' });
+  expires_at: Date.now() + (d.expires_in || 3600) * 1000, email: d.user?.email || cloud.session?.email || '',
+  name: d.user ? nameOf(d.user) : cloud.session?.name || '' });
+// Vuelve a leer el nombre de la cuenta (por si se lo cambiaron en Supabase)
+async function refreshName() {
+  if (!cloudOn() || !cloud.session) return;
+  try {
+    const r = await fetch(`${CLOUD.url}/auth/v1/user`, { headers: { apikey: CLOUD.key, Authorization: `Bearer ${await token()}` } });
+    if (!r.ok) return;
+    const u = await r.json();
+    writeSession({ ...cloud.session, email: u.email || cloud.session.email, name: nameOf(u) });
+    renderGate();
+  } catch (e) { /* se queda el nombre que ya había */ }
+}
 async function token() {
   const x = cloud.session;
   if (!x) throw Object.assign(new Error('Inicia sesión para usar los racks guardados.'), { status: 401 });
@@ -2370,7 +2391,7 @@ function renderGate() {
   const box = document.getElementById('userBox');
   box.hidden = !(cloudOn() && cloud.session);
   if (cloud.session) {
-    document.getElementById('userEmail').textContent = cloud.session.email;
+    document.getElementById('userEmail').textContent = cloud.session.name || cloud.session.email;
     document.getElementById('userEmail').title = cloud.session.email;
     document.getElementById('userDot').className = 'user-dot' + (cloud.status === 'error' ? ' bad' : cloud.loading ? ' busy' : '');
     document.getElementById('userDot').title = cloud.loading ? 'Sincronizando…' : cloud.status === 'error' ? 'Sin conexión con la nube' : 'Nube conectada';
@@ -2421,7 +2442,7 @@ async function sessionFromRedirect() {
     const r = await fetch(`${CLOUD.url}/auth/v1/user`, { headers: { apikey: CLOUD.key, Authorization: `Bearer ${access}` } });
     const u = await r.json();
     if (!r.ok) throw new Error(u.msg || u.message || `Error ${r.status}`);
-    writeSession({ access_token: access, refresh_token: h.get('refresh_token'), expires_at: Date.now() + (+h.get('expires_in') || 3600) * 1000, email: u.email || '' });
+    writeSession({ access_token: access, refresh_token: h.get('refresh_token'), expires_at: Date.now() + (+h.get('expires_in') || 3600) * 1000, email: u.email || '', name: nameOf(u) });
   } catch (e) { cloud.error = `No se pudo entrar con Microsoft: ${e.message}`; }
 }
 // ¿Está activado "Entrar con Microsoft" en Supabase? Solo entonces se muestra el botón
@@ -2671,6 +2692,7 @@ renderCloud();
   cloud.status = cloud.session ? 'ok' : 'login';
   renderCloud();
   checkProviders();
+  refreshName();
   cloudRefresh(true);
 })();
 </script>
