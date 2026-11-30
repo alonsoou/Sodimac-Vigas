@@ -843,11 +843,6 @@ function buildSVG(W, H, interactive) {
   out.push(`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${P.hatchBg}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${P.hatchLine}" stroke-width="2"/></pattern></defs>`);
   out.push(`<rect x="${floorX1}" y="${f(g.floorY + 1)}" width="${floorX2 - floorX1}" height="10" fill="url(#hatch)" stroke="${P.floor}" stroke-width="1"/>`);
 
-  // Fondos: detrás de todo
-  out.push(`<defs><pattern id="perf" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.8" fill="#000000" fill-opacity="0.6"/></pattern></defs>`);
-  for (const it of items.filter(i => isFondo(i.kind))) out.push(rangeSVG(it, g, interactive));
-  // Vigas traseras (al 50%)
-  for (const it of items.filter(i => i.kind === 'beam' && i.rear)) out.push(beamSVG(it, g, interactive));
   // Góndola de 2.50 m: soporte central con ranuras rectangulares
   if (isGondola() && !oneCol()) {
     const mid = (g.innerL + g.innerR) / 2, pw = g.upW;
@@ -856,6 +851,11 @@ function buildSVG(W, H, interactive) {
     for (let p = 1; p <= N; p++) for (const cx of [mid - pw * 0.2, mid + pw * 0.2]) d += holePath(cx, g.slotTop(p), u);
     out.push(`<path d="${d}" fill="${gondCol().hole}"/>`);
   }
+  // Fondos: detrás de todo (en la góndola cuelgan sobre los parantes y tapan las hileras de adentro)
+  out.push(`<defs><pattern id="perf" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.8" fill="#000000" fill-opacity="0.6"/></pattern></defs>`);
+  for (const it of items.filter(i => isFondo(i.kind))) out.push(rangeSVG(it, g, interactive));
+  // Vigas traseras (al 50%)
+  for (const it of items.filter(i => i.kind === 'beam' && i.rear)) out.push(beamSVG(it, g, interactive));
   // Frentes: detrás de cualquier aditamento
   for (const it of items.filter(i => i.kind === 'board')) out.push(rangeSVG(it, g, interactive));
   // Paneles (detrás de las vigas delanteras)
@@ -1059,7 +1059,7 @@ function fondoHookSlots(it) {
 }
 function hangHooks(it, g) {
   const fn = HANG_SLOTS[it.kind];
-  if (!fn || it.kind === 'bandeja') return '';   // la charola cuelga de sus propias ménsulas
+  if (!fn || it.kind === 'bandeja' || isFondo(it.kind)) return '';   // la charola usa sus ménsulas; el fondo tapa sus agarraderas   // la charola cuelga de sus propias ménsulas
   const u = g.u, out = [];
   const sides = it.kind === 'bandeja' || it.kind === 'barra' || it.kind === 'barraad'
     ? (oneCol() || it.side === 'B' ? ['L', 'R'] : [it.side]) : ['L', 'R'];
@@ -1090,9 +1090,11 @@ function rangeBox(it, g) {
   } else if (KINDS[it.kind].sided) { x1 = g.innerL + 8; x2 = g.innerR - 8; }
   if (isGondola() && KINDS[it.kind].sided) { x1 = Math.max(x1, g.innerL + 2); x2 = Math.min(x2, g.innerR - 2); if (oneCol() || it.side === 'B') { x1 = g.innerL + 2; x2 = g.innerR - 2; } }
   if (KINDS[it.kind].wide) {
-    const span = g.innerR - g.innerL;
-    x1 = g.innerL + span * (it.l ?? 0) / 100;
-    x2 = g.innerL + span * (it.r ?? 100) / 100;
+    // en la góndola los fondos van colgados de la mitad de un parante a la mitad del otro
+    const a = isGondola() && isFondo(it.kind) ? g.upL + g.upW / 2 : g.innerL;
+    const b = isGondola() && isFondo(it.kind) ? g.upR + g.upW / 2 : g.innerR;
+    x1 = a + (b - a) * (it.l ?? 0) / 100;
+    x2 = a + (b - a) * (it.r ?? 100) / 100;
   }
   return { x1, x2, y1, y2 };
 }
