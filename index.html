@@ -1014,8 +1014,9 @@ const HANG_SLOTS = {
   fondop: it => fondoHookSlots(it),
 };
 function fondoHookSlots(it) {
-  const rows = fondoPanels(it), out = [];
-  for (let k = 0; k < rows; k++) out.push(Math.round(it.top - k * (it.top - it.bottom + 1) / rows));
+  const out = [];
+  let t = it.top;
+  for (const h of fondoRows(it)) { out.push(Math.round(t)); t -= h; }
   return out;
 }
 function hangHooks(it, g) {
@@ -1407,20 +1408,35 @@ function barraShapes(it, x1, x2, y1, y2, u) {
 }
 
 function fondoCols(it) { return clamp(it.cols | 0 || 1, 1, 4); }
-function fondoPanels(it) { return Math.max(1, Math.round((it.top - it.bottom + 1) / FONDO_SLOTS)); }
+// Paneles de fondo de arriba hacia abajo, en ranuras (números) de alto.
+// Rack: paneles iguales de 30 cm (4 perforaciones). Góndola: arriba dos fondos chicos de 4 hoyitos
+// (2 números) y debajo fondos de 12 hoyitos (6 números); lo que sobra queda abajo como fondo más bajo.
+function fondoRows(it) {
+  const H = it.top - it.bottom + 1;
+  if (!isGondola()) { const n = Math.max(1, Math.round(H / FONDO_SLOTS)); return Array(n).fill(H / n); }
+  const rows = [];
+  let left = H;
+  for (let k = 0; k < 2 && left > 0; k++) { const h = Math.min(2, left); rows.push(h); left -= h; }
+  while (left >= 6) { rows.push(6); left -= 6; }
+  if (left > 0) rows.push(left);
+  return rows;
+}
+function fondoPanels(it) { return fondoRows(it).length; }
 function fondoShapes(it, x1, x2, y1, y2, u) {
   const color = /^#[0-9a-fA-F]{6}$/.test(it.color || '') ? it.color : '#2b2e33';
-  const cols = fondoCols(it), rows = fondoPanels(it);
+  const cols = fondoCols(it), rowsH = fondoRows(it);
   const pw = it.pillars ? 9 : 0;
   const p = [];
   const inner = splitCols(x1 + pw, x2 - pw, cols, pw);
-  const ph = (y2 - y1) / rows;
+  const unit = (y2 - y1) / rowsH.reduce((a, b) => a + b, 0);
   for (const [a, b] of inner) {
-    for (let k = 0; k < rows; k++) {
-      const py = y1 + ph * k;
+    let py = y1;
+    for (const rh of rowsH) {
+      const ph = rh * unit;
       p.push(`<rect x="${f(a)}" y="${f(py)}" width="${f(b - a)}" height="${f(ph)}" fill="${color}" stroke="#000000" stroke-opacity="0.55" stroke-width="1"/>`);
       if (it.kind === 'fondop') p.push(`<rect x="${f(a + 3)}" y="${f(py + 3)}" width="${f(Math.max(0, b - a - 6))}" height="${f(Math.max(0, ph - 6))}" fill="url(#perf)"/>`);
       p.push(`<rect x="${f(a)}" y="${f(py + 1)}" width="${f(b - a)}" height="${f(Math.max(0.8, ph * 0.04))}" fill="#ffffff" fill-opacity="0.10"/>`);
+      py += ph;
     }
   }
   if (it.pillars) {
@@ -1429,9 +1445,10 @@ function fondoShapes(it, x1, x2, y1, y2, u) {
     for (const px of xs) {
       p.push(`<rect x="${f(px)}" y="${f(y1)}" width="${pw}" height="${f(y2 - y1)}" fill="#a9adb3" stroke="#6b717a" stroke-width="0.6"/>`);
       let d = '';
-      // hoyos rectangulares de la cremallera
+      // hoyos rectangulares de la cremallera: uno sí y uno no
       const sh = Math.max(1.6, u * 0.3), step = Math.max(3.2, u * 0.5);
-      for (let yy = y1 + 2; yy < y2 - sh - 1; yy += step) d += `M${f(px + pw / 2 - 1.6)} ${f(yy)}h3.2v${f(sh)}h-3.2Z`;
+      let k = 0;
+      for (let yy = y1 + 2; yy < y2 - sh - 1; yy += step, k++) if (k % 2 === 0) d += `M${f(px + pw / 2 - 1.6)} ${f(yy)}h3.2v${f(sh)}h-3.2Z`;
       p.push(`<path d="${d}" fill="#4a4e54"/>`);
     }
   }
@@ -1552,6 +1569,7 @@ function buildPalette() {
 // Medida de cada aditamento en su botón (ancho × alto en cm). Cambia con el largo del rack.
 const FIXED_SPEC = { fondo: '120 × 30 cm c/panel', fondop: '120 × 30 cm c/panel', wbasket: '120 × 70 × 60 cm' };
 function paletteSpec(k) {
+  if (isFondo(k) && isGondola()) return '120 cm · 12 hoyitos c/panel';
   if (FIXED_SPEC[k]) return FIXED_SPEC[k];
   const K = KINDS[k], inner = largoCm() - 2;
   const w = K.sided && !oneCol() ? 120 : inner;
@@ -1905,7 +1923,9 @@ function renderProps(force) {
         <label class="full">Columnas ${stepper('cols', fondoCols(it), 1, 4)}</label>
         <label class="check full" style="flex-direction:row"><input data-prop="pillars" type="checkbox"${it.pillars ? ' checked' : ''}> Pilares de góndola</label>
       </div>
-      <p class="note" style="margin-top:4px">${fondoPanels(it)} panel(es) de 120 x 30 cm por columna · ${fondoPanels(it) * fondoCols(it)} en total</p>` : ''}
+      <p class="note" style="margin-top:4px">${isGondola()
+        ? `${fondoPanels(it)} fondo(s) por columna (arriba 2 de 4 hoyitos, luego de 12 hoyitos) · ${fondoPanels(it) * fondoCols(it)} en total`
+        : `${fondoPanels(it)} panel(es) de 120 x 30 cm por columna · ${fondoPanels(it) * fondoCols(it)} en total`}</p>` : ''}
       <p class="note">${KINDS[it.kind].sided ? (oneCol() ? 'Muévela arrastrándola o con Subir / Bajar.' : 'Arrástrala hacia la columna izquierda o derecha, o elige "Ambas" para ponerla en las dos.') : isFondo(it.kind) ? 'El fondo va detrás de todo, en paneles de 120 x 30 cm (cada panel ocupa 4 perforaciones). Elige un color o usa el selector. Arrastra las asas para cambiar alto y ancho.' : it.kind === 'board' ? 'Arrastra las asas de los bordes para cambiar alto y ancho. Siempre queda dentro del rack y detrás de los aditamentos. 0% – 100% es el ancho entre parantes.' : 'Arrastra el borde superior o inferior para cambiar el alto.'}</p>
       <div class="row" style="margin-top:4px">
         <button data-act="up">▲ Subir</button><button data-act="down">▼ Bajar</button>
