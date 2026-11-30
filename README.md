@@ -4,7 +4,7 @@ App web de una sola página para armar el plano de vigas de un rack arrastrando 
 
 ## Cómo usar
 
-Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni internet.
+Abre la página en Chrome o Edge (GitHub Pages) o `index.html` con doble clic. El editor funciona sin internet; los racks guardados en la nube necesitan conexión e iniciar sesión (ver al final).
 
 - **Barra lateral izquierda**: *Modelos de ejemplo*, *Vigas* y *Aditamentos*, uno debajo del otro; cada pieza muestra solo su icono y su nombre (la medida aparece al pasar el mouse).
 - **Agregar**: arrastra una pieza al rack, o tócala para ponerla en el primer espacio libre. Secciones: **Vigas** (Viga 7 cm y Viga 10 cm; la de arriba se vuelve de término y la de abajo de inicio solas) y **Aditamentos** (panel, canasto con ruedas, carrito, frente, fondo y fondo perforado (los dos en paneles de 120 x 30 cm), charola (lisa, con rejilla o con divisores; sus brazos ocupan 3 ranuras y no se enciman), gancheras de precios y barra adelantada).
@@ -34,3 +34,25 @@ Abre `index.html` en Chrome o Edge (doble clic). No necesita instalación ni int
 ## Imagen
 
 - **Descargar PNG** o **Copiar imagen** (para pegarla con Ctrl+V). La imagen lleva solo el rack: la tabla Pasillo / Lado / Metro / Bays se ve siempre en pantalla pero no se copia ni se descarga.
+
+## Racks guardados en la nube (Supabase)
+
+Los racks guardados se guardan en una base de datos en la nube (Supabase), no en el navegador. Así se ven iguales desde cualquier computadora o celular, y todos los que inician sesión trabajan sobre los mismos racks.
+
+Mientras la nube no esté configurada, la app sigue guardando en el navegador como antes.
+
+### Configurarla (una sola vez)
+
+1. Crea una cuenta gratis en https://supabase.com y un proyecto nuevo (elige una contraseña de base de datos y la región más cercana).
+2. En el proyecto, abre **SQL Editor → New query**, pega el contenido de [`supabase.sql`](supabase.sql) y presiona **Run**. Eso crea la tabla `racks` y las reglas para que solo quien inicia sesión pueda leer, guardar y borrar.
+3. En **Authentication → Sign In / Providers**, apaga **Allow new users to sign up**. Así nadie puede crearse una cuenta solo.
+4. En **Authentication → Users → Add user → Create new user**, crea un usuario (correo y contraseña) por cada persona que va a usar la app. Marca **Auto Confirm User**.
+5. En **Project Settings → API** copia la **Project URL** y la clave **anon public**, y ponlas en `index.html`, en el bloque `const CLOUD = { url: '', key: '' }`. La clave *anon* es pública por diseño: lo que protege los datos son las reglas del paso 2 y el inicio de sesión. **Nunca** pongas ahí la clave `service_role`.
+
+### Usarla
+
+- En *Racks guardados* aparece **Inicia sesión**: cada persona entra con su correo y contraseña. La sesión se queda abierta en ese navegador hasta que toque **Salir**.
+- **Guardar rack**, **Buscar racks**, **Borrar** y **Cargar respaldo** trabajan directo en la nube. **Actualizar** vuelve a traer los racks (también se actualiza solo al volver a la pestaña).
+- Si en ese navegador había racks guardados de antes, aparece **Subir N rack(s) guardados en este navegador** para pasarlos a la nube una sola vez.
+- **Descargar respaldo** sigue funcionando: baja un archivo con todos los racks de la nube.
+- La nube funciona en GitHub Pages. El enlace de Claude no se conecta a la nube y guarda en el navegador.

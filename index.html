@@ -128,6 +128,18 @@
   .swatches button.on { outline: 3px solid var(--accent); outline-offset: 1px; }
   .sel-title { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-weight: 700; }
   .sel-title span { flex: 1; }
+  .cloud-bar { margin: -2px 0 10px; }
+  .cloud-note { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+  .cloud-note.err { color: var(--danger); margin-top: 6px; }
+  .cloud-login { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cloud-login .cloud-note, .cloud-login button { grid-column: 1 / -1; }
+  .cloud-ok { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .cloud-ok .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cloud-ok button { padding: 3px 8px; font-size: 12px; }
+  .cloud-ok .dot { width: 8px; height: 8px; border-radius: 50%; background: #2e7d32; flex: none; }
+  .cloud-ok .dot.bad { background: var(--danger); }
+  .cloud-ok .dot.busy { background: #f2b600; }
+  .cloud-migrate { width: 100%; margin-top: 8px; font-size: 12px; }
   .size-spec { margin: -4px 0 10px; font-size: 12px; color: var(--muted); }
   .size-spec b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .icon-btn { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
@@ -365,6 +377,7 @@
     </section>
     <section id="savedSec" class="compact">
       <h2>Racks guardados</h2>
+      <div id="cloudBar" class="cloud-bar"></div>
       <div class="fields" id="saveFields">
         <label>Pasillo<span class="stepper"><button type="button" data-mstep="-1" data-for="pasillo" aria-label="Menos">−</button><input data-meta="pasillo" inputmode="numeric"><button type="button" data-mstep="1" data-for="pasillo" aria-label="Más">+</button></span></label>
         <div class="lado-field">Lado<div class="seg seg-full" id="ladoSeg"><button type="button" data-lado="1">1</button><button type="button" data-lado="2">2</button><button type="button" data-lado="Cabecera">Cabecera</button></div></div>
@@ -2106,14 +2119,173 @@ document.getElementById('btnCopy').onclick = async () => {
 };
 
 /* ---------- Racks guardados (por pasillo, lado y metro) ---------- */
-const SAVED_KEY = 'editorVigas.saved.v1';
-function loadSaved() {
+// Los racks se guardan en la nube (Supabase): una fila por rack en la tabla "racks".
+// Para conectarla, pon aquí la URL del proyecto y su clave pública "anon" (Project Settings → API).
+// La clave anon es pública por diseño: lo que protege los datos son las reglas (RLS) y el inicio de sesión.
+const CLOUD = {
+  url: '',      // ej. 'https://abcdxyz.supabase.co'
+  key: '',      // clave "anon public"
+};
+const SAVED_KEY = 'editorVigas.saved.v1';       // racks guardados en el navegador (versiones anteriores)
+const SESSION_KEY = 'editorVigas.session.v1';   // sesión iniciada en este navegador
+const cloudOn = () => !!(CLOUD.url && CLOUD.key);
+let SAVED = [];                                  // copia en memoria de los racks de la nube
+const cloud = { session: null, status: 'off', error: '', loading: false };
+
+function localSaved() {
   try { const a = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
 }
-function storeSaved(list) {
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); return true; }
-  catch (e) { flash('No se pudo guardar en este navegador. Descarga un respaldo.', true); return false; }
+function loadSaved() { return cloudOn() ? SAVED : localSaved(); }
+
+const rowOf = e => ({ key: e.key, pasillo: e.pasillo, lado: e.lado, metro: e.metro, state: e.state,
+  saved_at: new Date(e.savedAt || Date.now()).toISOString(), saved_by: cloud.session?.email || null });
+const entryOf = r => ({ key: r.key, pasillo: r.pasillo, lado: r.lado, metro: r.metro, state: r.state,
+  savedAt: Date.parse(r.saved_at) || 0, savedBy: r.saved_by || '' });
+
+function readSession() {
+  try { const x = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); return x && x.access_token ? x : null; } catch (e) { return null; }
 }
+function writeSession(x) {
+  cloud.session = x;
+  try { if (x) localStorage.setItem(SESSION_KEY, JSON.stringify(x)); else localStorage.removeItem(SESSION_KEY); } catch (e) { /* sin almacenamiento */ }
+}
+async function authCall(path, body, token) {
+  const r = await fetch(`${CLOUD.url}/auth/v1/${path}`, {
+    method: 'POST',
+    headers: { apikey: CLOUD.key, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(body || {}),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error_description || data.msg || data.message || `Error ${r.status}`), { status: r.status });
+  return data;
+}
+const sessionFrom = d => ({ access_token: d.access_token, refresh_token: d.refresh_token,
+  expires_at: Date.now() + (d.expires_in || 3600) * 1000, email: d.user?.email || cloud.session?.email || '' });
+async function token() {
+  const x = cloud.session;
+  if (!x) throw Object.assign(new Error('Inicia sesión para usar los racks guardados.'), { status: 401 });
+  if (Date.now() < x.expires_at - 60000) return x.access_token;
+  try { writeSession(sessionFrom(await authCall('token?grant_type=refresh_token', { refresh_token: x.refresh_token }))); }
+  catch (e) { writeSession(null); throw Object.assign(new Error('La sesión venció. Vuelve a iniciar sesión.'), { status: 401 }); }
+  return cloud.session.access_token;
+}
+async function rest(method, query, body, extra) {
+  const r = await fetch(`${CLOUD.url}/rest/v1/racks${query}`, {
+    method,
+    headers: { apikey: CLOUD.key, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json', ...(extra || {}) },
+    body: body == null ? undefined : JSON.stringify(body),
+  });
+  if (r.status === 401) { writeSession(null); throw Object.assign(new Error('La sesión venció. Vuelve a iniciar sesión.'), { status: 401 }); }
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || `Error ${r.status} de la nube`); }
+  return r;
+}
+// Trae todos los racks (de 1000 en 1000)
+async function cloudFetchAll() {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const r = await rest('GET', '?select=key,pasillo,lado,metro,state,saved_at,saved_by&order=key', null, { 'Range-Unit': 'items', Range: `${from}-${from + 999}` });
+    const rows = await r.json();
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out.map(entryOf);
+}
+async function cloudUpsert(entries) {
+  for (let i = 0; i < entries.length; i += 200) {
+    await rest('POST', '?on_conflict=key', entries.slice(i, i + 200).map(rowOf), { Prefer: 'resolution=merge-duplicates,return=minimal' });
+  }
+  for (const e of entries) {
+    const i = SAVED.findIndex(x => x.key === e.key);
+    const v = { ...e, savedBy: cloud.session?.email || '' };
+    if (i >= 0) SAVED[i] = v; else SAVED.push(v);
+  }
+}
+async function cloudDelete(key) {
+  await rest('DELETE', `?key=eq.${encodeURIComponent(key)}`);
+  SAVED = SAVED.filter(x => x.key !== key);
+}
+async function cloudRefresh(quiet) {
+  if (!cloudOn() || !cloud.session || cloud.loading) return;
+  cloud.loading = true; cloud.error = ''; renderCloud();
+  try { SAVED = await cloudFetchAll(); thumbCache.clear(); cloud.status = 'ok'; }
+  catch (e) { cloud.error = e.message; cloud.status = cloud.session ? 'error' : 'login'; if (!quiet) flash(e.message, true); }
+  cloud.loading = false;
+  renderCloud(); renderSaved();
+}
+// Guarda / borra / restaura: en la nube si está conectada; si no, en el navegador como antes
+async function putSaved(entries) {
+  if (!cloudOn()) {
+    const list = localSaved();
+    for (const e of entries) { const i = list.findIndex(x => x.key === e.key); if (i >= 0) list[i] = e; else list.push(e); }
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); return true; }
+    catch (e) { flash('No se pudo guardar en este navegador. Descarga un respaldo.', true); return false; }
+  }
+  try { await cloudUpsert(entries); return true; }
+  catch (e) { flash(`No se pudo guardar en la nube: ${e.message}`, true); renderCloud(); return false; }
+}
+async function dropSaved(key) {
+  if (!cloudOn()) {
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(localSaved().filter(x => x.key !== key))); return true; } catch (e) { return false; }
+  }
+  try { await cloudDelete(key); return true; }
+  catch (e) { flash(`No se pudo borrar en la nube: ${e.message}`, true); renderCloud(); return false; }
+}
+
+// Barra de la nube: iniciar sesión, estado y subir los racks que quedaron en este navegador
+function renderCloud() {
+  const bar = document.getElementById('cloudBar');
+  if (!bar) return;
+  if (!cloudOn()) {
+    bar.innerHTML = `<p class="cloud-note">Guardando en este navegador. La nube aún no está configurada.</p>`;
+    return;
+  }
+  if (!cloud.session) {
+    bar.innerHTML = `<form class="cloud-login" id="cloudLogin">
+        <p class="cloud-note"><b>Inicia sesión</b> para guardar y ver los racks en la nube.</p>
+        <input id="cloudEmail" type="email" placeholder="Correo" autocomplete="username" required>
+        <input id="cloudPass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+        <button class="primary" type="submit">Entrar</button>
+        ${cloud.error ? `<p class="cloud-note err">${esc(cloud.error)}</p>` : ''}
+      </form>`;
+    return;
+  }
+  const pending = localSaved().filter(e => !SAVED.some(x => x.key === e.key)).length;
+  bar.innerHTML = `<div class="cloud-ok">
+      <span class="dot ${cloud.status === 'error' ? 'bad' : cloud.loading ? 'busy' : ''}"></span>
+      <span class="who">${cloud.loading ? 'Sincronizando…' : cloud.status === 'error' ? 'Sin conexión con la nube' : 'Nube conectada'} · ${esc(cloud.session.email)}</span>
+      <button type="button" id="cloudSync" title="Volver a cargar los racks de la nube">Actualizar</button>
+      <button type="button" id="cloudOut">Salir</button>
+    </div>
+    ${cloud.error ? `<p class="cloud-note err">${esc(cloud.error)}</p>` : ''}
+    ${pending && cloud.status === 'ok' ? `<button type="button" id="cloudMigrate" class="cloud-migrate">Subir ${pending} rack(s) guardados en este navegador</button>` : ''}`;
+}
+document.addEventListener('submit', async ev => {
+  if (ev.target.id !== 'cloudLogin') return;
+  ev.preventDefault();
+  const email = document.getElementById('cloudEmail').value.trim(), pass = document.getElementById('cloudPass').value;
+  const btn = ev.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Entrando…';
+  try { writeSession(sessionFrom(await authCall('token?grant_type=password', { email, password: pass }))); cloud.error = ''; await cloudRefresh(); }
+  catch (e) { cloud.error = e.status === 400 ? 'Correo o contraseña incorrectos.' : `No se pudo entrar: ${e.message}`; renderCloud(); }
+});
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('#cloudSync,#cloudOut,#cloudMigrate');
+  if (!t) return;
+  if (t.id === 'cloudSync') return cloudRefresh();
+  if (t.id === 'cloudOut') {
+    try { await authCall('logout', {}, cloud.session?.access_token); } catch (e) { /* ya no importa */ }
+    writeSession(null); SAVED = []; cloud.status = 'login'; renderCloud(); renderSaved();
+    return;
+  }
+  const pend = localSaved().filter(e => !SAVED.some(x => x.key === e.key));
+  t.disabled = true; t.textContent = 'Subiendo…';
+  if (await putSaved(pend)) {
+    // ya están en la nube: se guardan aparte en este navegador (por si acaso) y deja de ofrecerse subirlos
+    try { localStorage.setItem(SAVED_KEY + '.subidos', localStorage.getItem(SAVED_KEY) || '[]'); localStorage.removeItem(SAVED_KEY); } catch (e) { /* sin almacenamiento */ }
+    flash(`${pend.length} rack(s) subidos a la nube.`);
+  }
+  renderCloud(); renderSaved();
+});
+window.addEventListener('focus', () => cloudRefresh(true));
 const norm = v => String(v ?? '').trim();
 const rackKey = m => [m.pasillo, m.lado, m.metro].map(v => norm(v).toUpperCase()).join('|');
 const ladoName = l => norm(l).toUpperCase() === 'CABECERA' ? 'Cabecera' : `Lado ${norm(l)}`;
@@ -2161,7 +2333,7 @@ function renderSaved() {
 function renderBrowser(list) {
   list = list || loadSaved();
   const cur = rackKey(S.meta);
-  document.getElementById('savedCount').textContent = list.length ? `${list.length} guardado${list.length === 1 ? '' : 's'}` : 'ninguno guardado';
+  document.getElementById('savedCount').textContent = cloudOn() && !cloud.session ? 'inicia sesión' : list.length ? `${list.length} guardado${list.length === 1 ? '' : 's'}` : 'ninguno guardado';
 
   // buscador rápido: "18 1 4", "p18 l1 m4", "18-1-4"... cada número va a pasillo, lado y metro en ese orden
   const q = norm(document.getElementById('qSearch').value);
@@ -2224,20 +2396,20 @@ function pick(key) {
 }
 
 document.getElementById('btnSave').onclick = () => {
+  if (cloudOn() && !cloud.session) { flash('Inicia sesión para guardar en la nube.', true); return; }
   const m = S.meta;
   if (!(norm(m.pasillo) && norm(m.lado) && norm(m.metro))) return;
-  const list = loadSaved();
   const key = rackKey(m);
   const entry = {
     key, pasillo: norm(m.pasillo), lado: norm(m.lado), metro: norm(m.metro), savedAt: Date.now(),
     state: JSON.parse(JSON.stringify({ N: S.N, meta: S.meta, opts: S.opts, items: S.items })),
   };
-  const i = list.findIndex(e => e.key === key);
-  if (i >= 0) list[i] = entry; else list.push(entry);
-  if (storeSaved(list)) {
-    Object.assign(browse, { pasillo: entry.pasillo, lado: entry.lado, key });
-    flash(`${rackName(m)} guardado.`); render();
-  }
+  const btn = document.getElementById('btnSave');
+  btn.disabled = true;
+  putSaved([entry]).then(ok => {
+    if (ok) { Object.assign(browse, { pasillo: entry.pasillo, lado: entry.lado, key }); thumbCache.delete(key); flash(`${rackName(m)} guardado${cloudOn() ? ' en la nube' : ''}.`); }
+    render();
+  });
 };
 
 function openSaved(key) {
@@ -2270,10 +2442,10 @@ document.getElementById('searchSec').addEventListener('click', ev => {
     return;
   }
   delArmed = null; clearTimeout(delTimer);
-  storeSaved(loadSaved().filter(x => x.key !== key));
-  browse.key = null;
-  flash('Rack guardado borrado.');
-  renderSaved();
+  dropSaved(key).then(ok => {
+    if (ok) { browse.key = null; flash('Rack guardado borrado.'); }
+    renderSaved();
+  });
 });
 document.getElementById('qSearch').addEventListener('input', () => renderBrowser());
 
@@ -2313,12 +2485,8 @@ document.getElementById('fileBackup').addEventListener('change', async ev => {
     const data = JSON.parse(await file.text());
     const incoming = (Array.isArray(data) ? data : data.racks || []).filter(e => e && e.key && e.state && Array.isArray(e.state.items));
     if (!incoming.length) { flash('El archivo no tiene racks guardados.', true); return; }
-    const list = loadSaved();
-    for (const e of incoming) {
-      const i = list.findIndex(x => x.key === e.key);
-      if (i >= 0) list[i] = e; else list.push(e);
-    }
-    if (storeSaved(list)) { flash(`${incoming.length} rack(s) cargado(s) del respaldo.`); renderSaved(); }
+    if (cloudOn() && !cloud.session) { flash('Inicia sesión para subir el respaldo a la nube.', true); return; }
+    if (await putSaved(incoming)) { thumbCache.clear(); flash(`${incoming.length} rack(s) cargado(s) del respaldo.`); renderSaved(); }
   } catch (err) {
     flash('No se pudo leer el respaldo. Debe ser el archivo .json que descargó esta app.', true);
   }
@@ -2328,6 +2496,10 @@ document.getElementById('fileBackup').addEventListener('change', async ev => {
 buildPalette();
 syncInputs();
 render(true);
+cloud.session = cloudOn() ? readSession() : null;
+cloud.status = cloud.session ? 'ok' : 'login';
+renderCloud();
+cloudRefresh(true);
 </script>
 </body>
 </html>
