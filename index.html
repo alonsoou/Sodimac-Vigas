@@ -781,7 +781,7 @@ function buildSVG(W, H, interactive) {
   const plinthTop = g.floorY - u * 1.75;                 // góndola: zócalo de lado a lado con patas niveladoras
   const upBot = gond ? plinthTop : g.floorY;
   for (const x of [g.upL, g.upR]) {
-    out.push(`<rect x="${x}" y="${f(upTop)}" width="${g.upW}" height="${f(upBot - upTop)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="1"/>`);
+    out.push(`<rect x="${x}" y="${f(upTop)}" width="${g.upW}" height="${f(upBot - upTop)}" fill="${upCol().up}" stroke="${upCol().upStroke}" stroke-width="1"/>`);
     // cara frontal: rack con aristas y dos filas de gotas; góndola con dos filas de ranuras rectangulares
     const cols = holeCols(g, x);
     if (!gond) {
@@ -793,7 +793,7 @@ function buildSVG(W, H, interactive) {
       const top = g.slotTop(p);
       for (const cx of cols) drops += holePath(cx, top, u);
     }
-    out.push(`<path d="${drops}" fill="${rc().hole}"/>`);
+    out.push(`<path d="${drops}" fill="${upCol().hole}"/>`);
     if (!gond) out.push(`<rect x="${x - 10}" y="${f(g.floorY - 4)}" width="${g.upW + 20}" height="5" fill="${rc().foot}"/>`);
   }
   if (gond) {
@@ -822,10 +822,10 @@ function buildSVG(W, H, interactive) {
   // Góndola de 2.50 m: soporte central con ranuras rectangulares
   if (isGondola() && !oneCol()) {
     const mid = (g.innerL + g.innerR) / 2, pw = g.upW;
-    out.push(`<rect x="${f(mid - pw / 2)}" y="${f(upTop)}" width="${f(pw)}" height="${f(plinthTop - upTop)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="1"/>`);
+    out.push(`<rect x="${f(mid - pw / 2)}" y="${f(upTop)}" width="${f(pw)}" height="${f(plinthTop - upTop)}" fill="${GOND.up}" stroke="${GOND.upStroke}" stroke-width="1"/>`);
     let d = '';
-    for (let p = 1; p <= N; p++) d += holePath(mid, g.slotTop(p), u);
-    out.push(`<path d="${d}" fill="${rc().hole}"/>`);
+    for (let p = 1; p <= N; p++) for (const cx of [mid - pw * 0.2, mid + pw * 0.2]) d += holePath(cx, g.slotTop(p), u);
+    out.push(`<path d="${d}" fill="${GOND.hole}"/>`);
   }
   // Frentes: detrás de cualquier aditamento
   for (const it of items.filter(i => i.kind === 'board')) out.push(rangeSVG(it, g, interactive));
@@ -857,9 +857,13 @@ const isGondola = () => S.opts.rackType === 'gondola';
 function holePath(cx, top, u) {
   const { hw, hh } = dropDims(u);
   if (!isGondola()) return dropPath(cx, top + u * 0.06, hw, hh);
-  const { w, h, y } = slotRect(top, u);
-  return `M${f(cx - w / 2)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}Z`;
+  // góndola: hoyitos rectangulares como los "Pilares de góndola", dos por ranura
+  const w = 3.2, h = Math.max(1.6, u * 0.3);
+  return [0.1, 0.6].map(k => `M${f(cx - w / 2)} ${f(top + u * k)}h${w}v${f(h)}h${-w}Z`).join('');
 }
+// colores del parante: la góndola usa los de los pilares (gris claro con hoyitos oscuros)
+const GOND = { up: '#a9adb3', upStroke: '#6b717a', hole: '#4a4e54' };
+const upCol = () => isGondola() ? GOND : rc();
 function slotRect(top, u) { return { w: 2.8, h: Math.max(2.2, u * 0.6), y: top + u * 0.12 }; }
 // las dos filas verticales de perforaciones de un parante; la "interior" es la que mira al hueco del rack
 // dos filas por parante, en el rack (gotas) y en la góndola (ranuras)
