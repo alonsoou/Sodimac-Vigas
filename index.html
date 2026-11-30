@@ -276,6 +276,8 @@
   .msg { font-size: 12px; margin-top: 6px; min-height: 1em; }
   .msg.ok { color: var(--ok); }
   .msg.err { color: var(--danger); }
+  .largo-presets { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .largo-presets .seg button { padding: 3px 12px; font-size: 12px; }
   .rack-code { margin: 6px 0 10px; font-size: 12px; color: var(--muted); }
   .rack-code b { color: var(--ink); font-variant-numeric: tabular-nums; }
   kbd {
@@ -352,6 +354,7 @@
           <input data-meta="largo" type="number" min="30" max="400" step="1" inputmode="numeric" title="Ancho en cm (libre: 122, 250 u otro)">
         </label>
       </div>
+      <div class="largo-presets"><span>Largo:</span><div class="seg" id="largoSeg"><button type="button" data-largo="122">1.22 m</button><button type="button" data-largo="250">2.50 m</button></div><span>u otro</span></div>
       <p class="rack-code" id="rackCode"></p>
       <div class="fields">
         <label>Perforaciones <input id="inpN" type="number" min="10" max="120" step="1"></label>
@@ -1914,7 +1917,18 @@ function syncInputs() {
   syncWidthLock();
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
 }
-function syncWidthLock() {}   // el largo es libre, también en góndola
+// el largo es libre (también en góndola); 1.22 m y 2.50 m son los predeterminados
+function syncWidthLock() {
+  document.querySelectorAll('#largoSeg [data-largo]').forEach(b => b.classList.toggle('on', String(+S.meta.largo) === b.dataset.largo));
+}
+document.querySelectorAll('#largoSeg [data-largo]').forEach(b => b.addEventListener('click', () => {
+  const before = snapshot();
+  S.meta.largo = b.dataset.largo;
+  S.meta.rack = rackCodeOf(S.meta);
+  for (const it of S.items) if (isFondo(it.kind)) it.cols = fondoColsFor();
+  if (before !== snapshot()) pushHistory(before);
+  syncInputs(); save(); render(true);
+}));
 function bindInput(el, apply) {
   el.addEventListener('focus', () => { inputBefore = snapshot(); });
   el.addEventListener('input', () => { apply(el); save(); render(); });
