@@ -187,6 +187,9 @@
   .cloud-ok .dot.bad { background: var(--danger); }
   .cloud-ok .dot.busy { background: #f2b600; }
   .cloud-migrate { width: 100%; margin-top: 8px; font-size: 12px; }
+  .lock-note { margin: -4px 0 8px; font-size: 12px; color: #b26a00; font-weight: 700; }
+  .icon-btn.locked { color: #b26a00; border-color: #b26a00; }
+  .mt.range { background-image: linear-gradient(135deg, transparent 70%, rgba(31,63,168,.35) 70%); }
   .size-spec { margin: -4px 0 10px; font-size: 12px; color: var(--muted); }
   .size-spec b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .icon-btn { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
@@ -475,6 +478,7 @@
         <label>Pasillo<span class="stepper"><button type="button" data-mstep="-1" data-for="pasillo" aria-label="Menos">−</button><input data-meta="pasillo" inputmode="numeric"><button type="button" data-mstep="1" data-for="pasillo" aria-label="Más">+</button></span></label>
         <div class="lado-field">Lado<div class="seg seg-full" id="ladoSeg"><button type="button" data-lado="1">1</button><button type="button" data-lado="2">2</button><button type="button" data-lado="Cabecera">Cabecera</button></div></div>
         <label>Metro<span class="stepper"><button type="button" data-mstep="-1" data-for="metro" aria-label="Menos">−</button><input data-meta="metro" inputmode="numeric"><button type="button" data-mstep="1" data-for="metro" aria-label="Más">+</button></span></label>
+        <label title="Para racks iguales en varios metros seguidos (ej. del 1 al 4). Déjalo vacío para un solo metro.">Hasta metro<span class="stepper"><button type="button" data-mstep="-1" data-for="metroHasta" aria-label="Menos">−</button><input data-meta="metroHasta" inputmode="numeric" placeholder="—"><button type="button" data-mstep="1" data-for="metroHasta" aria-label="Más">+</button></span></label>
         <label>Bays<span class="stepper"><button type="button" data-mstep="-1" data-for="bays" aria-label="Menos">−</button><input data-meta="bays" inputmode="numeric"><button type="button" data-mstep="1" data-for="bays" aria-label="Más">+</button></span></label>
       </div>
       <p class="hint" id="saveHint" style="margin-top:8px"></p>
@@ -506,11 +510,11 @@ const TYPE_ORDER = ['inicio', 'v7', 'v10', 'termino'];
 const KINDS = {
   panel:  { name: 'Panel',               sub: 'panel de fondo',         h: 12, defaults: {} },
   basket: { name: 'Charola con rejilla', sub: 'canasto apilable',      h: 4,  defaults: { count: 2, separator: true },
-            palName: 'Charola', palSub: 'con rejilla, lisa o con divisores' },
+            palName: 'Charola', palSub: 'lisa o con rejilla' },
   cart:   { name: 'Carrito con ruedas',  sub: 'carro móvil',           h: 7,  defaults: { count: 2 } },
   fondop: { name: 'Fondo perforado',     sub: 'paneles de 120 x 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
   fondo:  { name: 'Fondo',               sub: 'paneles de 120 x 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
-  bandeja:{ name: 'Charola',             sub: 'lisa, con rejilla o con divisores', h: 3, fixedH: true, defaults: { side: 'L', tray: 'lisa' }, sided: true },
+  bandeja:{ name: 'Charola',             sub: 'lisa o con rejilla', h: 3, fixedH: true, defaults: { side: 'L', tray: 'lisa' }, sided: true },
   barra:  { name: 'Gancheras de precios', sub: 'barra con gancheras y etiquetero', h: 3, defaults: { side: 'L', hooks: 8 }, sided: true },
   barraad:{ name: 'Barra adelantada',    sub: 'barra sola, sin gancheras',  h: 2, defaults: { side: 'L' }, sided: true },
   board:  { name: 'Frente',              sub: 'va detrás de los aditamentos', h: 24, defaults: { color: '#1f5f8b', l: 0, r: 100 }, wide: true },
@@ -522,7 +526,7 @@ const KINDS = {
 };
 const KIND_ORDER = ['panel', 'wbasket', 'cart', 'board', 'fondo', 'fondop', 'bandeja', 'barra', 'barraad'];
 const SIDES = { L: 'Izquierda', R: 'Derecha', B: 'Ambas' };
-const TRAYS = { lisa: 'Lisa', rejilla: 'Rejilla', divisores: 'Divisores' };
+const TRAYS = { lisa: 'Lisa', rejilla: 'Rejilla' };
 const CM_PER_SLOT = 7.5;            // paso entre perforaciones (aprox.)
 const FONDO_SLOTS = 4;              // un panel de fondo mide 30 cm = 4 perforaciones
 const COLOR_PRESETS = [
@@ -534,7 +538,7 @@ const maxTop = () => S.N;  // ninguna pieza sale del rack
 const STORE_KEY = 'editorVigas.v1';
 
 // Medida del rack: Fondo / Alto / Largo en cm (profundidad x altura x ancho)
-const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/365/122' };
+const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', metroHasta: '', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/365/122' };
 const rackCodeOf = m => `${m.fondo}/${m.alto}/${m.largo}`;
 // Alto según perforaciones: cada gota del rack mide 7.62 cm (3 pulgadas). 48 gotas = 365 cm.
 // En la góndola cada número es un hoyito de la cremallera, cada 2.5 cm (un fondo de 30 cm = 12 hoyitos),
@@ -592,7 +596,7 @@ let undoStack = [], redoStack = [];
 // Ajusta dibujos guardados con reglas anteriores (frente fuera del rack, traseras de otro tipo)
 function normalizeItem(it, N) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));   // se usa antes de declarar el clamp global
-  if (it.kind === 'bandeja') { it.top = clamp(it.top, 3, N); it.bottom = it.top - 2; }   // los brazos ocupan 3 ranuras
+  if (it.kind === 'bandeja') { it.top = clamp(it.top, 3, N); it.bottom = it.top - 2; if (!TRAYS[it.tray]) it.tray = 'lisa'; }   // ya no hay charola con divisores   // los brazos ocupan 3 ranuras
   if (it.kind === 'board') {
     it.top = clamp(it.top, 1, N); it.bottom = clamp(it.bottom, 1, it.top);
     it.l = clamp(it.l ?? 0, 0, 90); it.r = clamp(it.r ?? 100, it.l + 10, 100);
@@ -867,6 +871,8 @@ function buildSVG(W, H, interactive) {
     for (const it of items.filter(i => i.kind === k)) out.push(rangeSVG(it, g, interactive));
   }
 
+  // candado sobre las piezas bloqueadas (solo en pantalla)
+  if (interactive) for (const it of S.items) if (it.locked) out.push(lockBadge(it, g));
   if (interactive) out.push(selectionOverlay(g));
 
   // Tabla inferior
@@ -1148,15 +1154,27 @@ function selectionOverlay(g) {
 // Iconos pequeños junto a la pieza seleccionada: duplicar y eliminar
 const ICON_COPY = 'M-3.5 -1.5h5v6h-5z M-1.5 -4.5h5v6';
 const ICON_TRASH = 'M-4 -3h8 M-2.5 -3v-1.5h5v1.5 M-3 -3l0.6 7.5h4.8l0.6 -7.5 M-1 -1v4 M1 -1v4';
+const ICON_LOCK = 'M-3.5 -0.5h7v5h-7z M-2 -0.5v-2a2 2 0 0 1 4 0v2';
+const ICON_UNLOCK = 'M-3.5 -0.5h7v5h-7z M-2 -0.5v-2a2 2 0 0 1 4 0';
+function lockBadge(it, g) {
+  let x, y;
+  if (it.kind === 'beam') { const h = (TYPES[it.type].cm / 7) * 0.92 * g.u; x = g.innerL + 8; y = g.slotTop(it.pos - 1) + g.u / 2 - h / 2 + h / 2; }
+  else { const b = rangeBox(it, g); x = b.x1 + 9; y = b.y1 + 9; }
+  return `<g pointer-events="none"><circle cx="${f(x)}" cy="${f(y)}" r="7" fill="#ffffff" stroke="#b26a00" stroke-width="1.2"/>`
+    + `<path d="${ICON_LOCK}" transform="translate(${f(x)} ${f(y)}) scale(0.95)" fill="none" stroke="#b26a00" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+}
 function itemTools(g, xRight, yTop, yBot) {
   const r0 = 11, gap = 6;
   let cy = yTop - r0 - 6;
   if (cy < r0 + 2) cy = yBot + r0 + 6;
-  const cxDel = Math.min(g.W - r0 - 2, xRight - r0 - 30), cxDup = cxDel - 2 * r0 - gap;
+  const cxDel = Math.min(g.W - r0 - 2, xRight - r0 - 30), cxLock = cxDel - 2 * r0 - gap, cxDup = cxLock - 2 * r0 - gap;
+  const it = sel != null ? byId(sel) : null, locked = !!(it && it.locked);
   const btn = (cx, tool, path, color, title) => `<g data-tool="${tool}" style="cursor:pointer"><title>${title}</title>`
     + `<circle cx="${f(cx)}" cy="${f(cy)}" r="${r0}" fill="#ffffff" stroke="${color}" stroke-width="1.6"/>`
     + `<path d="${path}" transform="translate(${f(cx)} ${f(cy)}) scale(1.35)" fill="none" stroke="${color}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-  return btn(cxDup, 'dup', ICON_COPY, '#1f3fa8', 'Duplicar') + btn(cxDel, 'del', ICON_TRASH, '#c62828', 'Eliminar');
+  return btn(cxDup, 'dup', ICON_COPY, '#1f3fa8', 'Duplicar')
+    + btn(cxLock, 'lock', locked ? ICON_LOCK : ICON_UNLOCK, locked ? '#b26a00' : '#4a4e54', locked ? 'Desbloquear' : 'Bloquear')
+    + (locked ? '' : btn(cxDel, 'del', ICON_TRASH, '#c62828', 'Eliminar'));
 }
 
 function duplicateItem(it) {
@@ -1552,7 +1570,7 @@ function panelSVG(it, g, interactive) {
 
 function tableSVG(g, P) {
   const x = 20, w = g.W - 40, y = g.tableY, hh = 30, vh = g.tableH - hh;
-  const cols = [['Pasillo', S.meta.pasillo, 0.15], ['Lado', S.meta.lado, 0.15], ['Metro', S.meta.metro, 0.27], ['Cantidad de Bays', S.meta.bays, 0.43]];
+  const cols = [['Pasillo', S.meta.pasillo, 0.15], ['Lado', S.meta.lado, 0.15], ['Metro', metroText(S.meta), 0.27], ['Cantidad de Bays', S.meta.bays, 0.43]];
   const p = [`<rect x="${x}" y="${f(y)}" width="${w}" height="${g.tableH}" fill="${P.tFill}" stroke="${P.tLine}" stroke-width="1.6"/>`,
     `<line x1="${x}" y1="${f(y + hh)}" x2="${x + w}" y2="${f(y + hh)}" stroke="${P.tLine}" stroke-width="1.2"/>`];
   let cx = x;
@@ -1685,6 +1703,7 @@ svg.addEventListener('pointerdown', e => {
     const it = sel != null ? byId(sel) : null;
     if (it && tool.dataset.tool === 'dup') duplicateItem(it);
     if (it && tool.dataset.tool === 'del') removeItem(it.id);
+    if (it && tool.dataset.tool === 'lock') toggleLock(it);
     return;
   }
   const g = e.target.closest('[data-id]');
@@ -1693,6 +1712,7 @@ svg.addEventListener('pointerdown', e => {
   const id = +g.dataset.id;
   const it = byId(id);
   if (!it) return;
+  if (it.locked) { sel = id; render(true); showTip('Pieza bloqueada', true); setTimeout(() => showTip(''), 1200); return; }   // se puede seleccionar, no mover
   const hEl = e.target.closest('[data-handle]');
   const handle = it.kind !== 'beam' && hEl ? hEl.dataset.handle : 'move';
   if (KINDS[it.kind] && KINDS[it.kind].wide) { it.l = it.l ?? 0; it.r = it.r ?? 100; }
@@ -1847,6 +1867,7 @@ window.addEventListener('keydown', e => {
 });
 
 function moveBy(it, d) {
+  if (lockedMsg(it)) return;
   const before = snapshot();
   if (it.kind === 'beam') {
     const pos = clamp(it.pos + d, posMin(it.type), posMax(it.type));
@@ -1863,7 +1884,7 @@ function moveBy(it, d) {
   pushHistory(before); save(); render();
 }
 function moveX(it, d) {
-  if (!KINDS[it.kind] || !KINDS[it.kind].wide) return;
+  if (!KINDS[it.kind] || !KINDS[it.kind].wide || lockedMsg(it)) return;
   const l0 = it.l ?? 0, w = (it.r ?? 100) - l0;
   const l = clamp(l0 + d, X_MIN, X_MAX - w);
   if (l === l0) return;
@@ -1871,7 +1892,15 @@ function moveX(it, d) {
   it.l = l; it.r = l + w;
   pushHistory(before); save(); render();
 }
+function lockedMsg(it) { if (it && it.locked) { flash('Pieza bloqueada. Desbloquéala con el candado para moverla o eliminarla.', true); return true; } return false; }
+function toggleLock(it) {
+  const before = snapshot();
+  if (it.locked) delete it.locked; else it.locked = true;
+  pushHistory(before); save(); render(true);
+  flash(it.locked ? 'Pieza bloqueada.' : 'Pieza desbloqueada.');
+}
 function removeItem(id) {
+  if (lockedMsg(byId(id))) return;
   const before = snapshot();
   S.items = S.items.filter(i => i.id !== id);
   if (sel === id) sel = null;
@@ -1881,11 +1910,21 @@ function removeItem(id) {
 /* ---------- Panel de propiedades ---------- */
 const propsEl = document.getElementById('props');
 let propsKey = null;
-const SEL_ICONS = `<button type="button" class="icon-btn" data-act="dup" title="Duplicar" aria-label="Duplicar"><svg viewBox="-6 -6 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON_COPY}"/></svg></button>`
-  + `<button type="button" class="icon-btn del" data-act="del" title="Eliminar" aria-label="Eliminar"><svg viewBox="-6 -6 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON_TRASH}"/></svg></button>`;
+const iconBtn = (act, path, title, cls = '') => `<button type="button" class="icon-btn ${cls}" data-act="${act}" title="${title}" aria-label="${title}"><svg viewBox="-6 -6 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`;
+const selIcons = it => iconBtn('dup', ICON_COPY, 'Duplicar')
+  + iconBtn('lock', it.locked ? ICON_LOCK : ICON_UNLOCK, it.locked ? 'Desbloquear' : 'Bloquear', it.locked ? 'locked' : '')
+  + (it.locked ? '' : iconBtn('del', ICON_TRASH, 'Eliminar', 'del'));
 function renderProps(force) {
+  renderPropsInner(force);
   const it = sel != null ? byId(sel) : null;
-  const key = it ? `${it.id}:${it.kind}:${it.type || ''}` : 'none';
+  if (it && it.locked) {
+    propsEl.querySelectorAll('input, select, button').forEach(el => { if (!el.matches('[data-act="lock"], [data-act="dup"]')) el.disabled = true; });
+    if (!propsEl.querySelector('.lock-note')) propsEl.querySelector('.sel-title')?.insertAdjacentHTML('afterend', '<p class="lock-note">🔒 Bloqueada</p>');
+  }
+}
+function renderPropsInner(force) {
+  const it = sel != null ? byId(sel) : null;
+  const key = it ? `${it.id}:${it.kind}:${it.type || ''}:${it.locked ? 1 : 0}` : 'none';
   if (!force && key === propsKey) {
     // solo sincronizar valores sin destruir el foco
     propsEl.querySelectorAll('[data-prop]').forEach(inp => {
@@ -1904,7 +1943,7 @@ function renderProps(force) {
   if (it.kind === 'beam') {
     const t = TYPES[it.type];
     propsEl.innerHTML = `
-      <p class="sel-title"><span>${esc(beamName(it))}</span>${SEL_ICONS}</p>
+      <p class="sel-title"><span>${esc(beamName(it))}</span>${selIcons(it)}</p>
       <div class="fields">
         <label class="full">Tipo
           ${it.type === 'termino' || it.type === 'inicio'
@@ -1957,7 +1996,7 @@ function renderProps(force) {
         <label>Color <input data-prop="color" type="color" value="${esc(it.color)}" style="height:34px;padding:2px"></label>
         <div class="swatches">${COLOR_PRESETS.map(([c, n]) => `<button type="button" data-color="${c}" title="${n}" aria-label="${n}" class="${(it.color || '').toLowerCase() === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>`;
     propsEl.innerHTML = `
-      <p class="sel-title"><span>${esc(K.name)}</span>${SEL_ICONS}</p>
+      <p class="sel-title"><span>${esc(K.name)}</span>${selIcons(it)}</p>
       ${lastGeo ? (() => { const z = sizeOf(it, lastGeo); return `<p class="size-spec">Mide <b>${z.w} × ${z.h} cm</b> (ancho × alto)</p>`; })() : ''}
       <div class="fields">
         <label>Arriba (perf.) <input data-prop="top" type="number" min="1" max="${maxTop(it.kind)}" step="1" value="${it.top}"></label>
@@ -2084,6 +2123,7 @@ propsEl.addEventListener('click', e => {
   if (!act || !it) return;
   if (act === 'left') moveX(it, -5);
   if (act === 'right') moveX(it, 5);
+  if (act === 'lock') { toggleLock(it); return; }
   if (act === 'del') removeItem(it.id);
   if (act === 'dup') duplicateItem(it);
   if (act === 'up') moveBy(it, 1);
@@ -2234,7 +2274,7 @@ async function renderCanvas(box) {
 function baseName() {
   const m = S.meta;
   const clean = s => String(s || '').trim().replace(/[^\w-]+/g, '_');
-  return `Rack_P${clean(m.pasillo)}_L${clean(m.lado)}_M${clean(m.metro)}`;
+  return `Rack_P${clean(m.pasillo)}_L${clean(m.lado)}_M${clean(metroStr(m))}`;
 }
 function download(blob, name) {
   const a = document.createElement('a');
@@ -2498,9 +2538,25 @@ document.addEventListener('click', async ev => {
 });
 window.addEventListener('focus', () => cloudRefresh(true));
 const norm = v => String(v ?? '').trim();
-const rackKey = m => [m.pasillo, m.lado, m.metro].map(v => norm(v).toUpperCase()).join('|');
+// Racks iguales en varios metros seguidos: "Metro del 1 al 4" se guarda como un solo rack con metro "1-4"
+function metroRange(m) {
+  let a = parseInt(m.metro, 10), b = parseInt(m.metroHasta, 10);
+  if (isNaN(b)) { const r = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(String(m.metro ?? '')); if (r) { a = +r[1]; b = +r[2]; } }
+  return !isNaN(a) && !isNaN(b) && b > a ? [a, b] : null;
+}
+const metroStr = m => { const r = metroRange(m); return r ? `${r[0]}-${r[1]}` : norm(m.metro); };
+const metroText = m => { const r = metroRange(m); return r ? `${r[0]} al ${r[1]}` : norm(m.metro); };
+const metroCovers = (e, n) => { const r = metroRange(e); return r ? n >= r[0] && n <= r[1] : parseInt(e.metro, 10) === n; };
+const rackKey = m => [m.pasillo, m.lado, metroStr(m)].map(v => norm(v).toUpperCase()).join('|');
 const ladoName = l => norm(l).toUpperCase() === 'CABECERA' ? 'Cabecera' : `Lado ${norm(l)}`;
-const rackName = m => `Pasillo ${norm(m.pasillo)} · ${ladoName(m.lado)} · Metro ${norm(m.metro)}`;
+const rackName = m => `Pasillo ${norm(m.pasillo)} · ${ladoName(m.lado)} · Metro ${metroText(m)}`;
+// racks guardados del mismo pasillo y lado que comparten algún metro con este (se reemplazan al guardar)
+function overlapping(m, list) {
+  const r = metroRange(m) || [parseInt(m.metro, 10), parseInt(m.metro, 10)], key = rackKey(m);
+  if (isNaN(r[0])) return [];
+  return list.filter(e => e.key !== key && norm(e.pasillo).toUpperCase() === norm(m.pasillo).toUpperCase() && norm(e.lado).toUpperCase() === norm(m.lado).toUpperCase()
+    && (() => { const q = metroRange(e) || [parseInt(e.metro, 10), parseInt(e.metro, 10)]; return !isNaN(q[0]) && q[0] <= r[1] && r[0] <= q[1]; })());
+}
 const natural = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
 function fmtDate(t) {
   try { return new Date(t).toLocaleDateString('es', { day: '2-digit', month: 'short' }); } catch (e) { return ''; }
@@ -2538,6 +2594,8 @@ function renderSaved() {
   document.getElementById('saveHint').textContent = !complete
     ? 'Escribe pasillo, lado y metro para poder guardarlo.'
     : exists ? `${rackName(m)} ya está guardado. Al guardar se reemplaza.` : `Se guardará como ${rackName(m)}.`;
+  const ov = complete ? overlapping(m, list) : [];
+  if (ov.length) document.getElementById('saveHint').textContent += ` Reemplaza a: ${ov.map(e => 'metro ' + metroText(e)).join(', ')}.`;
   renderBrowser(list);
 }
 
@@ -2552,10 +2610,10 @@ function renderBrowser(list) {
   if (q) {
     const tok = q.toUpperCase().replace(/CABECERA|CAB/g, ' CABECERA ').replace(/(^|\s)[PLM](?=\d)/g, ' ').split(/[\s,\-\/·]+/).filter(Boolean)
       .map((t, i) => (i === 1 && t.startsWith('C')) ? 'CABECERA' : t);
-    const hits = list.filter(e => [e.pasillo, e.lado, e.metro].every((v, i) => !tok[i] || norm(v).toUpperCase() === tok[i]))
+    const hits = list.filter(e => [e.pasillo, e.lado, e.metro].every((v, i) => !tok[i] || norm(v).toUpperCase() === tok[i] || (i === 2 && /^\d+$/.test(tok[2]) && metroCovers(e, +tok[2]))))
       .sort((a, b) => natural(a.pasillo, b.pasillo) || natural(a.lado, b.lado) || natural(a.metro, b.metro));
     qr.innerHTML = hits.length
-      ? hits.slice(0, 6).map(e => `<button type="button" class="qcard" data-pick="${esc(e.key)}"><span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>P${esc(e.pasillo)} · ${norm(e.lado).toUpperCase() === 'CABECERA' ? 'Cab.' : 'L' + esc(e.lado)} · M${esc(e.metro)}</button>`).join('')
+      ? hits.slice(0, 6).map(e => `<button type="button" class="qcard" data-pick="${esc(e.key)}"><span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>P${esc(e.pasillo)} · ${norm(e.lado).toUpperCase() === 'CABECERA' ? 'Cab.' : 'L' + esc(e.lado)} · M${esc(metroStr(e))}</button>`).join('')
         + (hits.length > 6 ? `<p class="hint" style="grid-column:1/-1;margin:0">y ${hits.length - 6} más. Escribe lado y metro para afinar.</p>` : '')
       : `<p class="hint" style="grid-column:1/-1;margin:0">No hay racks guardados con esos datos.</p>`;
   } else qr.innerHTML = '';
@@ -2572,18 +2630,19 @@ function renderBrowser(list) {
   document.getElementById('sideTabs').innerHTML = browse.pasillo
     ? sides.map(l => `<button type="button" class="${l === browse.lado ? 'on' : ''}" data-side-tab="${esc(l)}">${esc(ladoName(l))}</button>`).join('') : '';
   const here = inAisle.filter(e => e.lado === browse.lado);
-  const nums = here.map(e => parseInt(e.metro, 10)).filter(n => !isNaN(n));
-  const byMetro = new Map(here.map(e => [norm(e.metro), e]));
+  const nums = here.flatMap(e => { const r = metroRange(e); return r ? [r[1]] : [parseInt(e.metro, 10)]; }).filter(n => !isNaN(n));
+  const byMetro = new Map();
+  for (const e of here) { const r = metroRange(e); if (r) for (let n = r[0]; n <= r[1]; n++) byMetro.set(String(n), e); else byMetro.set(norm(e.metro), e); }
   let tiles = [];
   if (browse.pasillo && here.length) {
     const max = nums.length ? Math.max(...nums) : 0;
     for (let n = 1; n <= max; n++) tiles.push(String(n));
-    for (const e of here) if (!tiles.includes(norm(e.metro))) tiles.push(norm(e.metro));   // metros no numéricos
+    for (const e of here) if (!metroRange(e) && !tiles.includes(norm(e.metro))) tiles.push(norm(e.metro));   // metros no numéricos
   }
   document.getElementById('metroGrid').innerHTML = tiles.map(t => {
     const e = byMetro.get(t);
     if (!e) return `<button type="button" class="mt empty" disabled title="Metro ${esc(t)} sin guardar">${esc(t)}</button>`;
-    return `<button type="button" class="mt saved${e.key === cur ? ' current' : ''}${e.key === browse.key ? ' on' : ''}" data-pick="${esc(e.key)}" title="Metro ${esc(t)}">${esc(t)}</button>`;
+    return `<button type="button" class="mt saved${metroRange(e) ? ' range' : ''}${e.key === cur ? ' current' : ''}${e.key === browse.key ? ' on' : ''}" data-pick="${esc(e.key)}" title="Metro ${esc(metroText(e))}">${esc(t)}</button>`;
   }).join('');
 
   // tarjeta del rack elegido
@@ -2592,7 +2651,7 @@ function renderBrowser(list) {
   card.hidden = !e;
   if (e) {
     card.innerHTML = `<span class="thumb">${thumbSVG(e.state, e.key + e.savedAt)}</span>
-      <div><h3>Pasillo ${esc(e.pasillo)} · ${esc(ladoName(e.lado))} · Metro ${esc(e.metro)}</h3>
+      <div><h3>${esc(rackName(e))}</h3>
         <div class="meta">${esc((e.state.meta && e.state.meta.bays) ? 'Bays ' + e.state.meta.bays + ' · ' : '')}Guardado ${esc(fmtDate(e.savedAt))}${e.key === cur ? ' · abierto' : ''}</div>
         <div class="row"><button type="button" class="primary" data-open="${esc(e.key)}">Abrir</button><button type="button" class="danger${delArmed === e.key ? ' armed' : ''}" data-del="${esc(e.key)}">${delArmed === e.key ? '¿Borrar?' : 'Borrar'}</button></div>
       </div>`;
@@ -2612,12 +2671,14 @@ document.getElementById('btnSave').onclick = () => {
   if (!(norm(m.pasillo) && norm(m.lado) && norm(m.metro))) return;
   const key = rackKey(m);
   const entry = {
-    key, pasillo: norm(m.pasillo), lado: norm(m.lado), metro: norm(m.metro), savedAt: Date.now(),
+    key, pasillo: norm(m.pasillo), lado: norm(m.lado), metro: metroStr(m), savedAt: Date.now(),
     state: JSON.parse(JSON.stringify({ N: S.N, meta: S.meta, opts: S.opts, items: S.items })),
   };
   const btn = document.getElementById('btnSave');
   btn.disabled = true;
-  putSaved([entry]).then(ok => {
+  const ov = overlapping(m, loadSaved());
+  putSaved([entry]).then(async ok => {
+    if (ok) for (const e of ov) await dropSaved(e.key);
     if (ok) { Object.assign(browse, { pasillo: entry.pasillo, lado: entry.lado, key }); thumbCache.delete(key); flash(`${rackName(m)} guardado${cloudOn() ? ' en la nube' : ''}.`); }
     render();
   });
@@ -2675,7 +2736,13 @@ document.getElementById('saveFields').addEventListener('click', ev => {
   if (!b) return;
   const inp = document.querySelector(`#saveFields input[data-meta="${b.dataset.for}"]`);
   const v = parseInt(inp.value, 10);
-  const next = Math.max(1, (isNaN(v) ? 0 : v) + (+b.dataset.mstep));
+  let next = Math.max(1, (isNaN(v) ? 0 : v) + (+b.dataset.mstep));
+  if (b.dataset.for === 'metroHasta') {
+    // vacío = un solo metro; "+" empieza en el metro siguiente y bajar hasta el metro lo vuelve a vaciar
+    const m0 = parseInt(S.meta.metro, 10) || 1;
+    next = isNaN(v) ? (+b.dataset.mstep > 0 ? m0 + 1 : NaN) : v + (+b.dataset.mstep);
+    next = isNaN(next) || next <= m0 ? '' : next;
+  }
   inputBefore = snapshot();
   inp.value = String(next);
   inp.dispatchEvent(new Event('change', { bubbles: true }));
