@@ -2120,11 +2120,11 @@ document.getElementById('btnCopy').onclick = async () => {
 
 /* ---------- Racks guardados (por pasillo, lado y metro) ---------- */
 // Los racks se guardan en la nube (Supabase): una fila por rack en la tabla "racks".
-// Para conectarla, pon aquí la URL del proyecto y su clave pública "anon" (Project Settings → API).
-// La clave anon es pública por diseño: lo que protege los datos son las reglas (RLS) y el inicio de sesión.
+// Para conectarla, pon aquí la URL del proyecto y su clave pública (Project Settings → API Keys: publishable o anon).
+// Esa clave es pública por diseño: lo que protege los datos son las reglas (RLS) y el inicio de sesión.
 const CLOUD = {
-  url: '',      // ej. 'https://abcdxyz.supabase.co'
-  key: '',      // clave "anon public"
+  url: 'https://tkoqlvuivmrogwbzvilf.supabase.co',
+  key: 'sb_publishable_EIiKt-2_iKmICH_HQiyLhA_xJmGw61I',   // clave pública (publishable)
 };
 const SAVED_KEY = 'editorVigas.saved.v1';       // racks guardados en el navegador (versiones anteriores)
 const SESSION_KEY = 'editorVigas.session.v1';   // sesión iniciada en este navegador
@@ -2176,7 +2176,12 @@ async function rest(method, query, body, extra) {
     body: body == null ? undefined : JSON.stringify(body),
   });
   if (r.status === 401) { writeSession(null); throw Object.assign(new Error('La sesión venció. Vuelve a iniciar sesión.'), { status: 401 }); }
-  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || `Error ${r.status} de la nube`); }
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    if (d.code === '42501') throw new Error('La tabla "racks" no tiene permisos. Corre de nuevo supabase.sql en el SQL Editor de Supabase.');
+    if (d.code === '42P01' || d.code === 'PGRST205') throw new Error('No existe la tabla "racks". Corre supabase.sql en el SQL Editor de Supabase.');
+    throw new Error(d.message || `Error ${r.status} de la nube`);
+  }
   return r;
 }
 // Trae todos los racks (de 1000 en 1000)
