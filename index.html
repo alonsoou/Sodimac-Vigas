@@ -728,9 +728,10 @@ function geometry(W, H, N, withTable, extra) {
   const tableGap = withTable ? 22 : 0;
   const topY = 18;
   const floorY = H - 16 - tableH - tableGap - 12;
-  const T = N + (extra || 0);
+  const gond = S.opts.rackType === 'gondola';
+  const T = N + (extra || 0) + (gond ? 2 : 0);            // la góndola deja 2 ranuras de alto para el zócalo
   const u = (floorY - topY) / T;
-  const upW = S.opts.rackType === 'gondola' ? 16 : 22;   // la góndola tiene el parante más delgado
+  const upW = gond ? 12 : 22;                             // la góndola tiene el parante más delgado
   const innerFull = W - 2 * 52 - 2 * upW;
   const innerW = innerFull * rackWidthFactor();
   const upL = 52 + (innerFull - innerW) / 2, upR = upL + upW + innerW;
@@ -738,8 +739,9 @@ function geometry(W, H, N, withTable, extra) {
   return {
     W, H, N, u, topY, floorY, upW, upL, upR, innerL, innerR, tableH,
     tableY: floorY + 12 + tableGap,
-    slotTop: p => topY + (T - p) * u,
-    vFromY: y => T - (y - topY) / u,
+    // en la góndola las ranuras empiezan arriba del zócalo (2 ranuras de alto libres abajo)
+    slotTop: p => topY + (N + (extra || 0) - p) * u,
+    vFromY: y => N + (extra || 0) - (y - topY) / u,
   };
 }
 
@@ -774,27 +776,38 @@ function buildSVG(W, H, interactive) {
   }
 
   // Parantes (uprights) con perforaciones
-  const upTop = g.slotTop(N) - 4;
+  const gond = isGondola();
+  const upTop = g.slotTop(N) - (gond ? 8 : 4);
+  const plinthTop = g.floorY - u * 1.75;                 // góndola: zócalo de lado a lado con patas niveladoras
+  const upBot = gond ? plinthTop : g.floorY;
   for (const x of [g.upL, g.upR]) {
-    out.push(`<rect x="${x}" y="${f(upTop)}" width="${g.upW}" height="${f(g.floorY - upTop)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="1"/>`);
-    // cara frontal: aristas y dos filas verticales de perforaciones (gotas en rack, ranuras en góndola)
+    out.push(`<rect x="${x}" y="${f(upTop)}" width="${g.upW}" height="${f(upBot - upTop)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="1"/>`);
+    // cara frontal: rack con aristas y dos filas de gotas; góndola con una fila de ranuras rectangulares
     const cols = holeCols(g, x);
-    out.push(`<line x1="${f(x + 3)}" y1="${f(upTop)}" x2="${f(x + 3)}" y2="${f(g.floorY)}" stroke="${rc().upStroke}" stroke-opacity="0.45" stroke-width="1"/>`);
-    out.push(`<line x1="${f(x + g.upW - 3)}" y1="${f(upTop)}" x2="${f(x + g.upW - 3)}" y2="${f(g.floorY)}" stroke="${rc().upStroke}" stroke-opacity="0.45" stroke-width="1"/>`);
+    if (!gond) {
+      out.push(`<line x1="${f(x + 3)}" y1="${f(upTop)}" x2="${f(x + 3)}" y2="${f(g.floorY)}" stroke="${rc().upStroke}" stroke-opacity="0.45" stroke-width="1"/>`);
+      out.push(`<line x1="${f(x + g.upW - 3)}" y1="${f(upTop)}" x2="${f(x + g.upW - 3)}" y2="${f(g.floorY)}" stroke="${rc().upStroke}" stroke-opacity="0.45" stroke-width="1"/>`);
+    }
     let drops = '';
     for (let p = 1; p <= N; p++) {
       const top = g.slotTop(p);
       for (const cx of cols) drops += holePath(cx, top, u);
     }
     out.push(`<path d="${drops}" fill="${rc().hole}"/>`);
-    out.push(`<rect x="${x - 10}" y="${f(g.floorY - 4)}" width="${g.upW + 20}" height="5" fill="${rc().foot}"/>`);
+    if (!gond) out.push(`<rect x="${x - 10}" y="${f(g.floorY - 4)}" width="${g.upW + 20}" height="5" fill="${rc().foot}"/>`);
   }
-  if (isGondola()) {
-    // travesaño superior y zócalo (base) de la góndola
-    const yTop = g.slotTop(N) - 4;
-    out.push(`<rect x="${f(g.upL)}" y="${f(yTop - 4)}" width="${f(g.upR + g.upW - g.upL)}" height="5" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="0.8"/>`);
-    const zh = Math.max(6, u * 0.9);
-    out.push(`<rect x="${f(g.innerL)}" y="${f(g.floorY - zh)}" width="${f(g.innerR - g.innerL)}" height="${f(zh)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="0.8"/>`);
+  if (gond) {
+    // ganchito arriba del parante izquierdo
+    out.push(`<path d="M${f(g.upL + 2)} ${f(upTop)}q-5 0 -5 5" fill="none" stroke="${rc().upStroke}" stroke-width="1.2"/>`);
+    // zócalo de lado a lado y patas niveladoras
+    const zx1 = g.upL - 8, zx2 = g.upR + g.upW + 8, zh = u * 1.25;
+    out.push(`<rect x="${f(zx1)}" y="${f(plinthTop)}" width="${f(zx2 - zx1)}" height="${f(zh)}" fill="${rc().beam}" stroke="${rc().upStroke}" stroke-width="1"/>`);
+    out.push(`<line x1="${f(zx1 + 6)}" y1="${f(plinthTop + zh * 0.2)}" x2="${f(zx2 - 6)}" y2="${f(plinthTop + zh * 0.2)}" stroke="${rc().upStroke}" stroke-width="0.8" stroke-opacity="0.7"/>`);
+    const fy = plinthTop + zh, fh = g.floorY - fy;
+    for (const fx of [g.upL + 2, g.upR + g.upW - 10]) {
+      out.push(`<rect x="${f(fx)}" y="${f(fy)}" width="8" height="${f(Math.max(1, fh - 2))}" fill="${rc().beam}" stroke="${rc().upStroke}" stroke-width="0.8"/>`);
+      out.push(`<rect x="${f(fx - 3)}" y="${f(g.floorY - 2.5)}" width="14" height="2.5" fill="${rc().upStroke}"/>`);
+    }
   }
   // Piso
   const floorX1 = 34, floorX2 = W - 34;
@@ -808,8 +821,8 @@ function buildSVG(W, H, interactive) {
   for (const it of items.filter(i => i.kind === 'beam' && i.rear)) out.push(beamSVG(it, g, interactive));
   // Góndola de 2.50 m: soporte central con ranuras rectangulares
   if (isGondola() && !oneCol()) {
-    const mid = (g.innerL + g.innerR) / 2, pw = g.upW, upTop = g.slotTop(N) - 4;
-    out.push(`<rect x="${f(mid - pw / 2)}" y="${f(upTop)}" width="${f(pw)}" height="${f(g.floorY - upTop)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="1"/>`);
+    const mid = (g.innerL + g.innerR) / 2, pw = g.upW;
+    out.push(`<rect x="${f(mid - pw / 2)}" y="${f(upTop)}" width="${f(pw)}" height="${f(plinthTop - upTop)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="1"/>`);
     let d = '';
     for (let p = 1; p <= N; p++) d += holePath(mid, g.slotTop(p), u);
     out.push(`<path d="${d}" fill="${rc().hole}"/>`);
@@ -849,8 +862,12 @@ function holePath(cx, top, u) {
 }
 function slotRect(top, u) { return { w: 2.8, h: Math.max(2.2, u * 0.6), y: top + u * 0.12 }; }
 // las dos filas verticales de perforaciones de un parante; la "interior" es la que mira al hueco del rack
-function holeCols(g, x) { return [x + g.upW * 0.3, x + g.upW * 0.7]; }
-function innerCol(g, side) { return side === 'L' ? holeCols(g, g.upL)[1] : holeCols(g, g.upR)[0]; }
+// (la góndola tiene una sola fila de ranuras, del lado interior de cada parante)
+function holeCols(g, x) {
+  if (isGondola()) return [x === g.upL ? x + g.upW - 4 : x + 4];
+  return [x + g.upW * 0.3, x + g.upW * 0.7];
+}
+function innerCol(g, side) { const c = holeCols(g, side === 'L' ? g.upL : g.upR); return side === 'L' ? c[c.length - 1] : c[0]; }
 // medidas de la gota del parante, compartidas por el parante y el conector
 function dropDims(u) { return { hw: Math.min(6.2, Math.max(3, u * 0.5)), hh: Math.max(2.4, u * 0.66) }; }
 
@@ -1002,7 +1019,7 @@ function fondoHookSlots(it) {
 }
 function hangHooks(it, g) {
   const fn = HANG_SLOTS[it.kind];
-  if (!fn) return '';
+  if (!fn || it.kind === 'bandeja') return '';   // la charola cuelga de sus propias ménsulas
   const u = g.u, out = [];
   const sides = it.kind === 'bandeja' || it.kind === 'barra' || it.kind === 'barraad'
     ? (oneCol() || it.side === 'B' ? ['L', 'R'] : [it.side]) : ['L', 'R'];
@@ -1341,6 +1358,13 @@ function bandejaShapes(it, x1, x2, y1, y2, u) {
     // dos brazos metálicos: enganchan en la cremallera del pilar y sostienen la charola por debajo
     // brazos vistos de frente: solo se ve el canto del brazo, una placa delgada que baja las 3 ranuras
     const yA = yS + th, yB = y2 - u * 0.1, aw = 3.2;
+    if (isGondola()) {
+      // góndola: ménsula diagonal en cada extremo, metida en la ranura del parante
+      const mw = Math.max(5, u * 0.45);
+      p.push(`<path d="M${f(a)} ${f(yA)}h${f(mw)}L${f(a)} ${f(yB)}Z" fill="#c3c7cc" stroke="#5b616a" stroke-width="0.8"/>`);
+      p.push(`<path d="M${f(b)} ${f(yA)}h${f(-mw)}L${f(b)} ${f(yB)}Z" fill="#c3c7cc" stroke="#5b616a" stroke-width="0.8"/>`);
+      continue;
+    }
     for (const hx of [a + 1, b - 1 - aw]) {
       p.push(`<path d="M${f(hx)} ${f(yA)}h${f(aw)}L${f(hx + aw * 0.75)} ${f(yB)}h${f(-aw * 0.5)}Z" fill="#8b9097" fill-opacity="0.8" stroke="#5b616a" stroke-width="0.5"/>`);
     }
