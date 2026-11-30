@@ -519,9 +519,11 @@ const STORE_KEY = 'editorVigas.v1';
 const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/365/122' };
 const rackCodeOf = m => `${m.fondo}/${m.alto}/${m.largo}`;
 // Alto según perforaciones: cada gota del rack mide 7.62 cm (3 pulgadas). 48 gotas = 365 cm.
-// En la góndola cada número es un hoyito de la cremallera, cada 2.5 cm: 68 hoyitos = 170 cm (más el zócalo).
+// En la góndola cada número es un hoyito de la cremallera, cada 2.5 cm (un fondo de 30 cm = 12 hoyitos),
+// y el zócalo suma 10 cm. Góndola base de 180 cm: 5 fondos de 12 + 2 chicos de 4 = 68 hoyitos = 170 cm + 10.
 const pitchCm = () => S.opts.rackType === 'gondola' ? 2.5 : 7.62;
-const altoFor = n => String(Math.floor(n * pitchCm() + 1e-6));
+const baseCm = () => S.opts.rackType === 'gondola' ? 10 : 0;
+const altoFor = n => String(Math.floor(n * pitchCm() + baseCm() + 1e-6));
 // Junta los datos guardados con los de fábrica. Los guardados antes solo traían el texto "rack" (fondo/alto/largo).
 function mergeMeta(raw) {
   const m = { ...DEFAULT_META, ...(raw || {}) };
@@ -549,7 +551,7 @@ function modelState(name) {
   return {
     N: g ? 68 : 48,
     items: g ? [] : modelItems(),
-    meta: { ...S.meta, fondo: g ? '56' : DEFAULT_META.fondo, alto: g ? '170' : DEFAULT_META.alto, largo: '122', rack: g ? '56/170/122' : DEFAULT_META.rack },
+    meta: { ...S.meta, fondo: g ? '56' : DEFAULT_META.fondo, alto: g ? '180' : DEFAULT_META.alto, largo: '122', rack: g ? '56/180/122' : DEFAULT_META.rack },
     opts: { ...S.opts, rackType: g ? 'gondola' : 'rack', table: false },
   };
 }
@@ -1553,7 +1555,7 @@ function render(forceProps) {
   document.getElementById('secBeams').hidden = isGondola();
   syncWidthLock();
   updatePaletteSpecs();
-  document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.alto)} / ${esc(S.meta.largo)}</b> cm · ${S.N} perf. × ${String(pitchCm()).replace(/0$/, '')} cm`;
+  document.getElementById('rackCode').innerHTML = `Rack: <b>${esc(S.meta.fondo)} / ${esc(S.meta.alto)} / ${esc(S.meta.largo)}</b> cm · ${S.N} ${isGondola() ? 'hoyitos' : 'perf.'} × ${String(pitchCm()).replace(/0$/, '')} cm${baseCm() ? ` + zócalo ${baseCm()} cm` : ''}`;
   document.querySelectorAll('#ladoSeg [data-lado]').forEach(b => b.classList.toggle('on', b.dataset.lado === norm(S.meta.lado)));
   renderSaved();
   document.getElementById('btnUndo').disabled = !undoStack.length;
@@ -2129,7 +2131,7 @@ function setN(n) {
   alto.addEventListener('change', () => {
     const before = inputBefore || snapshot();
     const cm = +alto.value;
-    setN(cm > 0 ? cm / pitchCm() : S.N);
+    setN(cm > 0 ? (cm - baseCm()) / pitchCm() : S.N);
     pushHistory(before); syncInputs(); save(); render(true);
   });
 })();
