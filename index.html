@@ -1425,17 +1425,18 @@ function barraShapes(it, x1, x2, y1, y2, u) {
 
 function fondoCols(it) { return clamp(it.cols | 0 || 1, 1, 4); }
 // Paneles de fondo de arriba hacia abajo, en ranuras (números) de alto.
-// Rack: paneles iguales de 30 cm (4 perforaciones). Góndola: arriba dos fondos chicos de 4 hoyitos
-// y debajo fondos de 120 x 30 cm de 12 hoyitos; lo que sobra queda abajo como fondo más bajo.
+// Rack: paneles iguales de 30 cm (4 perforaciones). Góndola: abajo dos fondos chicos de 4 hoyitos
+// y encima fondos de 120 x 30 cm de 12 hoyitos; lo que sobra queda arriba como fondo más bajo.
 function fondoRows(it) {
   const H = it.top - it.bottom + 1;
   if (!isGondola()) { const n = Math.max(1, Math.round(H / FONDO_SLOTS)); return Array(n).fill(H / n); }
-  const rows = [];
+  // de abajo hacia arriba: dos chicos de 4 hoyitos, luego fondos de 12; lo que sobra queda arriba
+  const up = [];
   let left = H;
-  for (let k = 0; k < 2 && left > 0; k++) { const h = Math.min(4, left); rows.push(h); left -= h; }
-  while (left >= 12) { rows.push(12); left -= 12; }
-  if (left > 0) rows.push(left);
-  return rows;
+  for (let k = 0; k < 2 && left > 0; k++) { const h = Math.min(4, left); up.push(h); left -= h; }
+  while (left >= 12) { up.push(12); left -= 12; }
+  if (left > 0) up.push(left);
+  return up.reverse();               // se devuelven de arriba hacia abajo
 }
 function fondoPanels(it) { return fondoRows(it).length; }
 function fondoShapes(it, x1, x2, y1, y2, u) {
@@ -1939,7 +1940,7 @@ function renderProps(force) {
         <label class="check full" style="flex-direction:row"><input data-prop="pillars" type="checkbox"${it.pillars ? ' checked' : ''}> Pilares de góndola</label>
       </div>
       <p class="note" style="margin-top:4px">${isGondola()
-        ? `${fondoPanels(it)} fondo(s) por columna: arriba 2 de 4 hoyitos y luego de 120 x 30 cm (12 hoyitos), anclados en los hoyitos 1, 3, 5, 7, 9 y 11 · ${fondoPanels(it) * fondoCols(it)} en total`
+        ? `${fondoPanels(it)} fondo(s) por columna: abajo 2 de 4 hoyitos y encima de 120 x 30 cm (12 hoyitos), anclados en los hoyitos 1, 3, 5, 7, 9 y 11 · ${fondoPanels(it) * fondoCols(it)} en total`
         : `${fondoPanels(it)} panel(es) de 120 x 30 cm por columna · ${fondoPanels(it) * fondoCols(it)} en total`}</p>` : ''}
       <p class="note">${KINDS[it.kind].sided ? (oneCol() ? 'Muévela arrastrándola o con Subir / Bajar.' : 'Arrástrala hacia la columna izquierda o derecha, o elige "Ambas" para ponerla en las dos.') : isFondo(it.kind) ? 'El fondo va detrás de todo, en paneles de 120 x 30 cm (cada panel ocupa 4 perforaciones). Elige un color o usa el selector. Arrastra las asas para cambiar alto y ancho.' : it.kind === 'board' ? 'Arrastra las asas de los bordes para cambiar alto y ancho. Siempre queda dentro del rack y detrás de los aditamentos. 0% – 100% es el ancho entre parantes.' : 'Arrastra el borde superior o inferior para cambiar el alto.'}</p>
       <div class="row" style="margin-top:4px">
