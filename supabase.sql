@@ -11,6 +11,26 @@ create table if not exists public.racks (
   saved_by  text                         -- correo de quien lo guardó
 );
 
+-- Si la tabla ya existía (creada antes o desde el Table Editor), esto la completa:
+-- agrega las columnas que falten y hace que "key" sea única (la app guarda reemplazando por key).
+alter table public.racks add column if not exists key      text;
+alter table public.racks add column if not exists pasillo  text;
+alter table public.racks add column if not exists lado     text;
+alter table public.racks add column if not exists metro    text;
+alter table public.racks add column if not exists state    jsonb;
+alter table public.racks add column if not exists saved_at timestamptz not null default now();
+alter table public.racks add column if not exists saved_by text;
+do $$
+begin
+  if not exists (
+    select 1 from pg_index i
+    join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any(i.indkey)
+    where i.indrelid = 'public.racks'::regclass and i.indisunique and i.indnatts = 1 and a.attname = 'key'
+  ) then
+    alter table public.racks add constraint racks_key_unique unique (key);
+  end if;
+end $$;
+
 -- Solo las personas que inician sesión pueden leer, guardar y borrar.
 alter table public.racks enable row level security;
 
