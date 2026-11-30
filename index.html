@@ -519,8 +519,8 @@ const STORE_KEY = 'editorVigas.v1';
 const DEFAULT_META = { pasillo: '1', lado: '2', metro: '8', bays: '1', fondo: '61', largo: '122', alto: '365', rack: '61/365/122' };
 const rackCodeOf = m => `${m.fondo}/${m.alto}/${m.largo}`;
 // Alto según perforaciones: cada gota del rack mide 7.62 cm (3 pulgadas). 48 gotas = 365 cm.
-// La góndola (ranuras) conserva su paso de 7.5 cm: 24 ranuras = 180 cm.
-const pitchCm = () => S.opts.rackType === 'gondola' ? 7.5 : 7.62;
+// En la góndola cada número es un hoyito de la cremallera, cada 2.5 cm: 68 hoyitos = 170 cm (más el zócalo).
+const pitchCm = () => S.opts.rackType === 'gondola' ? 2.5 : 7.62;
 const altoFor = n => String(Math.floor(n * pitchCm() + 1e-6));
 // Junta los datos guardados con los de fábrica. Los guardados antes solo traían el texto "rack" (fondo/alto/largo).
 function mergeMeta(raw) {
@@ -547,9 +547,9 @@ function defaultState() {
 function modelState(name) {
   const g = name === 'gondola';
   return {
-    N: g ? 24 : 48,
+    N: g ? 68 : 48,
     items: g ? [] : modelItems(),
-    meta: { ...S.meta, fondo: g ? '56' : DEFAULT_META.fondo, alto: g ? '180' : DEFAULT_META.alto, largo: '122', rack: g ? '56/180/122' : DEFAULT_META.rack },
+    meta: { ...S.meta, fondo: g ? '56' : DEFAULT_META.fondo, alto: g ? '170' : DEFAULT_META.alto, largo: '122', rack: g ? '56/170/122' : DEFAULT_META.rack },
     opts: { ...S.opts, rackType: g ? 'gondola' : 'rack', table: false },
   };
 }
@@ -623,9 +623,18 @@ const byId = id => S.items.find(i => i.id === id);
 const beams = () => S.items.filter(i => i.kind === 'beam');
 const panels = () => S.items.filter(i => i.kind === 'panel');
 const ofKind = k => S.items.filter(i => i.kind === k);
+// Alto inicial de cada aditamento en números. En la góndola los números son hoyitos de 2.5 cm,
+// así que las piezas usan 3 veces más números (los fondos y frentes ocupan todo el alto).
+function kindH(kind) {
+  const K = KINDS[kind];
+  if (!isGondola()) return K.h;
+  if (isFondo(kind) || kind === 'board') return S.N;
+  if (K.fixedH) return K.h;
+  return Math.round(K.h * 7.62 / 2.5);
+}
 function newRangeItem(kind, top) {
   const K = KINDS[kind];
-  const h = Math.min(K.h, maxTop(kind)) - 1;
+  const h = Math.min(kindH(kind), maxTop(kind)) - 1;
   top = clamp(top, h + 1, maxTop(kind));
   const it = { id: -1, kind, top, bottom: top - h, ...K.defaults };
   if (isFondo(kind)) {
@@ -729,7 +738,7 @@ function geometry(W, H, N, withTable, extra) {
   const topY = 18;
   const floorY = H - 16 - tableH - tableGap - 12;
   const gond = S.opts.rackType === 'gondola';
-  const T = N + (extra || 0) + (gond ? 2 : 0);            // la góndola deja 2 ranuras de alto para el zócalo
+  const T = N + (extra || 0) + (gond ? 4 : 0);            // la góndola deja 4 hoyitos (10 cm) de alto para el zócalo
   const u = (floorY - topY) / T;
   const upW = gond ? 15 : 22;                             // la góndola tiene el parante más delgado
   const innerFull = W - 2 * 52 - 2 * upW;
@@ -778,7 +787,7 @@ function buildSVG(W, H, interactive) {
   // Parantes (uprights) con perforaciones
   const gond = isGondola();
   const upTop = g.slotTop(N) - (gond ? 8 : 4);
-  const plinthTop = g.floorY - u * 1.75;                 // góndola: zócalo de lado a lado con patas niveladoras
+  const plinthTop = g.floorY - u * (gond ? 3.6 : 1.75);                 // góndola: zócalo de lado a lado con patas niveladoras
   const upBot = gond ? plinthTop : g.floorY;
   for (const x of [g.upL, g.upR]) {
     out.push(`<rect x="${x}" y="${f(upTop)}" width="${g.upW}" height="${f(upBot - upTop)}" fill="${upCol().up}" stroke="${upCol().upStroke}" stroke-width="1"/>`);
@@ -800,7 +809,7 @@ function buildSVG(W, H, interactive) {
     // ganchito arriba del parante izquierdo
     out.push(`<path d="M${f(g.upL + 2)} ${f(upTop)}q-5 0 -5 5" fill="none" stroke="${rc().upStroke}" stroke-width="1.2"/>`);
     // zócalo de lado a lado y patas niveladoras
-    const zx1 = g.upL - 8, zx2 = g.upR + g.upW + 8, zh = u * 1.25;
+    const zx1 = g.upL - 8, zx2 = g.upR + g.upW + 8, zh = u * 2.6;
     out.push(`<rect x="${f(zx1)}" y="${f(plinthTop)}" width="${f(zx2 - zx1)}" height="${f(zh)}" fill="${rc().beam}" stroke="${rc().upStroke}" stroke-width="1"/>`);
     out.push(`<line x1="${f(zx1 + 6)}" y1="${f(plinthTop + zh * 0.2)}" x2="${f(zx2 - 6)}" y2="${f(plinthTop + zh * 0.2)}" stroke="${rc().upStroke}" stroke-width="0.8" stroke-opacity="0.7"/>`);
     const fy = plinthTop + zh, fh = g.floorY - fy;
@@ -857,9 +866,9 @@ const isGondola = () => S.opts.rackType === 'gondola';
 function holePath(cx, top, u) {
   const { hw, hh } = dropDims(u);
   if (!isGondola()) return dropPath(cx, top + u * 0.06, hw, hh);
-  // góndola: hoyitos rectangulares como los "Pilares de góndola", dos por ranura
-  const w = 3.2, h = Math.max(1.6, u * 0.3);
-  return [0.1, 0.6].map(k => `M${f(cx - w / 2)} ${f(top + u * k)}h${w}v${f(h)}h${-w}Z`).join('');
+  // góndola: hoyitos rectangulares como los "Pilares de góndola", uno por número (cada 2.5 cm)
+  const w = 3.2, h = Math.max(1.3, u * 0.55);
+  return `M${f(cx - w / 2)} ${f(top + u * 0.22)}h${w}v${f(h)}h${-w}Z`;
 }
 // colores del parante: la góndola usa los de los pilares (gris claro con hoyitos oscuros)
 const GOND = { up: '#a9adb3', upStroke: '#6b717a', hole: '#4a4e54' };
@@ -1013,10 +1022,15 @@ const HANG_SLOTS = {
   fondo: it => fondoHookSlots(it),
   fondop: it => fondoHookSlots(it),
 };
+// Anclajes del fondo. Góndola: agarraderas en los hoyitos 1, 3, 5, 7, 9 y 11 de cada fondo (uno sí y uno no).
 function fondoHookSlots(it) {
   const out = [];
   let t = it.top;
-  for (const h of fondoRows(it)) { out.push(Math.round(t)); t -= h; }
+  for (const h of fondoRows(it)) {
+    if (isGondola()) for (let k = 0; k < h; k += 2) out.push(Math.round(t - k));
+    else out.push(Math.round(t));
+    t -= h;
+  }
   return out;
 }
 function hangHooks(it, g) {
@@ -1410,14 +1424,14 @@ function barraShapes(it, x1, x2, y1, y2, u) {
 function fondoCols(it) { return clamp(it.cols | 0 || 1, 1, 4); }
 // Paneles de fondo de arriba hacia abajo, en ranuras (números) de alto.
 // Rack: paneles iguales de 30 cm (4 perforaciones). Góndola: arriba dos fondos chicos de 4 hoyitos
-// (2 números) y debajo fondos de 12 hoyitos (6 números); lo que sobra queda abajo como fondo más bajo.
+// y debajo fondos de 120 x 30 cm de 12 hoyitos; lo que sobra queda abajo como fondo más bajo.
 function fondoRows(it) {
   const H = it.top - it.bottom + 1;
   if (!isGondola()) { const n = Math.max(1, Math.round(H / FONDO_SLOTS)); return Array(n).fill(H / n); }
   const rows = [];
   let left = H;
-  for (let k = 0; k < 2 && left > 0; k++) { const h = Math.min(2, left); rows.push(h); left -= h; }
-  while (left >= 6) { rows.push(6); left -= 6; }
+  for (let k = 0; k < 2 && left > 0; k++) { const h = Math.min(4, left); rows.push(h); left -= h; }
+  while (left >= 12) { rows.push(12); left -= 12; }
   if (left > 0) rows.push(left);
   return rows;
 }
@@ -1445,10 +1459,9 @@ function fondoShapes(it, x1, x2, y1, y2, u) {
     for (const px of xs) {
       p.push(`<rect x="${f(px)}" y="${f(y1)}" width="${pw}" height="${f(y2 - y1)}" fill="#a9adb3" stroke="#6b717a" stroke-width="0.6"/>`);
       let d = '';
-      // hoyos rectangulares de la cremallera: uno sí y uno no
+      // hoyos rectangulares de la cremallera
       const sh = Math.max(1.6, u * 0.3), step = Math.max(3.2, u * 0.5);
-      let k = 0;
-      for (let yy = y1 + 2; yy < y2 - sh - 1; yy += step, k++) if (k % 2 === 0) d += `M${f(px + pw / 2 - 1.6)} ${f(yy)}h3.2v${f(sh)}h-3.2Z`;
+      for (let yy = y1 + 2; yy < y2 - sh - 1; yy += step) d += `M${f(px + pw / 2 - 1.6)} ${f(yy)}h3.2v${f(sh)}h-3.2Z`;
       p.push(`<path d="${d}" fill="#4a4e54"/>`);
     }
   }
@@ -1569,11 +1582,11 @@ function buildPalette() {
 // Medida de cada aditamento en su botón (ancho × alto en cm). Cambia con el largo del rack.
 const FIXED_SPEC = { fondo: '120 × 30 cm c/panel', fondop: '120 × 30 cm c/panel', wbasket: '120 × 70 × 60 cm' };
 function paletteSpec(k) {
-  if (isFondo(k) && isGondola()) return '120 cm · 12 hoyitos c/panel';
+  if (isFondo(k) && isGondola()) return '120 × 30 cm c/panel (12 hoyitos)';
   if (FIXED_SPEC[k]) return FIXED_SPEC[k];
   const K = KINDS[k], inner = largoCm() - 2;
   const w = K.sided && !oneCol() ? 120 : inner;
-  return `${w} × ${Math.round(K.h * pitchCm())} cm`;
+  return `${w} × ${Math.round(kindH(k) * pitchCm())} cm`;
 }
 function updatePaletteSpecs() {
   document.querySelectorAll('[data-spec]').forEach(el => { el.textContent = paletteSpec(el.dataset.spec); });
@@ -1599,7 +1612,7 @@ function makePreview(kind, type, v, rear) {
     const pos = clamp(Math.ceil(v) + 1, posMin(type), posMax(type));
     return { id: -1, kind, type, pos, ...(rear ? { rear: true } : {}), invalid: !canPlaceBeam(type, pos, undefined, rear) };
   }
-  const h = Math.min(KINDS[kind].h, maxTop(kind)) - 1;
+  const h = Math.min(kindH(kind), maxTop(kind)) - 1;
   const pv = newRangeItem(kind, Math.round(v + h / 2));
   return { ...pv, invalid: !canPlaceRange(pv, pv.top, pv.bottom, pv.side, -1) };
 }
@@ -1612,7 +1625,7 @@ function quickAdd(kind, type, rear) {
     if (pos == null) { flash('No hay espacio libre para esa viga.', true); return; }
     it = { id: nextId++, kind, type, pos, ...(rear ? { rear: true } : {}) };
   } else {
-    const h = KINDS[kind].h - 1;
+    const h = kindH(kind) - 1;
     let top = (kind === 'cart' || KINDS[kind].floor) ? h + 1 : KINDS[kind].wide ? maxTop(kind) : Math.round(S.N / 2 + h / 2);
     const tmp = newRangeItem(kind, top);
     if (kind === 'bandeja') {
@@ -1924,7 +1937,7 @@ function renderProps(force) {
         <label class="check full" style="flex-direction:row"><input data-prop="pillars" type="checkbox"${it.pillars ? ' checked' : ''}> Pilares de góndola</label>
       </div>
       <p class="note" style="margin-top:4px">${isGondola()
-        ? `${fondoPanels(it)} fondo(s) por columna (arriba 2 de 4 hoyitos, luego de 12 hoyitos) · ${fondoPanels(it) * fondoCols(it)} en total`
+        ? `${fondoPanels(it)} fondo(s) por columna: arriba 2 de 4 hoyitos y luego de 120 x 30 cm (12 hoyitos), anclados en los hoyitos 1, 3, 5, 7, 9 y 11 · ${fondoPanels(it) * fondoCols(it)} en total`
         : `${fondoPanels(it)} panel(es) de 120 x 30 cm por columna · ${fondoPanels(it) * fondoCols(it)} en total`}</p>` : ''}
       <p class="note">${KINDS[it.kind].sided ? (oneCol() ? 'Muévela arrastrándola o con Subir / Bajar.' : 'Arrástrala hacia la columna izquierda o derecha, o elige "Ambas" para ponerla en las dos.') : isFondo(it.kind) ? 'El fondo va detrás de todo, en paneles de 120 x 30 cm (cada panel ocupa 4 perforaciones). Elige un color o usa el selector. Arrastra las asas para cambiar alto y ancho.' : it.kind === 'board' ? 'Arrastra las asas de los bordes para cambiar alto y ancho. Siempre queda dentro del rack y detrás de los aditamentos. 0% – 100% es el ancho entre parantes.' : 'Arrastra el borde superior o inferior para cambiar el alto.'}</p>
       <div class="row" style="margin-top:4px">
