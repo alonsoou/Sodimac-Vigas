@@ -1911,8 +1911,7 @@ function renderProps(force) {
     if (it.kind === 'dtray') extra = `
         <label class="full">Charolas ${stepper('count', it.count, 1, 8)}</label>
         <label class="full">Divisores por charola ${stepper('dividers', it.dividers ?? 4, 0, 12)}</label>`;
-    if (KINDS[it.kind].sided) extra = (oneCol() ? `
-        <p class="note full" style="margin:0">Rack de menos de 200 cm de largo: una sola columna.</p>` : `
+    if (KINDS[it.kind].sided) extra = (oneCol() ? `` : `
         <div class="full" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Columna
           <div class="row">${Object.entries(SIDES).map(([k, n]) => `<button type="button" data-side="${k}" class="${it.side === k ? 'primary' : ''}">${n}</button>`).join('')}</div>
         </div>`) + (it.kind === 'bandeja' ? `
@@ -1939,11 +1938,7 @@ function renderProps(force) {
       ${isFondo(it.kind) ? `<div class="fields" style="margin-top:8px">
         <label class="full">Columnas ${stepper('cols', fondoCols(it), 1, 4)}</label>
         <label class="check full" style="flex-direction:row"><input data-prop="pillars" type="checkbox"${it.pillars ? ' checked' : ''}> Pilares de góndola</label>
-      </div>
-      <p class="note" style="margin-top:4px">${isGondola()
-        ? `${fondoPanels(it)} fondo(s) por columna: de 120 x 30 cm (12 hoyitos) y, si falta espacio, chicos de 4 hoyitos abajo, anclados en los hoyitos 1, 3, 5, 7, 9 y 11 · ${fondoPanels(it) * fondoCols(it)} en total`
-        : `${fondoPanels(it)} panel(es) de 120 x 30 cm por columna · ${fondoPanels(it) * fondoCols(it)} en total`}</p>` : ''}
-      <p class="note">${KINDS[it.kind].sided ? (oneCol() ? 'Muévela arrastrándola o con Subir / Bajar.' : 'Arrástrala hacia la columna izquierda o derecha, o elige "Ambas" para ponerla en las dos.') : isFondo(it.kind) ? 'El fondo va detrás de todo, en paneles de 120 x 30 cm (cada panel ocupa 4 perforaciones). Elige un color o usa el selector. Arrastra las asas para cambiar alto y ancho.' : it.kind === 'board' ? 'Arrastra las asas de los bordes para cambiar alto y ancho. Siempre queda dentro del rack y detrás de los aditamentos. 0% – 100% es el ancho entre parantes.' : 'Arrastra el borde superior o inferior para cambiar el alto.'}</p>
+      </div>` : ''}
       <div class="row" style="margin-top:4px">
         <button data-act="up">▲ Subir</button><button data-act="down">▼ Bajar</button>
       </div>${KINDS[it.kind].wide ? `
