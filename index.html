@@ -120,8 +120,8 @@
   .pal-swatch.bandeja { height: 12px; background: linear-gradient(#e3e5e8, #e3e5e8) top/100% 30% no-repeat, #b9bec5; border: 1px solid #5b616a; }
   .pal-swatch.barraad { height: 10px; background: linear-gradient(#7d8188, #7d8188) center/100% 4px no-repeat; }
   .pal-swatch.barra { height: 26px; background: linear-gradient(#7d8188, #7d8188) top 4px left 0/100% 3px no-repeat, repeating-linear-gradient(90deg, transparent 0 6px, #c3c7cc 6px 7px, transparent 7px 12px) top 7px left 0/100% 13px no-repeat; }
-  .pal-swatch.fondop { height: 30px; background: radial-gradient(circle, #000 0 1px, transparent 1.4px) 0 0/5px 5px, #4a4e54; border: 1px solid var(--line); }
-  .pal-swatch.fondo { height: 30px; background: linear-gradient(135deg, #1f5f8b 0 33%, #c62828 33% 66%, #f2c200 66%); border: 1px solid var(--line); }
+  .pal-swatch.fondop { height: 17px; background: linear-gradient(var(--panel), var(--panel)) center/100% 1px no-repeat, radial-gradient(circle, #000 0 0.8px, transparent 1.1px) 0 0/3px 3px, #4a4e54; border: 1px solid var(--line); }
+  .pal-swatch.fondo { height: 17px; background: linear-gradient(#1f5f8b 0 50%, #c62828 50%); box-shadow: inset 0 -8px 0 -7px var(--panel); border: 1px solid var(--line); }
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
   .swatches button { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
   .swatches button.on { outline: 3px solid var(--accent); outline-offset: 1px; }
@@ -420,8 +420,8 @@ const KINDS = {
             palName: 'Charola', palSub: 'con rejilla, lisa o con divisores' },
   cart:   { name: 'Carrito con ruedas',  sub: 'carro móvil',           h: 7,  defaults: { count: 2 } },
   fondop: { name: 'Fondo perforado',     sub: 'paneles de 120 x 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
-  fondo:  { name: 'Fondo',               sub: 'paneles de 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
-  bandeja:{ name: 'Charola',             sub: 'lisa, con rejilla o con divisores', h: 4, fixedH: true, defaults: { side: 'L', tray: 'lisa' }, sided: true },
+  fondo:  { name: 'Fondo',               sub: 'paneles de 120 x 30 cm', h: 24, defaults: { color: '#4a4e54', l: 0, r: 100, cols: 2, pillars: true }, wide: true },
+  bandeja:{ name: 'Charola',             sub: 'lisa, con rejilla o con divisores', h: 3, fixedH: true, defaults: { side: 'L', tray: 'lisa' }, sided: true },
   barra:  { name: 'Gancheras de precios', sub: 'barra con gancheras y etiquetero', h: 3, defaults: { side: 'L', hooks: 8 }, sided: true },
   barraad:{ name: 'Barra adelantada',    sub: 'barra sola, sin gancheras',  h: 2, defaults: { side: 'L' }, sided: true },
   board:  { name: 'Frente',              sub: 'va detrás de los aditamentos', h: 24, defaults: { color: '#1f5f8b', l: 0, r: 100 }, wide: true },
@@ -501,7 +501,7 @@ let undoStack = [], redoStack = [];
 // Ajusta dibujos guardados con reglas anteriores (frente fuera del rack, traseras de otro tipo)
 function normalizeItem(it, N) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));   // se usa antes de declarar el clamp global
-  if (it.kind === 'bandeja') { it.top = clamp(it.top, 4, N); it.bottom = it.top - 3; }   // los brazos ocupan 4 ranuras
+  if (it.kind === 'bandeja') { it.top = clamp(it.top, 3, N); it.bottom = it.top - 2; }   // los brazos ocupan 3 ranuras
   if (it.kind === 'board') {
     it.top = clamp(it.top, 1, N); it.bottom = clamp(it.bottom, 1, it.top);
     it.l = clamp(it.l ?? 0, 0, 90); it.r = clamp(it.r ?? 100, it.l + 10, 100);
@@ -569,7 +569,7 @@ const isFondo = k => k === 'fondo' || k === 'fondop';
 // así que la viga solo puede ir donde sus 3 gotas existan.
 const posMin = (type, N = S.N) => Math.max(TYPES[type].slots, 3 - TYPES[type].up);
 const posMax = (type, N = S.N) => N - TYPES[type].up;
-// Las charolas (brazos de 4 ranuras) no pueden encimarse con otra charola del mismo lado
+// Las charolas (brazos de 3 ranuras) no pueden encimarse con otra charola del mismo lado
 const sidesOf = it => (oneCol() || it.side === 'B') ? ['L', 'R'] : [it.side];
 function canPlaceRange(it, top, bottom, side, ignoreId) {
   if (it.kind !== 'bandeja') return true;
@@ -918,7 +918,7 @@ function rangeSVG(it, g, interactive) {
 // Ganchos de un aditamento de góndola: desde el borde de la pieza hasta la ranura interior de cada parante,
 // metidos en la ranura de las perforaciones donde cuelga.
 const HANG_SLOTS = {
-  bandeja: it => [it.top, it.top - 1, it.top - 2, it.top - 3],
+  bandeja: it => [it.top, it.top - 1, it.top - 2],
   barra: it => [it.top],
   barraad: it => [it.top],
   panel: it => [it.top, it.bottom + 1],
@@ -973,7 +973,7 @@ function rangeBox(it, g) {
 }
 
 function anchorSlots(it) {
-  if (it.kind === 'bandeja') return [it.top, it.top - 1, it.top - 2, it.top - 3];
+  if (it.kind === 'bandeja') return [it.top, it.top - 1, it.top - 2];
   const fn = HANG_SLOTS[it.kind];
   return fn ? fn(it) : [it.top];
 }
@@ -1236,7 +1236,7 @@ function sideSpans(it, x1, x2) {
 function bandejaShapes(it, x1, x2, y1, y2, u) {
   const p = [];
   const th = Math.max(3, u * 0.55);
-  const yS = y1 + u * 0.45;            // la charola va en la ranura superior; los brazos bajan las 4 ranuras
+  const yS = y1 + u * 0.45;            // la charola va en la ranura superior; los brazos bajan las 3 ranuras
   for (const [a, b] of sideSpans(it, x1, x2)) {
     p.push(`<rect x="${f(a)}" y="${f(yS)}" width="${f(b - a)}" height="${f(th)}" fill="#b9bec5" stroke="#5b616a" stroke-width="1"/>`);
     p.push(`<rect x="${f(a)}" y="${f(yS)}" width="${f(b - a)}" height="${f(Math.max(1, th * 0.28))}" fill="#e3e5e8"/>`);
@@ -1261,7 +1261,7 @@ function bandejaShapes(it, x1, x2, y1, y2, u) {
       }
     }
     // dos brazos metálicos: enganchan en la cremallera del pilar y sostienen la charola por debajo
-    // brazos vistos de frente: solo se ve el canto del brazo, una placa delgada que baja las 4 ranuras
+    // brazos vistos de frente: solo se ve el canto del brazo, una placa delgada que baja las 3 ranuras
     const yA = yS + th, yB = y2 - u * 0.1, aw = 3.2;
     for (const hx of [a + 1, b - 1 - aw]) {
       p.push(`<path d="M${f(hx)} ${f(yA)}h${f(aw)}L${f(hx + aw * 0.75)} ${f(yB)}h${f(-aw * 0.5)}Z" fill="#8b9097" fill-opacity="0.8" stroke="#5b616a" stroke-width="0.5"/>`);
@@ -1789,8 +1789,8 @@ function renderProps(force) {
         <label class="full">Columnas ${stepper('cols', fondoCols(it), 1, 4)}</label>
         <label class="check full" style="flex-direction:row"><input data-prop="pillars" type="checkbox"${it.pillars ? ' checked' : ''}> Pilares de góndola</label>
       </div>
-      <p class="note" style="margin-top:4px">${fondoPanels(it)} panel(es) de 30 cm por columna · ${fondoPanels(it) * fondoCols(it)} en total</p>` : ''}
-      <p class="note">${KINDS[it.kind].sided ? (oneCol() ? 'Muévela arrastrándola o con Subir / Bajar.' : 'Arrástrala hacia la columna izquierda o derecha, o elige "Ambas" para ponerla en las dos.') : isFondo(it.kind) ? 'El fondo va detrás de todo, en paneles de 30 cm (4 perforaciones). Elige un color o usa el selector. Arrastra las asas para cambiar alto y ancho.' : it.kind === 'board' ? 'Arrastra las asas de los bordes para cambiar alto y ancho. Siempre queda dentro del rack y detrás de los aditamentos. 0% – 100% es el ancho entre parantes.' : 'Arrastra el borde superior o inferior para cambiar el alto.'}</p>
+      <p class="note" style="margin-top:4px">${fondoPanels(it)} panel(es) de 120 x 30 cm por columna · ${fondoPanels(it) * fondoCols(it)} en total</p>` : ''}
+      <p class="note">${KINDS[it.kind].sided ? (oneCol() ? 'Muévela arrastrándola o con Subir / Bajar.' : 'Arrástrala hacia la columna izquierda o derecha, o elige "Ambas" para ponerla en las dos.') : isFondo(it.kind) ? 'El fondo va detrás de todo, en paneles de 120 x 30 cm (cada panel ocupa 4 perforaciones). Elige un color o usa el selector. Arrastra las asas para cambiar alto y ancho.' : it.kind === 'board' ? 'Arrastra las asas de los bordes para cambiar alto y ancho. Siempre queda dentro del rack y detrás de los aditamentos. 0% – 100% es el ancho entre parantes.' : 'Arrastra el borde superior o inferior para cambiar el alto.'}</p>
       <div class="row" style="margin-top:4px">
         <button data-act="up">▲ Subir</button><button data-act="down">▼ Bajar</button>
       </div>${KINDS[it.kind].wide ? `
