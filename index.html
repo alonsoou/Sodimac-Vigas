@@ -276,7 +276,7 @@
   .msg { font-size: 12px; margin-top: 6px; min-height: 1em; }
   .msg.ok { color: var(--ok); }
   .msg.err { color: var(--danger); }
-  .largo-presets { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .largo-presets { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; font-size: 12px; color: var(--muted); }
   .largo-presets .seg button { padding: 3px 12px; font-size: 12px; }
   .rack-code { margin: 6px 0 10px; font-size: 12px; color: var(--muted); }
   .rack-code b { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -347,14 +347,11 @@
     </section>
     <section class="sec-data">
       <h2>Datos del rack</h2>
-      <div class="fields three">
+      <div class="fields">
         <label>Fondo (cm) <input data-meta="fondo" type="number" min="1" step="1" inputmode="numeric" title="Profundidad en cm"></label>
         <label>Alto (cm) <input data-meta="alto" type="number" min="1" step="1" inputmode="numeric" title="Cada perforación mide 7.62 cm (3 pulgadas)"></label>
-        <label>Largo (cm)
-          <input data-meta="largo" type="number" min="30" max="400" step="1" inputmode="numeric" title="Ancho en cm (libre: 122, 250 u otro)">
-        </label>
       </div>
-      <div class="largo-presets"><span>Largo:</span><div class="seg" id="largoSeg"><button type="button" data-largo="122">1.22 m</button><button type="button" data-largo="250">2.50 m</button></div><span>u otro</span></div>
+      <div class="largo-presets"><span>Largo</span><div class="seg seg-full" id="largoSeg"><button type="button" data-largo="122">1.22 m</button><button type="button" data-largo="250">2.50 m</button></div></div>
       <p class="rack-code" id="rackCode"></p>
       <div class="fields">
         <label>Perforaciones <input id="inpN" type="number" min="10" max="120" step="1"></label>
@@ -462,6 +459,7 @@ function mergeMeta(raw) {
     if (a) m.fondo = a;
     if (b) m.alto = b;
   }
+  m.largo = +m.largo >= 186 ? '250' : '122';   // solo hay racks de 1.22 m y 2.50 m
   m.rack = rackCodeOf(m);
   return m;
 }
@@ -1917,7 +1915,7 @@ function syncInputs() {
   syncWidthLock();
   document.documentElement.style.setProperty('--rack-beam', rc().beam);
 }
-// el largo es libre (también en góndola); 1.22 m y 2.50 m son los predeterminados
+// largo: solo 1.22 m o 2.50 m (rack y góndola)
 function syncWidthLock() {
   document.querySelectorAll('#largoSeg [data-largo]').forEach(b => b.classList.toggle('on', String(+S.meta.largo) === b.dataset.largo));
 }
