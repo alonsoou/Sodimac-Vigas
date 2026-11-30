@@ -1088,7 +1088,13 @@ function rangeBox(it, g) {
     if (it.side === 'R') x1 = mid + 4; else x2 = mid - 4;
     if (it.side === 'R') x2 = g.innerR - 8; else x1 = g.innerL + 8;
   } else if (KINDS[it.kind].sided) { x1 = g.innerL + 8; x2 = g.innerR - 8; }
-  if (isGondola() && KINDS[it.kind].sided) { x1 = Math.max(x1, g.innerL + 2); x2 = Math.min(x2, g.innerR - 2); if (oneCol() || it.side === 'B') { x1 = g.innerL + 2; x2 = g.innerR - 2; } }
+  if (isGondola() && KINDS[it.kind].sided) {
+    // en la góndola cuelgan sobre los parantes: de la mitad de un parante a la mitad del otro (o del soporte central)
+    const a = g.upL + g.upW / 2, b = g.upR + g.upW / 2, mid = (g.innerL + g.innerR) / 2;
+    x1 = a; x2 = b;
+    if (!oneCol() && it.side === 'L') x2 = mid;
+    if (!oneCol() && it.side === 'R') x1 = mid;
+  }
   if (KINDS[it.kind].wide) {
     // en la góndola los fondos van colgados de la mitad de un parante a la mitad del otro
     const a = isGondola() && isFondo(it.kind) ? g.upL + g.upW / 2 : g.innerL;
@@ -1367,6 +1373,7 @@ function sideSpans(it, x1, x2) {
   // "Ambas" dibuja una pieza por columna, separadas por el pilar central (en 1.22 m hay una sola columna)
   if (it.side !== 'B' || oneCol()) return [[x1, x2]];
   const mid = (x1 + x2) / 2;
+  if (isGondola()) return [[x1, mid], [mid, x2]];   // en la góndola se juntan sobre el soporte central
   return [[x1, mid - 4], [mid + 4, x2]];
 }
 
@@ -1463,7 +1470,8 @@ function fondoPanels(it) { return fondoRows(it).length; }
 function fondoShapes(it, x1, x2, y1, y2, u) {
   const color = /^#[0-9a-fA-F]{6}$/.test(it.color || '') ? it.color : '#2b2e33';
   const cols = fondoCols(it), rowsH = fondoRows(it);
-  const pw = it.pillars ? 9 : 0;
+  const usePillars = it.pillars && !isGondola();   // en la góndola los pilares son los propios parantes
+  const pw = usePillars ? 13 : 0;
   const p = [];
   const inner = splitCols(x1 + pw, x2 - pw, cols, pw);
   const unit = (y2 - y1) / rowsH.reduce((a, b) => a + b, 0);
@@ -1477,16 +1485,16 @@ function fondoShapes(it, x1, x2, y1, y2, u) {
       py += ph;
     }
   }
-  if (it.pillars) {
-    // pilares de góndola ranurados: a cada lado y entre columnas
+  if (usePillars) {
+    // pilares de góndola: iguales al parante de la góndola (mismo color y dos hileras de hoyitos cada 2.5 cm)
     const xs = [x1, ...inner.slice(1).map(([a]) => a - pw), x2 - pw];
+    const C = gondCol(), step = u * 2.5 / 7.62, sh = Math.max(1.3, step * 0.55);
     for (const px of xs) {
-      p.push(`<rect x="${f(px)}" y="${f(y1)}" width="${pw}" height="${f(y2 - y1)}" fill="#a9adb3" stroke="#6b717a" stroke-width="0.6"/>`);
+      p.push(`<rect x="${f(px)}" y="${f(y1)}" width="${pw}" height="${f(y2 - y1)}" fill="${C.up}" stroke="${C.upStroke}" stroke-width="1"/>`);
       let d = '';
-      // hoyos rectangulares de la cremallera
-      const sh = Math.max(1.6, u * 0.3), step = Math.max(3.2, u * 0.5);
-      for (let yy = y1 + 2; yy < y2 - sh - 1; yy += step) d += `M${f(px + pw / 2 - 1.6)} ${f(yy)}h3.2v${f(sh)}h-3.2Z`;
-      p.push(`<path d="${d}" fill="#4a4e54"/>`);
+      for (let yy = y1 + step * 0.22; yy < y2 - sh; yy += step)
+        for (const cx of [px + pw * 0.3, px + pw * 0.7]) d += `M${f(cx - 1.6)} ${f(yy)}h3.2v${f(sh)}h-3.2Z`;
+      p.push(`<path d="${d}" fill="${C.hole}"/>`);
     }
   }
   return p.join('');
@@ -1957,7 +1965,7 @@ function renderProps(force) {
       </div>
       ${isFondo(it.kind) ? `<div class="fields" style="margin-top:8px">
         <label class="full">Columnas ${stepper('cols', fondoCols(it), 1, 4)}</label>
-        <label class="check full" style="flex-direction:row"><input data-prop="pillars" type="checkbox"${it.pillars ? ' checked' : ''}> Pilares de góndola</label>
+        ${isGondola() ? '' : `<label class="check full" style="flex-direction:row"><input data-prop="pillars" type="checkbox"${it.pillars ? ' checked' : ''}> Pilares de góndola</label>`}
       </div>` : ''}
       <div class="row" style="margin-top:4px">
         <button data-act="up">▲ Subir</button><button data-act="down">▼ Bajar</button>
