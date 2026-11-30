@@ -731,7 +731,7 @@ function geometry(W, H, N, withTable, extra) {
   const gond = S.opts.rackType === 'gondola';
   const T = N + (extra || 0) + (gond ? 2 : 0);            // la góndola deja 2 ranuras de alto para el zócalo
   const u = (floorY - topY) / T;
-  const upW = gond ? 12 : 22;                             // la góndola tiene el parante más delgado
+  const upW = gond ? 15 : 22;                             // la góndola tiene el parante más delgado
   const innerFull = W - 2 * 52 - 2 * upW;
   const innerW = innerFull * rackWidthFactor();
   const upL = 52 + (innerFull - innerW) / 2, upR = upL + upW + innerW;
@@ -782,7 +782,7 @@ function buildSVG(W, H, interactive) {
   const upBot = gond ? plinthTop : g.floorY;
   for (const x of [g.upL, g.upR]) {
     out.push(`<rect x="${x}" y="${f(upTop)}" width="${g.upW}" height="${f(upBot - upTop)}" fill="${rc().up}" stroke="${rc().upStroke}" stroke-width="1"/>`);
-    // cara frontal: rack con aristas y dos filas de gotas; góndola con una fila de ranuras rectangulares
+    // cara frontal: rack con aristas y dos filas de gotas; góndola con dos filas de ranuras rectangulares
     const cols = holeCols(g, x);
     if (!gond) {
       out.push(`<line x1="${f(x + 3)}" y1="${f(upTop)}" x2="${f(x + 3)}" y2="${f(g.floorY)}" stroke="${rc().upStroke}" stroke-opacity="0.45" stroke-width="1"/>`);
@@ -862,11 +862,8 @@ function holePath(cx, top, u) {
 }
 function slotRect(top, u) { return { w: 2.8, h: Math.max(2.2, u * 0.6), y: top + u * 0.12 }; }
 // las dos filas verticales de perforaciones de un parante; la "interior" es la que mira al hueco del rack
-// (la góndola tiene una sola fila de ranuras, del lado interior de cada parante)
-function holeCols(g, x) {
-  if (isGondola()) return [x === g.upL ? x + g.upW - 4 : x + 4];
-  return [x + g.upW * 0.3, x + g.upW * 0.7];
-}
+// dos filas por parante, en el rack (gotas) y en la góndola (ranuras)
+function holeCols(g, x) { return [x + g.upW * 0.3, x + g.upW * 0.7]; }
 function innerCol(g, side) { const c = holeCols(g, side === 'L' ? g.upL : g.upR); return side === 'L' ? c[c.length - 1] : c[0]; }
 // medidas de la gota del parante, compartidas por el parante y el conector
 function dropDims(u) { return { hw: Math.min(6.2, Math.max(3, u * 0.5)), hh: Math.max(2.4, u * 0.66) }; }
