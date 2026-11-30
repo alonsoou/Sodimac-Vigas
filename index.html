@@ -606,6 +606,7 @@ function autoName(list) {
     const bs = list.filter(i => i.kind === 'beam' && !!i.rear === rear).sort((a, b) => b.pos - a.pos);
     bs.forEach((b, i) => {
       if (!b.mid) b.mid = b.type === 'v7' ? 'v7' : 'v10';
+      if (rear && b.mid === 'v7') { b.type = 'v7'; return; }   // la viga 7 trasera (forrado) no cambia de tamaño
       if (bs.length === 1) b.type = b.pos > S.N / 2 ? 'termino' : 'inicio';
       else b.type = i === 0 ? 'termino' : i === bs.length - 1 ? 'inicio' : b.mid;
     });
@@ -838,8 +839,12 @@ function connectorSVG(g, pos, up) {
 }
 const connectorsSVG = connectorSVG;
 
+// Viga de 7 cm trasera: "Viga 7cm para forrado", siempre gris
+const isForrado = it => it.kind === 'beam' && it.rear && it.type === 'v7';
+const beamName = it => isForrado(it) ? 'Viga 7cm para forrado' : TYPES[it.type].name + (it.rear ? ' (trasera)' : '');
 function beamSVG(it, g, interactive) {
   const t = TYPES[it.type];
+  const C = isForrado(it) ? RACK_COLORS.gris : rc();
   const u = g.u;
   const h = (t.cm / 7) * 0.92 * u;
   const y = g.slotTop(it.pos - 1) + u / 2 - h / 2;   // centrada en el agujero del medio del conector
@@ -850,21 +855,24 @@ function beamSVG(it, g, interactive) {
   parts.push(`<g${interactive && !isPrev ? ` data-id="${it.id}"` : ''}${op}>`);
   parts.push(connectorSVG(g, it.pos, t.up));
   const yellow = S.opts.rackColor === 'amarillo';
-  const stroke = bad ? '#c62828' : (isSel ? (yellow ? '#1f3fa8' : '#f2d600') : rc().beamStroke);
+  const stroke = bad ? '#c62828' : (isSel ? (yellow ? '#1f3fa8' : '#f2d600') : C.beamStroke);
   const sw = bad || isSel ? 3 : 1;
-  parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${rc().beam}" stroke="${stroke}" stroke-width="${sw}"/>`);
-  parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(Math.max(1, h * 0.12))}" fill="${rc().beamTop}"/>`);
+  parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${C.beam}" stroke="${stroke}" stroke-width="${sw}"/>`);
+  parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(Math.max(1, h * 0.12))}" fill="${C.beamTop}"/>`);
   // tarima: franja café apoyada directo sobre la viga
   if (it.acc === 'tarima') {
     const th = Math.max(2.2, u * 0.32);
     parts.push(`<rect x="${f(x1 + 2)}" y="${f(y - th)}" width="${f(w - 4)}" height="${f(th)}" fill="#9a6a3a" stroke="#5e3d1d" stroke-width="1"/>`);
   }
   // arista del perfil, como en la viga real
-  parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.22)}" x2="${f(x2)}" y2="${f(y + h * 0.22)}" stroke="${rc().beamTop}" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
-  parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.82)}" x2="${f(x2)}" y2="${f(y + h * 0.82)}" stroke="${rc().beamStroke}" stroke-opacity="0.5" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
-  const label = it.rear ? "VIGA TRASERA" : t.label;
+  parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.22)}" x2="${f(x2)}" y2="${f(y + h * 0.22)}" stroke="${C.beamTop}" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
+  parts.push(`<line x1="${f(x1)}" y1="${f(y + h * 0.82)}" x2="${f(x2)}" y2="${f(y + h * 0.82)}" stroke="${C.beamStroke}" stroke-opacity="0.5" stroke-width="${f(Math.max(0.6, h * 0.05))}"/>`);
+  // el texto y la etiqueta van fuera del grupo con opacidad: la viga trasera se ve al 50% pero se lee bien
+  parts.push('</g>');
+  parts.push(`<g${interactive && !isPrev ? ` data-id="${it.id}"` : ''}${isPrev ? ' opacity="0.65"' : ''}>`);
+  const label = isForrado(it) ? 'Viga 7cm para forrado' : it.rear ? 'VIGA TRASERA' : t.label;
   const fs = Math.max(4, Math.min(h * 0.8, 17, (w * 0.86) / (label.length * 0.62)));
-  parts.push(`<text x="${f(x1 + w / 2)}" y="${f(y + h / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="${f(fs)}" fill="${rc().label}">${esc(label)}</text>`);
+  parts.push(`<text x="${f(x1 + w / 2)}" y="${f(y + h / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="${f(fs)}" fill="${C.label}">${esc(label)}</text>`);
   if (interactive) {
     // etiqueta con la perforación
     const pw = 26, ph = Math.max(10, Math.min(h * 0.8, 16));
@@ -1718,7 +1726,7 @@ function renderProps(force) {
   if (it.kind === 'beam') {
     const t = TYPES[it.type];
     propsEl.innerHTML = `
-      <p class="sel-title"><span>${esc(t.name)}${it.rear ? ' (trasera)' : ''}</span>${SEL_ICONS}</p>
+      <p class="sel-title"><span>${esc(beamName(it))}</span>${SEL_ICONS}</p>
       <div class="fields">
         <label class="full">Tipo
           ${it.type === 'termino' || it.type === 'inicio'
