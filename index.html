@@ -2334,7 +2334,10 @@ const CLOUD = {
 };
 const SAVED_KEY = 'editorVigas.saved.v1';       // racks guardados en el navegador (versiones anteriores)
 const SESSION_KEY = 'editorVigas.session.v1';   // sesión iniciada en este navegador
-const cloudOn = () => !!(CLOUD.url && CLOUD.key);
+// Inicio de sesión y nube apagados por ahora (hasta que aprueben la app): se guarda en el navegador.
+// Para volver a encenderlos, cambia LOGIN_ON a true.
+const LOGIN_ON = false;
+const cloudOn = () => LOGIN_ON && !!(CLOUD.url && CLOUD.key);
 let SAVED = [];                                  // copia en memoria de los racks de la nube
 const cloud = { session: null, status: 'off', error: '', loading: false, microsoft: false };
 
@@ -2489,7 +2492,7 @@ function renderCloud() {
   renderGate();
   const bar = document.getElementById('cloudBar');
   if (!bar) return;
-  if (!cloudOn()) { bar.innerHTML = `<p class="cloud-note">Guardando en este navegador. La nube aún no está configurada.</p>`; return; }
+  if (!cloudOn()) { bar.innerHTML = `<p class="cloud-note">Guardando en este navegador.</p>`; return; }
   if (!cloud.session) { bar.innerHTML = ''; return; }
   const pending = localSaved().filter(e => !SAVED.some(x => x.key === e.key)).length;
   bar.innerHTML = `<div class="cloud-ok">
