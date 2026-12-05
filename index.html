@@ -2334,9 +2334,9 @@ const CLOUD = {
 };
 const SAVED_KEY = 'editorVigas.saved.v1';       // racks guardados en el navegador (versiones anteriores)
 const SESSION_KEY = 'editorVigas.session.v1';   // sesión iniciada en este navegador
-// Inicio de sesión y nube apagados por ahora (hasta que aprueben la app): se guarda en el navegador.
-// Para volver a encenderlos, cambia LOGIN_ON a true.
-const LOGIN_ON = false;
+// Inicio de sesión y guardado de racks en la nube (Supabase).
+// Para apagarlos (y guardar solo en el navegador), cambia LOGIN_ON a false.
+const LOGIN_ON = true;
 const cloudOn = () => LOGIN_ON && !!(CLOUD.url && CLOUD.key);
 let SAVED = [];                                  // copia en memoria de los racks de la nube
 const cloud = { session: null, status: 'off', error: '', loading: false, microsoft: false };

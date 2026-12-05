@@ -42,7 +42,7 @@ Abre la página en Chrome o Edge (GitHub Pages) o `index.html` con doble clic. E
 
 ## Racks guardados en la nube (Supabase)
 
-> **Por ahora el inicio de sesión y la nube están apagados** (hasta que aprueben la app): la app abre directo y los racks se guardan en el navegador. Para encenderlos de nuevo, en `index.html` cambia `const LOGIN_ON = false;` a `true`.
+> El inicio de sesión y la nube se pueden apagar cambiando `const LOGIN_ON = true;` a `false` en `index.html` (la app abre directo y guarda en el navegador).
 
 Los racks guardados se guardan en una base de datos en la nube (Supabase), no en el navegador. Así se ven iguales desde cualquier computadora o celular, y todos los que inician sesión trabajan sobre los mismos racks.
 
