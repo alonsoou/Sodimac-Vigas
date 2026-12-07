@@ -321,6 +321,25 @@
   .row > * { flex: 1; }
   .stack { display: flex; flex-direction: column; gap: 8px; }
 
+  /* centro: barra de guardado arriba y el rack (con su tabla abajo) */
+  .center-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; }
+  .center-col .stage { flex: 1; }
+  .save-bar { flex: none; padding: 10px 14px; }
+  .save-row { display: flex; align-items: flex-end; gap: 10px 14px; flex-wrap: wrap; }
+  .save-bar #saveFields { display: flex; flex-wrap: wrap; gap: 8px 12px; flex: 1 1 520px; min-width: 0; align-items: flex-end; }
+  .save-bar #saveFields > * { flex: 1 1 104px; min-width: 104px; font-size: 12px; color: var(--muted); }
+  .save-bar #saveFields .lado-field { flex: 1.4 1 170px; min-width: 170px; }
+  .save-bar .stepper button { width: 30px; font-size: 16px; padding: 3px 0; }
+  .save-bar .stepper input { font-size: 14px; }
+  .save-bar #btnSave { flex: none; padding: 8px 20px; }
+  .save-bar #saveHint { margin: 6px 0 0; font-size: 11.5px; }
+  .head-sep { width: 1px; height: 22px; background: var(--header-line); margin: 0 2px; }
+  /* avisos: aparecen abajo al centro */
+  .msg.toast { margin: 0; min-height: 0; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 80; max-width: min(560px, calc(100% - 32px));
+    background: var(--tip); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  .msg.toast:empty { display: none; }
+  .msg.toast.err { background: var(--danger); color: #fff; }
+  .msg.toast.ok { color: #fff; }
   .stage {
     position: relative; min-height: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -366,6 +385,7 @@
   }
 
   @media (max-width: 1100px) {
+    .center-col .stage { flex: none; }
     main { grid-template-columns: 220px minmax(0, 1fr); height: auto; }
     aside.right { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
     aside.right section { flex: 1 1 280px; }
@@ -374,7 +394,10 @@
   @media (max-width: 700px) {
     main { grid-template-columns: 1fr; padding: 10px 16px; }
     aside.left { display: contents; }
-    .sec-pal { order: 1; } .stage { order: 2; } .sec-data { order: 3; }
+    .sec-pal { order: 1; } .center-col { order: 2; } .sec-data { order: 3; }
+    aside.right section { flex: none; }
+    .save-row { flex-direction: column; align-items: stretch; }
+    .save-bar #saveFields { flex: none; }
     aside.right { order: 4; flex-direction: column; }
     header { padding: 8px 16px; } header button { padding: 5px 9px; font-size: 13px; }
     .palette { display: grid; grid-template-columns: 1fr 1fr; }
@@ -434,6 +457,9 @@
     <!--LOGO--><svg class="logo" role="img" aria-label="Sodimac" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 793" style="fill-rule:evenodd;clip-rule:evenodd"><g transform="translate(-11.493274 -143.544411)"><path class="house" d="M813.47,219.089L1068.507,511.595L1068.507,936.456L11.493,936.456L11.493,511.595L267.135,219.089L464.758,219.089L464.758,143.544L615.846,143.544L615.846,219.089L813.47,219.089ZM992.963,587.14L577.772,587.14L577.772,860.307L992.963,860.307L992.963,587.14Z"/><g transform="matrix(60.435303,0,0,60.435303,11.493274,143.544411)"><rect x="1.25" y="7.34" width="6.87" height="4.52" fill="#eb1c2d"/><path d="M15.93,6.08L12.79,2.49L6.24,2.49L9.38,6.08L15.93,6.08Z" fill="#0071b9"/><path d="M7.81,6.09L4.74,2.48L1.58,6.09L7.81,6.09Z" fill="#fcdd00"/></g></g></svg><!--/LOGO-->
   </div>
   <div class="spacer"></div>
+  <button type="button" id="btnPng" class="icon-btn" title="Descargar imagen (PNG)" aria-label="Descargar imagen PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+  <button type="button" id="btnCopy" class="icon-btn" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+  <span class="head-sep" aria-hidden="true"></span>
   <button type="button" id="btnSearch" class="icon-btn" title="Buscar racks (Ctrl+K)" aria-label="Buscar racks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <div class="user-box" id="userBox" hidden>
     <span class="user-dot" id="userDot"></span>
@@ -462,6 +488,20 @@
     </section>
   </aside>
 
+  <div class="center-col">
+    <section class="save-bar" aria-label="Guardar rack">
+      <div class="save-row">
+        <div class="fields" id="saveFields">
+          <label>Pasillo<span class="stepper"><button type="button" data-mstep="-1" data-for="pasillo" aria-label="Menos">−</button><input data-meta="pasillo" inputmode="numeric"><button type="button" data-mstep="1" data-for="pasillo" aria-label="Más">+</button></span></label>
+          <div class="lado-field">Lado<div class="seg seg-full" id="ladoSeg"><button type="button" data-lado="1">1</button><button type="button" data-lado="2">2</button><button type="button" data-lado="Cabecera">Cabecera</button></div></div>
+          <label>Metro<span class="stepper"><button type="button" data-mstep="-1" data-for="metro" aria-label="Menos">−</button><input data-meta="metro" inputmode="numeric"><button type="button" data-mstep="1" data-for="metro" aria-label="Más">+</button></span></label>
+          <label title="Para racks iguales en varios metros seguidos (ej. del 1 al 4). Déjalo vacío para un solo metro.">Hasta metro<span class="stepper"><button type="button" data-mstep="-1" data-for="metroHasta" aria-label="Menos">−</button><input data-meta="metroHasta" inputmode="numeric" placeholder="—"><button type="button" data-mstep="1" data-for="metroHasta" aria-label="Más">+</button></span></label>
+          <label>Bays<span class="stepper"><button type="button" data-mstep="-1" data-for="bays" aria-label="Menos">−</button><input data-meta="bays" inputmode="numeric"><button type="button" data-mstep="1" data-for="bays" aria-label="Más">+</button></span></label>
+        </div>
+        <button class="primary" id="btnSave">Guardar</button>
+      </div>
+      <p class="hint" id="saveHint"></p>
+    </section>
   <div class="stage" id="stage">
     <svg id="rack" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="stage-tip" id="tip"></div>
@@ -470,6 +510,7 @@
       <button id="btnRedo" title="Rehacer (Ctrl+Y)">↷ Rehacer</button>
       <button id="btnReset" title="Volver al ejemplo inicial">Reiniciar</button>
     </div>
+  </div>
   </div>
 
   <aside class="right">
@@ -495,26 +536,10 @@
     <section id="savedSec" class="compact">
       <h2>Racks guardados</h2>
       <div id="cloudBar" class="cloud-bar"></div>
-      <div class="fields" id="saveFields">
-        <label>Pasillo<span class="stepper"><button type="button" data-mstep="-1" data-for="pasillo" aria-label="Menos">−</button><input data-meta="pasillo" inputmode="numeric"><button type="button" data-mstep="1" data-for="pasillo" aria-label="Más">+</button></span></label>
-        <div class="lado-field">Lado<div class="seg seg-full" id="ladoSeg"><button type="button" data-lado="1">1</button><button type="button" data-lado="2">2</button><button type="button" data-lado="Cabecera">Cabecera</button></div></div>
-        <label>Metro<span class="stepper"><button type="button" data-mstep="-1" data-for="metro" aria-label="Menos">−</button><input data-meta="metro" inputmode="numeric"><button type="button" data-mstep="1" data-for="metro" aria-label="Más">+</button></span></label>
-        <label title="Para racks iguales en varios metros seguidos (ej. del 1 al 4). Déjalo vacío para un solo metro.">Hasta metro<span class="stepper"><button type="button" data-mstep="-1" data-for="metroHasta" aria-label="Menos">−</button><input data-meta="metroHasta" inputmode="numeric" placeholder="—"><button type="button" data-mstep="1" data-for="metroHasta" aria-label="Más">+</button></span></label>
-        <label>Bays<span class="stepper"><button type="button" data-mstep="-1" data-for="bays" aria-label="Menos">−</button><input data-meta="bays" inputmode="numeric"><button type="button" data-mstep="1" data-for="bays" aria-label="Más">+</button></span></label>
-      </div>
-      <p class="hint" id="saveHint" style="margin-top:8px"></p>
-      <button class="primary" id="btnSave" style="width:100%">Guardar rack</button>
-    </section>
-    <section class="compact">
-      <h2>Imagen</h2>
-      <div class="row">
-        <button class="primary" id="btnPng">Descargar PNG</button>
-        <button id="btnCopy">Copiar imagen</button>
-      </div>
-      <div class="msg" id="msg"></div>
     </section>
   </aside>
 </main>
+<div class="msg toast" id="msg" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -2268,7 +2293,7 @@ const msgEl = document.getElementById('msg');
 let msgTimer = null;
 function flash(text, bad) {
   msgEl.textContent = text;
-  msgEl.className = 'msg ' + (bad ? 'err' : 'ok');
+  msgEl.className = 'msg toast ' + (bad ? 'err' : 'ok');
   clearTimeout(msgTimer);
   msgTimer = setTimeout(() => { msgEl.textContent = ''; }, 5000);
 }
@@ -2619,7 +2644,7 @@ function renderSaved() {
   const exists = complete && list.some(e => e.key === rackKey(m));
   const btn = document.getElementById('btnSave');
   btn.disabled = !complete;
-  btn.textContent = exists ? 'Reemplazar rack guardado' : 'Guardar rack';
+  btn.textContent = exists ? 'Reemplazar' : 'Guardar';
   document.getElementById('saveHint').textContent = !complete
     ? 'Escribe pasillo, lado y metro para poder guardarlo.'
     : exists ? `${rackName(m)} ya está guardado. Al guardar se reemplaza.` : `Se guardará como ${rackName(m)}.`;
