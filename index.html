@@ -325,6 +325,16 @@
   .center-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; }
   .center-col .stage { flex: 1; }
   .save-bar { flex: none; padding: 10px 14px; }
+  /* aditamentos en una franja arriba del rack */
+  .acc-strip { flex: none; padding: 8px 12px; }
+  .acc-strip h2 { margin-bottom: 6px; }
+  .acc-strip .palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .acc-strip .pal-item { padding: 4px 8px; gap: 8px; border-radius: 6px; }
+  .acc-strip .pal-item .pal-swatch { width: 30px; max-height: 16px; }
+  .acc-strip .pal-item b { font-size: 12px; white-space: nowrap; }
+  .acc-strip .pal-item small { display: none; }
+  .acc-strip .pal-item .spec { display: block; font-size: 10.5px; color: var(--muted); }
+  .user-box { border-right: 0; }
   .save-row { display: flex; align-items: flex-end; gap: 10px 14px; flex-wrap: wrap; }
   .save-bar #saveFields { display: flex; flex-wrap: wrap; gap: 8px 12px; flex: 1 1 520px; min-width: 0; align-items: flex-end; }
   .save-bar #saveFields > * { flex: 1 1 104px; min-width: 104px; font-size: 12px; color: var(--muted); }
@@ -394,7 +404,8 @@
   @media (max-width: 700px) {
     main { grid-template-columns: 1fr; padding: 10px 16px; }
     aside.left { display: contents; }
-    .sec-pal { order: 1; } .center-col { order: 2; } .sec-data { order: 3; }
+    .sec-pal { order: 1; } .center-col { order: 2; } #propsSec { order: 3; } .sec-data { order: 3; }
+    .center-col > .acc-strip { order: -1; }
     aside.right section { flex: none; }
     .save-row { flex-direction: column; align-items: stretch; }
     .save-bar #saveFields { flex: none; }
@@ -466,7 +477,6 @@
     <span class="user-email" id="userEmail"></span>
     <button type="button" id="cloudOut" title="Cerrar sesión">Salir</button>
   </div>
-  <button id="btnTheme" class="icon-btn" title="Cambiar entre modo noche y modo luz" aria-label="Cambiar entre modo noche y modo luz"></button>
 </header>
 
 <main>
@@ -482,13 +492,26 @@
       <h2>Vigas</h2>
       <div class="palette" id="paletteBeams"></div>
     </section>
-    <section class="sec-pal">
-      <h2>Aditamentos</h2>
-      <div class="palette" id="paletteAcc"></div>
+    <section id="propsSec">
+      <h2>Selección</h2>
+      <div id="props"></div>
     </section>
   </aside>
 
   <div class="center-col">
+    <section class="sec-pal acc-strip">
+      <h2>Aditamentos</h2>
+      <div class="palette" id="paletteAcc"></div>
+    </section>
+  <div class="stage" id="stage">
+    <svg id="rack" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="stage-tip" id="tip"></div>
+    <div class="stage-tools">
+      <button id="btnUndo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button>
+      <button id="btnRedo" title="Rehacer (Ctrl+Y)">↷ Rehacer</button>
+      <button id="btnReset" title="Volver al ejemplo inicial">Reiniciar</button>
+    </div>
+  </div>
     <section class="save-bar" aria-label="Guardar rack">
       <div class="save-row">
         <div class="fields" id="saveFields">
@@ -502,22 +525,9 @@
       </div>
       <p class="hint" id="saveHint"></p>
     </section>
-  <div class="stage" id="stage">
-    <svg id="rack" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div class="stage-tip" id="tip"></div>
-    <div class="stage-tools">
-      <button id="btnUndo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button>
-      <button id="btnRedo" title="Rehacer (Ctrl+Y)">↷ Rehacer</button>
-      <button id="btnReset" title="Volver al ejemplo inicial">Reiniciar</button>
-    </div>
-  </div>
   </div>
 
   <aside class="right">
-    <section id="propsSec">
-      <h2>Selección</h2>
-      <div id="props"></div>
-    </section>
     <section class="sec-data">
       <h2>Datos del rack</h2>
       <div class="fields">
@@ -805,8 +815,9 @@ const rackWidthFactor = () => clamp(0.62 + (largoCm() - 122) * 0.38 / 128, 0.3, 
 function geometry(W, H, N, withTable, extra) {
   const tableH = withTable ? 74 : 0;
   const tableGap = withTable ? 22 : 0;
-  const topY = 18;
-  const floorY = H - 16 - tableH - tableGap - 12;
+  // la tabla Pasillo / Lado / Metro / Bays va arriba del rack
+  const topY = 18 + tableH + tableGap;
+  const floorY = H - 16 - 12;
   const gond = S.opts.rackType === 'gondola';
   const T = N + (extra || 0) + (gond ? 4 : 0);            // la góndola deja 4 hoyitos (10 cm) de alto para el zócalo
   const u = (floorY - topY) / T;
@@ -817,7 +828,7 @@ function geometry(W, H, N, withTable, extra) {
   const innerL = upL + upW, innerR = upR;
   return {
     W, H, N, u, topY, floorY, upW, upL, upR, innerL, innerR, tableH,
-    tableY: floorY + 12 + tableGap,
+    tableY: 10,
     // en la góndola las ranuras empiezan arriba del zócalo (2 ranuras de alto libres abajo)
     slotTop: p => topY + (N + (extra || 0) - p) * u,
     vFromY: y => N + (extra || 0) - (y - topY) / u,
@@ -1663,7 +1674,7 @@ function showTip(text, bad) {
 }
 
 /* ---------- Paleta ---------- */
-const palette = document.querySelector('aside.left');
+const palette = document.querySelector('main');   // las piezas están en la columna izquierda y en la franja de aditamentos
 function buildPalette() {
   document.getElementById('paletteBeams').innerHTML = ['v7', 'v10'].map(k => {
     const t = TYPES[k];
@@ -2263,9 +2274,8 @@ document.querySelectorAll('[data-model]').forEach(btn => btn.addEventListener('c
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 function paintThemeButton() {
-  const b = document.getElementById('btnTheme');
-  b.innerHTML = isDark() ? SUN : MOON;
-  b.title = isDark() ? 'Modo luz' : 'Modo noche';
+  const b = document.getElementById('btnTheme');   // (la cabecera ya no lo tiene; queda el switch del inicio de sesión)
+  if (b) { b.innerHTML = isDark() ? SUN : MOON; b.title = isDark() ? 'Modo luz' : 'Modo noche'; }
   document.getElementById('gateTheme').setAttribute('aria-checked', String(isDark()));   // switch del inicio de sesión
 }
 function toggleTheme() {
@@ -2274,7 +2284,7 @@ function toggleTheme() {
   try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* sin almacenamiento */ }
   paintThemeButton(); render();
 }
-document.getElementById('btnTheme').onclick = toggleTheme;
+document.getElementById('btnTheme')?.addEventListener('click', toggleTheme);
 document.getElementById('gateTheme').onclick = toggleTheme;
 try { const t = localStorage.getItem(THEME_KEY); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) { /* sin almacenamiento */ }
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { paintThemeButton(); render(); });
