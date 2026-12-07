@@ -321,6 +321,37 @@
   .row > * { flex: 1; }
   .stack { display: flex; flex-direction: column; gap: 8px; }
 
+  /* ficha de requerimientos */
+  .ficha-veil { padding-top: 3vh; }
+  #fichaPdf { white-space: nowrap; }
+  .ficha-box { width: min(1240px, 100%); max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; }
+  .ficha-body { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 16px; min-height: 0; flex: 1; }
+  .ficha-form { overflow-y: auto; padding-right: 6px; min-height: 0; }
+  .ficha-form h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 8px; }
+  .ficha-form h3 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .ficha-form h3:first-child { margin-top: 0; }
+  .ficha-note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  .ficha-acc { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 6px; align-items: center; font-size: 12.5px; margin-bottom: 5px; }
+  .ficha-acc b { text-align: center; }
+  .ficha-acc.extra { grid-template-columns: 1fr 52px 1fr 28px; }
+  .ficha-acc input { padding: 5px 7px; font-size: 12.5px; }
+  .ficha-acc button { padding: 2px 0; }
+  .ficha-add { margin-top: 4px; font-size: 12.5px; padding: 5px 10px; }
+  .ficha-row { display: grid; grid-template-columns: 112px 86px 1fr; gap: 6px; align-items: center; font-size: 12.5px; margin-bottom: 5px; }
+  .ficha-row.short { grid-template-columns: 1fr 86px; }
+  .ficha-row input { padding: 5px 7px; font-size: 12.5px; }
+  .seg.seg-sm { padding: 2px; }
+  .seg.seg-sm button { padding: 2px 10px; font-size: 11.5px; }
+  .ficha-preview { overflow-y: auto; min-height: 0; background: #e9ecf0; border-radius: 10px; padding: 16px; }
+  .ficha-preview svg { display: block; width: 100%; height: auto; max-width: 820px; margin: 0 auto; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.18); border-radius: 2px; }
+  @media (max-width: 900px) { .ficha-body { grid-template-columns: 1fr; overflow-y: auto; } .ficha-form, .ficha-preview { overflow: visible; } }
+  .head-sep { width: 1px; height: 22px; background: var(--header-line); margin: 0 2px; }
+  /* avisos: aparecen abajo al centro */
+  .msg.toast { margin: 0; min-height: 0; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 80; max-width: min(560px, calc(100% - 32px));
+    background: var(--tip); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  .msg.toast:empty { display: none; }
+  .msg.toast.err { background: var(--danger); color: #fff; }
+  .msg.toast.ok { color: #fff; }
   .stage {
     position: relative; min-height: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -407,6 +438,17 @@
   </div>
   <p class="gate-foot">Hecho con ❤️ por Alonso Patiño Montaño - HC Pachuca. 2026.</p>
 </div>
+<div class="search-veil ficha-veil" id="fichaVeil" hidden>
+  <section class="search-box ficha-box" role="dialog" aria-modal="true" aria-label="Ficha de requerimientos">
+    <div class="search-head"><h2>Ficha de requerimientos</h2>
+      <div class="row" style="gap:8px"><button type="button" class="primary" id="fichaPdf">Descargar PDF</button><button type="button" class="search-close" id="fichaClose" aria-label="Cerrar">✕</button></div>
+    </div>
+    <div class="ficha-body">
+      <div class="ficha-form" id="fichaForm"></div>
+      <div class="ficha-preview" id="fichaPreview"></div>
+    </div>
+  </section>
+</div>
 <div class="search-veil" id="searchVeil" hidden>
     <section id="searchSec" class="search-box" role="dialog" aria-modal="true" aria-label="Buscar racks">
       <div class="search-head"><h2>Buscar racks</h2><button type="button" class="search-close" id="searchClose" aria-label="Cerrar">✕</button></div>
@@ -434,6 +476,10 @@
     <!--LOGO--><svg class="logo" role="img" aria-label="Sodimac" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 793" style="fill-rule:evenodd;clip-rule:evenodd"><g transform="translate(-11.493274 -143.544411)"><path class="house" d="M813.47,219.089L1068.507,511.595L1068.507,936.456L11.493,936.456L11.493,511.595L267.135,219.089L464.758,219.089L464.758,143.544L615.846,143.544L615.846,219.089L813.47,219.089ZM992.963,587.14L577.772,587.14L577.772,860.307L992.963,860.307L992.963,587.14Z"/><g transform="matrix(60.435303,0,0,60.435303,11.493274,143.544411)"><rect x="1.25" y="7.34" width="6.87" height="4.52" fill="#eb1c2d"/><path d="M15.93,6.08L12.79,2.49L6.24,2.49L9.38,6.08L15.93,6.08Z" fill="#0071b9"/><path d="M7.81,6.09L4.74,2.48L1.58,6.09L7.81,6.09Z" fill="#fcdd00"/></g></g></svg><!--/LOGO-->
   </div>
   <div class="spacer"></div>
+  <button type="button" id="btnFicha" class="icon-btn" title="Ficha de requerimientos (PDF)" aria-label="Ficha de requerimientos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg></button>
+  <button type="button" id="btnPng" class="icon-btn" title="Descargar imagen (PNG)" aria-label="Descargar imagen PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+  <button type="button" id="btnCopy" class="icon-btn" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+  <span class="head-sep" aria-hidden="true"></span>
   <button type="button" id="btnSearch" class="icon-btn" title="Buscar racks (Ctrl+K)" aria-label="Buscar racks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <div class="user-box" id="userBox" hidden>
     <span class="user-dot" id="userDot"></span>
@@ -505,16 +551,9 @@
       <p class="hint" id="saveHint" style="margin-top:8px"></p>
       <button class="primary" id="btnSave" style="width:100%">Guardar rack</button>
     </section>
-    <section class="compact">
-      <h2>Imagen</h2>
-      <div class="row">
-        <button class="primary" id="btnPng">Descargar PNG</button>
-        <button id="btnCopy">Copiar imagen</button>
-      </div>
-      <div class="msg" id="msg"></div>
-    </section>
   </aside>
 </main>
+<div class="msg toast" id="msg" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -627,7 +666,7 @@ function normalizeItem(it, N) {
     for (const k of Object.keys(it)) delete it[k];
     Object.assign(it, { id, kind: 'beam', type: 'v7', pos, acc: 'tarima' });
   }
-  if (it.kind === 'beam' && it.acc && it.acc !== 'tarima') delete it.acc;   // ya no existe la opción de brazos
+  if (it.kind === 'beam' && it.acc && (it.acc !== 'tarima' || it.rear)) delete it.acc;   // sin brazos; las traseras no llevan tarima
   if (it.kind === 'beam' && TYPES[it.type]) {
     const t = TYPES[it.type];
     it.pos = clamp(it.pos, Math.max(t.slots, 3 - t.up), N - t.up);
@@ -642,7 +681,7 @@ function load() {
     if (!s || !Array.isArray(s.items)) return null;
     const d = defaultState();
     const N = s.N || d.N;
-    return { N, meta: mergeMeta(s.meta), opts: { ...d.opts, ...s.opts }, items: s.items.map(it => normalizeItem(it, N)) };
+    return { N, meta: mergeMeta(s.meta), opts: { ...d.opts, ...s.opts }, items: s.items.map(it => normalizeItem(it, N)), ...(s.ficha ? { ficha: s.ficha } : {}) };
   } catch (e) { return null; }
 }
 function save() {
@@ -1006,7 +1045,7 @@ function beamSVG(it, g, interactive) {
   parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${C.beam}" stroke="${stroke}" stroke-width="${sw}"/>`);
   parts.push(`<rect x="${f(x1)}" y="${f(y)}" width="${f(w)}" height="${f(Math.max(1, h * 0.12))}" fill="${C.beamTop}"/>`);
   // tarima: franja café apoyada directo sobre la viga
-  if (it.acc === 'tarima') {
+  if (it.acc === 'tarima' && !it.rear) {
     const th = Math.max(2.2, u * 0.32);
     parts.push(`<rect x="${f(x1 + 2)}" y="${f(y - th)}" width="${f(w - 4)}" height="${f(th)}" fill="#9a6a3a" stroke="#5e3d1d" stroke-width="1"/>`);
   }
@@ -1974,9 +2013,9 @@ function renderPropsInner(force) {
         <p class="hint full" style="margin:0">El nombre cambia solo: arriba de todas es de término y abajo de todas es de inicio.</p>
         <label>Perforación <input data-prop="pos" type="number" min="${posMin(it.type)}" max="${posMax(it.type)}" step="1" value="${it.pos}"></label>
         <label>Conector <input value="${it.pos} – ${it.pos - 2}" disabled title="Agujeros del conector; la viga va en el del medio"></label>
-        <div class="full" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Sobre la viga
+        ${it.rear ? '' : `<div class="full" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Sobre la viga
           <div class="seg seg-full">${[['', 'Nada'], ['tarima', 'Tarima']].map(([k, n]) => `<button type="button" title="${n}" data-acc="${k}" class="${(it.acc || '') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-        </div>
+        </div>`}
         <label class="check full" style="flex-direction:row"><input data-prop="rear" type="checkbox"${it.rear ? ' checked' : ''}> Convertir en viga trasera (50% opacidad)</label>
       </div>
       <div class="row" style="margin-top:10px">
@@ -2062,7 +2101,7 @@ propsEl.addEventListener('change', e => {
     } else if (prop === 'rear') {
       const rear = e.target.checked;
       if (!canPlaceBeam(it.type, it.pos, it.id, rear)) { flash('Ya hay una viga en esa posición en ese plano.', true); render(true); return; }
-      if (rear) it.rear = true; else delete it.rear;
+      if (rear) { it.rear = true; delete it.acc; } else delete it.rear;   // las vigas traseras no llevan tarima
     }
   } else {
     if (prop === 'top' && KINDS[it.kind].fixedH) {
@@ -2268,7 +2307,7 @@ const msgEl = document.getElementById('msg');
 let msgTimer = null;
 function flash(text, bad) {
   msgEl.textContent = text;
-  msgEl.className = 'msg ' + (bad ? 'err' : 'ok');
+  msgEl.className = 'msg toast ' + (bad ? 'err' : 'ok');
   clearTimeout(msgTimer);
   msgTimer = setTimeout(() => { msgEl.textContent = ''; }, 5000);
 }
@@ -2322,6 +2361,298 @@ document.getElementById('btnCopy').onclick = async () => {
   } catch (err) {
     flash('El navegador no permitió copiar la imagen. Usa el botón PNG.', true);
   }
+};
+
+/* ---------- Ficha de requerimientos (vista previa y PDF) ---------- */
+// Logo de Sodimac para la ficha (dibujo 85.04 x 13.23)
+const PDF_LOGO = /*PDFLOGO*/`<path d="M26.49,10.53c0,.56-.14,1.04-.43,1.45-.29.41-.68.72-1.19.94-.51.22-1.09.32-1.75.32-.18,0-.41-.01-.68-.04-.27-.02-.62-.09-1.07-.2-.44-.11-.9-.27-1.38-.48v-2.19c.45.28.89.51,1.33.7.43.18.9.28,1.4.28.46,0,.75-.08.89-.23.13-.15.2-.3.2-.43,0-.24-.12-.44-.35-.61-.23-.17-.57-.34-1.01-.51-.49-.2-.92-.43-1.29-.67-.37-.24-.67-.55-.9-.91-.23-.36-.35-.8-.35-1.29s.12-.91.35-1.3c.24-.39.6-.7,1.08-.93.48-.23,1.08-.35,1.77-.35.5,0,.96.05,1.38.14.42.1.77.21,1.04.32.27.12.46.21.57.28v2.09c-.36-.26-.77-.49-1.22-.7-.45-.21-.93-.31-1.44-.31-.33,0-.58.06-.73.19-.15.13-.22.29-.22.48,0,.18.07.33.22.46.15.13.42.29.8.47.68.32,1.23.61,1.64.87s.73.55.97.89c.23.34.35.75.35,1.26" fill="#eb1c2d"/><path d="M34.73,8.74c0-.33-.05-.63-.15-.9-.1-.27-.24-.51-.44-.71-.2-.2-.43-.36-.72-.47-.28-.11-.61-.17-.98-.17-.71,0-1.26.21-1.67.62-.4.41-.61.95-.61,1.62s.2,1.21.61,1.62c.41.41.96.62,1.66.62.48,0,.9-.1,1.24-.29.34-.19.6-.46.78-.8.18-.34.27-.73.27-1.16M37.42,8.74c0,.82-.19,1.57-.57,2.25-.38.69-.94,1.23-1.68,1.63-.74.4-1.65.61-2.72.61s-2-.21-2.75-.63c-.75-.42-1.31-.97-1.67-1.66-.36-.69-.55-1.42-.55-2.2s.18-1.52.54-2.21c.36-.68.92-1.23,1.67-1.65.75-.42,1.67-.63,2.75-.63.81,0,1.53.12,2.16.36.63.24,1.15.56,1.56.98.41.41.72.89.93,1.43.21.54.32,1.12.32,1.72" fill="#eb1c2d"/><path d="M44.9,8.79c0-.71-.14-1.27-.41-1.66-.27-.4-.6-.66-.98-.8-.38-.13-.77-.2-1.17-.2h-1.12v5.18h1.12c.69,0,1.29-.16,1.79-.49.5-.33.76-1,.76-2.03M47.58,8.9c0,.9-.16,1.62-.49,2.16-.33.54-.71.98-1.15,1.32-.63.49-1.5.74-2.63.74h-4.72V4.37h3.64c.55,0,1.01.03,1.4.09.39.06.74.14,1.05.24.31.1.58.22.79.35.22.13.41.27.59.41.3.24.56.53.79.87.23.33.4.72.54,1.16.13.44.2.91.2,1.43" fill="#eb1c2d"/><rect x="48.66" y="4.37" width="2.64" height="8.75" fill="#eb1c2d"/><polygon points="62.72 13.12 60.09 13.12 60.09 8.05 57.71 10.98 57.5 10.98 55.11 8.05 55.11 13.12 52.55 13.12 52.55 4.37 54.94 4.37 57.63 7.65 60.33 4.37 62.72 4.37 62.72 13.12" fill="#eb1c2d"/><path d="M69.91,9.82l-1.28-3.19-1.29,3.19h2.57ZM73.93,13.12h-2.7l-.71-1.77h-3.8l-.73,1.77h-2.7l3.87-8.75h2.92l3.86,8.75Z" fill="#eb1c2d"/><path d="M81.99,12.46c-.36.19-.73.34-1.11.45-.38.11-.76.2-1.15.24-.38.05-.78.07-1.2.07-.76,0-1.44-.11-2.05-.32-.6-.21-1.13-.52-1.57-.93-.44-.41-.78-.89-1-1.44-.22-.55-.33-1.15-.33-1.81,0-.75.13-1.41.39-1.98.26-.56.62-1.04,1.09-1.41.47-.37,1-.65,1.6-.83.6-.18,1.23-.27,1.9-.27.99,0,2.12.22,3.38.66v2.32c-.43-.27-.86-.49-1.29-.67-.42-.18-.92-.27-1.49-.27-.51,0-.98.1-1.43.3-.44.2-.8.49-1.07.86-.27.38-.4.81-.4,1.31,0,.44.12.85.35,1.21.24.37.56.66.98.88.42.22.89.32,1.42.32.42,0,.83-.05,1.2-.15.38-.1.7-.22.96-.34.26-.13.52-.28.8-.45v2.21Z" fill="#eb1c2d"/><path d="M83.79,11.55v.37h.18c.1,0,.17-.02.22-.04.04-.03.07-.07.07-.13,0-.07-.02-.12-.07-.15-.05-.03-.12-.04-.22-.04h-.17ZM83.61,11.41h.34c.15,0,.27.03.35.08.08.05.12.12.12.23,0,.08-.03.14-.07.2-.04.05-.11.08-.19.1l.25.51h-.19l-.22-.49h-.21v.49h-.17v-1.11Z" fill="#eb1c2d"/><path d="M83.97,11.08c-.14,0-.28.03-.39.09-.12.06-.23.14-.31.26-.06.08-.11.17-.14.26-.03.09-.05.19-.05.29,0,.12.02.23.06.35.05.11.11.2.2.29.09.09.19.15.29.2.22.09.46.09.68,0,.11-.05.21-.11.3-.2.09-.08.15-.18.2-.29.04-.11.07-.23.07-.35,0-.12-.02-.23-.07-.34-.04-.11-.11-.21-.19-.29-.08-.09-.18-.15-.29-.2-.11-.04-.23-.07-.35-.07M83.97,13.05c-.14,0-.27-.03-.41-.08-.13-.06-.25-.14-.34-.24-.1-.1-.18-.21-.23-.34-.06-.13-.08-.27-.08-.41,0-.12.02-.23.06-.35.04-.11.1-.22.17-.31.1-.13.23-.23.37-.3.26-.13.6-.14.88-.03.13.05.25.13.34.24.1.1.18.21.23.34.05.13.08.27.08.4,0,.14-.03.28-.08.41-.06.13-.14.25-.24.34-.1.1-.22.18-.35.23-.13.05-.27.08-.4.08" fill="#eb1c2d"/><polygon fill="#231f20" points="13.27 1.25 10 1.25 10 0 8.75 0 7.5 0 7.5 1.25 4.23 1.25 0 6.09 0 13.12 17.49 13.12 17.49 6.09 13.27 1.25"/><rect x="1.25" y="7.34" width="6.87" height="4.52" fill="#eb1c2d"/><rect x="9.37" y="7.34" width="6.87" height="4.52" fill="#fff"/><polygon points="15.93 6.08 12.79 2.49 6.24 2.49 9.38 6.08 15.93 6.08" fill="#0071b9"/><polygon points="7.81 6.09 4.74 2.48 1.58 6.09 7.81 6.09" fill="#fcdd00"/>`/*/PDFLOGO*/;
+const EQUIPOS = ['RACK', 'RACK REFORZADO', 'RACK SILLAS', 'RACK "C"', 'RACK GOND.', 'HI CUBE', 'GONDOLA'];
+const EXHIB = ['Mb especial 1', 'Mb especial 2', 'Mb especial 3', 'Casetón 1', 'Casetón 2', 'Casetón 3', 'Forro fondo', 'Forro lateral', 'Cielo', 'Piso Melamina', 'Piso Trupán'];
+const ILUM = ['LED', 'Electrificar'];
+const COMUN = ['Roller', 'Guía Compra', 'Ficha Técnica', 'Servicios', 'Micro Merchandising', 'Long tail', 'Gráfico'];
+
+function fichaOf() {
+  const F = S.ficha = S.ficha || {};
+  for (const k of ['exhib', 'ilum', 'com', 'accDet']) F[k] = F[k] || {};
+  F.extra = Array.isArray(F.extra) ? F.extra : [];
+  return F;
+}
+const fichaEquipo = F => F.equipo || (isGondola() ? 'GONDOLA' : 'RACK');
+const fichaFecha = () => { try { return new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return new Date().toISOString().slice(0, 10); } };
+
+// Lo que el rack ya dice: Forro fondo si lleva fondos y Casetón 1-3 según los frentes
+function exhibAuto(name) {
+  const fondos = S.items.filter(i => isFondo(i.kind)).length, frentes = S.items.filter(i => i.kind === 'board').length;
+  if (name === 'Forro fondo') return fondos > 0;
+  const m = /^Casetón (\d)$/.exec(name);
+  if (m) return frentes >= +m[1];
+  return false;
+}
+const siOf = (group, name) => { const v = fichaOf()[group][name]; return v && typeof v.si === 'boolean' ? v.si : (group === 'exhib' ? exhibAuto(name) : false); };
+const detOf = (group, name) => (fichaOf()[group][name] || {}).det || '';
+
+// Accesorios que salen del rack: cada nivel de viga lleva frente y fondo (2 vigas); la viga trasera sola es 1.
+function accesoriosAuto() {
+  const a = largoCm(), bays = Math.max(1, parseInt(S.meta.bays, 10) || 1);
+  const rows = new Map();
+  const add = (name, n) => rows.set(name, (rows.get(name) || 0) + n * bays);
+  const BEAM = { inicio: 'Viga Inicio 10', v7: 'Viga Intermedia 7', v10: 'Viga Intermedia 10', termino: 'Viga Termino 10' };
+  for (const t of ['inicio', 'v7', 'v10', 'termino'])
+    for (const b of S.items) if (b.kind === 'beam' && b.type === t) add(`${BEAM[t]} (a=${a})`, b.rear ? 1 : 2);
+  for (const it of S.items) {
+    if (it.kind === 'beam') continue;
+    const sides = KINDS[it.kind] && KINDS[it.kind].sided && it.side === 'B' && !oneCol() ? 2 : 1;
+    if (it.kind === 'bandeja') add(`Charola ${it.tray === 'rejilla' ? 'con rejilla' : 'lisa'}`, sides);
+    else if (it.kind === 'barra') add('Gancheras de precios', sides);
+    else if (it.kind === 'barraad') add('Barra adelantada', sides);
+    else if (isFondo(it.kind)) add(`${it.kind === 'fondop' ? 'Fondo perforado' : 'Fondo'} 120x30`, fondoPanels(it) * fondoCols(it));
+    else if (it.kind === 'board') add('Frente', 1);
+    else if (it.kind === 'panel') add('Panel', 1);
+    else if (it.kind === 'wbasket') add('Canasto con ruedas', Math.max(1, it.count | 0 || 1));
+    else if (it.kind === 'cart') add('Carrito con ruedas', Math.max(1, it.count | 0 || 1));
+    else if (KINDS[it.kind]) add(KINDS[it.kind].name, 1);
+  }
+  return [...rows.entries()].map(([name, q]) => ({ name, q }));
+}
+function accesoriosTodos() {
+  const F = fichaOf();
+  return accesoriosAuto().map(r => ({ ...r, d: F.accDet[r.name] || '' }))
+    .concat(F.extra.filter(x => norm(x.n)).map(x => ({ name: norm(x.n), q: norm(x.q), d: norm(x.d), extra: true })));
+}
+
+// Dibujo de la ficha (tamaño carta, 816 x 1056)
+function fichaSVG() {
+  const F = fichaOf(), m = S.meta;
+  const W = 816, H = 1056, M = 28;
+  const BLUE = '#0b3d7a', LINE = '#c9ced6', INK = '#1d2126', MUTED = '#6b7380', SI = '#ffe14d';
+  const T = (x, y, s, o = {}) => `<text x="${f(x)}" y="${f(y)}" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="${o.size || 10}" font-weight="${o.bold ? 700 : 400}" fill="${o.fill || INK}" text-anchor="${o.anchor || 'start'}" dominant-baseline="central">${esc(s)}</text>`;
+  const clip = (s, w, size) => { s = String(s ?? ''); const max = Math.max(3, Math.floor(w / (size * 0.52))); return s.length > max ? s.slice(0, max - 1) + '…' : s; };
+  const out = [`<rect width="${W}" height="${H}" fill="#ffffff"/>`];
+
+  // encabezado
+  if (PDF_LOGO) out.push(`<svg x="${M}" y="30" width="170" height="${f(170 * 13.23 / 85.04)}" viewBox="0 0 85.04 13.23">${PDF_LOGO}</svg>`);
+  out.push(T(W - M, 40, 'Ficha de requerimientos', { size: 20, bold: true, anchor: 'end' }));
+  out.push(T(W - M, 62, `${rackName(m)} · Bays ${norm(m.bays) || 1}`, { size: 11.5, fill: MUTED, anchor: 'end' }));
+  // franja de colores de la marca
+  const band = [['#eb1c2d', 0.5], ['#0071b9', 0.3], ['#fcdd00', 0.2]];
+  let bx = M;
+  for (const [c, r] of band) { out.push(`<rect x="${f(bx)}" y="80" width="${f((W - 2 * M) * r)}" height="4" fill="${c}"/>`); bx += (W - 2 * M) * r; }
+
+  // datos del proyecto
+  const info = [['Nombre del proyecto', F.proyecto], ['Gerencia', F.gerencia], ['Productos del metro', F.productos],
+    ['Nombre de JL', F.jl], ['Última actualización', fichaFecha()], ['Equipamiento', `${fichaEquipo(F)} · ${m.rack || ''}`]];
+  out.push(`<rect x="${M}" y="96" width="${W - 2 * M}" height="72" rx="8" fill="#f5f7fa" stroke="${LINE}"/>`);
+  info.forEach(([k, v], i) => {
+    const col = i < 3 ? 0 : 1, row = i % 3, x = M + 14 + col * ((W - 2 * M) / 2), y = 112 + row * 21;
+    out.push(T(x, y, k, { size: 9.5, fill: MUTED }));
+    out.push(T(x + 120, y, clip(v || '—', (W - 2 * M) / 2 - 140, 10.5), { size: 10.5, bold: true }));
+  });
+
+  // rack y foto
+  const py = 180, ph = 460, pw = (W - 2 * M - 12) / 2;
+  for (const [x, title] of [[M, 'Rack'], [M + pw + 12, 'Imagen']]) {
+    out.push(`<rect x="${f(x)}" y="${py}" width="${f(pw)}" height="${ph}" rx="8" fill="#ffffff" stroke="${LINE}"/>`);
+    out.push(T(x + 12, py + 14, title.toUpperCase(), { size: 9, bold: true, fill: MUTED }));
+  }
+  const box = imageBox(), RW = 600, RH = Math.round(RW * box.h / box.w);
+  const savedSel = sel, savedPrev = preview;
+  sel = null; preview = null;
+  const rackInner = buildSVG(RW, RH, false).inner;
+  sel = savedSel; preview = savedPrev;
+  const rh = ph - 92, rw = rh * RW / RH;
+  out.push(`<svg x="${f(M + (pw - rw) / 2)}" y="${py + 26}" width="${f(rw)}" height="${f(rh)}" viewBox="0 0 ${RW} ${RH}">${rackInner}</svg>`);
+  // tabla pasillo / lado / metro / bays
+  const tx = M + 16, tw = pw - 32, ty = py + ph - 58;
+  const tc = [['Pasillo', m.pasillo, 0.18], ['Lado', ladoName(m.lado).replace('Lado ', ''), 0.18], ['Metro', metroText(m), 0.28], ['Cantidad de Bays', m.bays, 0.36]];
+  let cx = tx;
+  out.push(`<rect x="${f(tx)}" y="${f(ty)}" width="${f(tw)}" height="44" fill="#ffffff" stroke="${INK}" stroke-width="1"/>`);
+  out.push(`<line x1="${f(tx)}" y1="${f(ty + 18)}" x2="${f(tx + tw)}" y2="${f(ty + 18)}" stroke="${INK}" stroke-width="0.8"/>`);
+  tc.forEach(([h, v, r], i) => {
+    const cw = tw * r;
+    if (i) out.push(`<line x1="${f(cx)}" y1="${f(ty)}" x2="${f(cx)}" y2="${f(ty + 44)}" stroke="${INK}" stroke-width="0.8"/>`);
+    out.push(T(cx + cw / 2, ty + 9, h, { size: 8.5, fill: MUTED, anchor: 'middle' }));
+    out.push(T(cx + cw / 2, ty + 31, v || '', { size: 11, bold: true, anchor: 'middle' }));
+    cx += cw;
+  });
+  // foto
+  const fx = M + pw + 12 + 12, fy = py + 28, fw = pw - 24, fh = ph - 40;
+  if (F.foto && /^data:image\//.test(F.foto)) out.push(`<image href="${F.foto}" x="${f(fx)}" y="${f(fy)}" width="${f(fw)}" height="${f(fh)}" preserveAspectRatio="xMidYMid meet"/>`);
+  else {
+    out.push(`<rect x="${f(fx)}" y="${f(fy)}" width="${f(fw)}" height="${f(fh)}" rx="6" fill="#f5f7fa" stroke="${LINE}" stroke-dasharray="5 4"/>`);
+    out.push(T(fx + fw / 2, fy + fh / 2, 'Sin imagen', { size: 11, fill: MUTED, anchor: 'middle' }));
+  }
+
+  // tablas
+  function table(x, y, w, title, cols, rows, rh = 18) {
+    out.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="20" fill="${BLUE}"/>`);
+    out.push(T(x + 8, y + 10, title, { size: 9.5, bold: true, fill: '#ffffff' }));
+    let yy = y + 20;
+    rows.forEach((r, i) => {
+      out.push(`<rect x="${f(x)}" y="${f(yy)}" width="${f(w)}" height="${rh}" fill="${i % 2 ? '#f7f8fa' : '#ffffff'}"/>`);
+      let cx2 = x;
+      cols.forEach((c, j) => {
+        const cw = w * c, v = r[j];
+        if (v && v.si !== undefined) {
+          if (v.si) out.push(`<rect x="${f(cx2 + 3)}" y="${f(yy + 3)}" width="${f(cw - 6)}" height="${rh - 6}" rx="3" fill="${SI}"/>`);
+          out.push(T(cx2 + cw / 2, yy + rh / 2, v.si ? 'SI' : 'NO', { size: 9, bold: v.si, anchor: 'middle', fill: v.si ? INK : MUTED }));
+        } else {
+          const s = v && v.hl ? v.t : v;
+          if (v && v.hl && s) out.push(`<rect x="${f(cx2 + 3)}" y="${f(yy + 3)}" width="${f(cw - 6)}" height="${rh - 6}" rx="3" fill="${SI}"/>`);
+          const num = typeof s === 'number' || /^\d+$/.test(String(s ?? ''));
+          out.push(T(num ? cx2 + cw / 2 : cx2 + 6, yy + rh / 2, clip(s ?? '', cw - 10, 9.5), { size: 9.5, anchor: num ? 'middle' : 'start', bold: j === 0 && false }));
+        }
+        if (j) out.push(`<line x1="${f(cx2)}" y1="${f(yy)}" x2="${f(cx2)}" y2="${f(yy + rh)}" stroke="${LINE}"/>`);
+        cx2 += cw;
+      });
+      yy += rh;
+    });
+    out.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(yy - y)}" fill="none" stroke="${BLUE}" stroke-width="1"/>`);
+    return yy;
+  }
+  const y1 = py + ph + 14;
+  const equipo = fichaEquipo(F);
+  table(M, y1, 196, 'EQUIPAMIENTO', [0.5, 0.5], EQUIPOS.map(e => [e, e === equipo ? { hl: true, t: m.rack || 'SI' } : '']));
+  const acc = accesoriosTodos();
+  const maxAcc = 7;
+  const accRows = acc.slice(0, maxAcc).map(a => [a.name, a.q, a.d ? { hl: true, t: a.d } : '']);
+  if (acc.length > maxAcc) accRows[maxAcc - 1] = [`y ${acc.length - maxAcc + 1} accesorios más`, '', ''];
+  while (accRows.length < 7) accRows.push(['', '', '']);
+  table(M + 206, y1, W - 2 * M - 206, 'ACCESORIOS', [0.46, 0.1, 0.44], accRows);
+  const y2 = y1 + 20 + 7 * 18 + 14;
+  table(M, y2, 330, 'EXHIBICIÓN', [0.36, 0.14, 0.5], EXHIB.map(n => [n, { si: siOf('exhib', n) }, detOf('exhib', n) ? { hl: true, t: detOf('exhib', n) } : '']), 17);
+  table(M + 340, y2, 168, 'ILUMINACIÓN / ELÉCTRICO', [0.62, 0.38], ILUM.map(n => [n, { si: siOf('ilum', n) }]), 17);
+  table(M + 518, y2, W - 2 * M - 518, 'COMUNICACIÓN', [0.66, 0.34], COMUN.map(n => [n, { si: siOf('com', n) }]), 17);
+  out.push(T(W / 2, H - 16, `Constructor de vigas · ${fichaFecha()}`, { size: 8.5, fill: MUTED, anchor: 'middle' }));
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`, W, H };
+}
+
+// PDF de una página con la ficha como imagen (sin librerías)
+function pdfFromJpeg(jpeg, pxW, pxH) {
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); body(); push('\nendobj\n'); };
+  const PW = 612, PH = 792, content = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4, () => { push(`<< /Type /XObject /Subtype /Image /Width ${pxW} /Height ${pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`); push(jpeg); push('\nendstream'); });
+  obj(5, () => push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+  const xref = len;
+  push(`xref\n0 6\n0000000000 65535 f \n${[1, 2, 3, 4, 5].map(n => String(offs[n]).padStart(10, '0') + ' 00000 n \n').join('')}`);
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function fichaPdf() {
+  const { svg, W, H } = fichaSVG();
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode();
+  const k = 2.5, c = document.createElement('canvas');
+  c.width = Math.round(W * k); c.height = Math.round(H * k);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92))).arrayBuffer());
+  return pdfFromJpeg(jpg, c.width, c.height);
+}
+
+// Ventana de la ficha: formulario a la izquierda y vista previa grande a la derecha
+const fichaVeil = document.getElementById('fichaVeil');
+const seg2 = (attr, si) => `<div class="seg seg-sm" ${attr}><button type="button" data-v="1" class="${si ? 'on' : ''}">SI</button><button type="button" data-v="0" class="${si ? '' : 'on'}">NO</button></div>`;
+function renderFichaForm() {
+  const F = fichaOf();
+  const inp = (k, label, ph = '') => `<label>${label}<input data-f="${k}" value="${esc(F[k] || '')}" placeholder="${esc(ph)}"></label>`;
+  const acc = accesoriosAuto();
+  document.getElementById('fichaForm').innerHTML = `
+    <h3>Datos</h3>
+    <div class="fields">
+      ${inp('proyecto', 'Nombre del proyecto', 'Ej. FERRETERIA')}${inp('gerencia', 'Gerencia')}
+      ${inp('productos', 'Productos del metro')}${inp('jl', 'Nombre de JL')}
+      <label class="full">Equipamiento <select data-f="equipo">${EQUIPOS.map(e => `<option${e === fichaEquipo(F) ? ' selected' : ''}>${esc(e)}</option>`).join('')}</select></label>
+    </div>
+    <p class="ficha-note">Medida: <b>${esc(S.meta.rack || '')}</b> (de Datos del rack) · Última actualización: hoy.</p>
+    <h3>Accesorios <small>(salen del rack)</small></h3>
+    ${acc.length ? acc.map(a => `<div class="ficha-acc"><span>${esc(a.name)}</span><b>${a.q}</b><input data-accdet="${esc(a.name)}" value="${esc(F.accDet[a.name] || '')}" placeholder="Detalle"></div>`).join('') : '<p class="ficha-note">El rack aún no tiene vigas ni aditamentos.</p>'}
+    ${F.extra.map((x, i) => `<div class="ficha-acc extra"><input data-ex="${i}|n" value="${esc(x.n || '')}" placeholder="Accesorio"><input data-ex="${i}|q" value="${esc(x.q || '')}" placeholder="Cant."><input data-ex="${i}|d" value="${esc(x.d || '')}" placeholder="Detalle"><button type="button" data-exdel="${i}" title="Quitar">✕</button></div>`).join('')}
+    <button type="button" id="fichaAddAcc" class="ficha-add">+ Agregar accesorio</button>
+    <h3>Exhibición</h3>
+    ${EXHIB.map(n => `<div class="ficha-row"><span>${esc(n)}</span>${seg2(`data-si="exhib|${esc(n)}"`, siOf('exhib', n))}<input data-det="exhib|${esc(n)}" value="${esc(detOf('exhib', n))}" placeholder="Detalle"></div>`).join('')}
+    <h3>Iluminación / eléctrico</h3>
+    ${ILUM.map(n => `<div class="ficha-row short"><span>${esc(n)}</span>${seg2(`data-si="ilum|${esc(n)}"`, siOf('ilum', n))}</div>`).join('')}
+    <h3>Comunicación</h3>
+    ${COMUN.map(n => `<div class="ficha-row short"><span>${esc(n)}</span>${seg2(`data-si="com|${esc(n)}"`, siOf('com', n))}</div>`).join('')}
+    <h3>Imagen</h3>
+    <div class="row"><button type="button" id="fichaFotoBtn">${F.foto ? 'Cambiar foto' : 'Subir foto'}</button>${F.foto ? '<button type="button" id="fichaFotoDel" class="danger">Quitar foto</button>' : ''}</div>
+    <input type="file" id="fichaFoto" accept="image/*" hidden>`;
+}
+let fichaTimer = null;
+function renderFichaPreview() {
+  clearTimeout(fichaTimer);
+  fichaTimer = setTimeout(() => { document.getElementById('fichaPreview').innerHTML = fichaSVG().svg; }, 60);
+}
+function openFicha() {
+  renderFichaForm(); renderFichaPreview();
+  fichaVeil.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => fichaVeil.classList.add('open')));
+}
+function closeFicha() {
+  fichaVeil.classList.remove('open');
+  setTimeout(() => { if (!fichaVeil.classList.contains('open')) fichaVeil.hidden = true; }, 280);
+}
+document.getElementById('btnFicha').onclick = openFicha;
+document.getElementById('fichaClose').onclick = closeFicha;
+fichaVeil.addEventListener('mousedown', e => { if (e.target === fichaVeil) closeFicha(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !fichaVeil.hidden) { e.preventDefault(); closeFicha(); } }, true);
+document.getElementById('fichaForm').addEventListener('input', e => {
+  const F = fichaOf(), t = e.target;
+  if (t.dataset.f) F[t.dataset.f] = t.value;
+  if (t.dataset.accdet != null) F.accDet[t.dataset.accdet] = t.value;
+  if (t.dataset.det) { const [g, n] = t.dataset.det.split('|'); F[g][n] = { ...(F[g][n] || {}), det: t.value }; }
+  if (t.dataset.ex) { const [i, k] = t.dataset.ex.split('|'); F.extra[+i][k] = t.value; }
+  save(); renderFichaPreview();
+});
+document.getElementById('fichaForm').addEventListener('change', e => { if (e.target.dataset.f === 'equipo') { fichaOf().equipo = e.target.value; save(); renderFichaPreview(); } });
+document.getElementById('fichaForm').addEventListener('click', e => {
+  const F = fichaOf();
+  const b = e.target.closest('[data-v]');
+  const seg = b && b.closest('[data-si]');
+  if (seg) {
+    const [g, n] = seg.dataset.si.split('|');
+    F[g][n] = { ...(F[g][n] || {}), si: b.dataset.v === '1' };
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    save(); renderFichaPreview(); return;
+  }
+  if (e.target.id === 'fichaAddAcc') { F.extra.push({ n: '', q: '', d: '' }); save(); renderFichaForm(); return; }
+  const del = e.target.closest('[data-exdel]');
+  if (del) { F.extra.splice(+del.dataset.exdel, 1); save(); renderFichaForm(); renderFichaPreview(); return; }
+  if (e.target.id === 'fichaFotoBtn') { document.getElementById('fichaFoto').click(); return; }
+  if (e.target.id === 'fichaFotoDel') { delete F.foto; save(); renderFichaForm(); renderFichaPreview(); }
+});
+// la foto se reduce (máx. 1000 px, JPEG) para que el rack guardado no pese de más
+document.getElementById('fichaForm').addEventListener('change', async e => {
+  if (e.target.id !== 'fichaFoto') return;
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.src = url; await img.decode();
+    const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    fichaOf().foto = c.toDataURL('image/jpeg', 0.82);
+    save(); renderFichaForm(); renderFichaPreview();
+  } catch (err) { flash('No se pudo leer la foto.', true); }
+});
+document.getElementById('fichaPdf').onclick = async () => {
+  const btn = document.getElementById('fichaPdf');
+  btn.disabled = true; btn.textContent = 'Generando…';
+  try { download(await fichaPdf(), baseName() + '_ficha.pdf'); flash('Ficha descargada en PDF.'); }
+  catch (err) { flash('No se pudo generar el PDF.', true); }
+  btn.disabled = false; btn.textContent = 'Descargar PDF';
 };
 
 /* ---------- Racks guardados (por pasillo, lado y metro) ---------- */
@@ -2701,7 +3032,7 @@ document.getElementById('btnSave').onclick = () => {
   const key = rackKey(m);
   const entry = {
     key, pasillo: norm(m.pasillo), lado: norm(m.lado), metro: metroStr(m), savedAt: Date.now(),
-    state: JSON.parse(JSON.stringify({ N: S.N, meta: S.meta, opts: S.opts, items: S.items })),
+    state: JSON.parse(JSON.stringify({ N: S.N, meta: S.meta, opts: S.opts, items: S.items, ...(S.ficha ? { ficha: S.ficha } : {}) })),
   };
   const btn = document.getElementById('btnSave');
   btn.disabled = true;
@@ -2720,7 +3051,7 @@ function openSaved(key) {
   const d = defaultState();
   const st = e.state || {};
   const N = st.N || d.N;
-  S = { N, meta: mergeMeta(st.meta), opts: { ...d.opts, ...st.opts }, items: (st.items || []).map(it => normalizeItem({ ...it }, N)) };
+  S = { N, meta: mergeMeta(st.meta), opts: { ...d.opts, ...st.opts }, items: (st.items || []).map(it => normalizeItem({ ...it }, N)), ...(st.ficha ? { ficha: JSON.parse(JSON.stringify(st.ficha)) } : {}) };
   nextId = Math.max(0, ...S.items.map(it => it.id)) + 1;
   sel = null;
   pushHistory(before); syncInputs(); save(); render(true);
