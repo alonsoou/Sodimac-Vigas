@@ -2287,7 +2287,17 @@ function syncInputs() {
 }
 // largo: solo 1.22 m o 2.50 m (rack y góndola)
 function syncWidthLock() {
-  document.querySelectorAll('#largoSeg [data-largo]').forEach(b => b.classList.toggle('on', String(+S.meta.largo) === b.dataset.largo));
+  // las góndolas solo existen de 1.22 m
+  if (isGondola() && String(+S.meta.largo) !== '122') {
+    S.meta.largo = '122'; S.meta.rack = rackCodeOf(S.meta);
+    for (const it of S.items) if (isFondo(it.kind)) it.cols = fondoColsFor();
+  }
+  document.querySelectorAll('#largoSeg [data-largo]').forEach(b => {
+    b.classList.toggle('on', String(+S.meta.largo) === b.dataset.largo);
+    const off = isGondola() && b.dataset.largo === '250';
+    b.disabled = off;
+    b.title = off ? 'Las góndolas solo existen de 1.22 m' : '';
+  });
 }
 document.querySelectorAll('#largoSeg [data-largo]').forEach(b => b.addEventListener('click', () => {
   const before = snapshot();
