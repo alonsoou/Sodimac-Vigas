@@ -352,7 +352,6 @@
     box-shadow: 0 2px 8px rgba(235,28,45,.35); }
   .pdf-btn:hover { filter: brightness(1.06); box-shadow: 0 4px 14px rgba(235,28,45,.45); }
   .pdf-btn svg { width: 17px; height: 17px; }
-  @media (max-width: 560px) { .pdf-btn span { display: none; } .pdf-btn { width: 36px; padding: 0; justify-content: center; } }
   .pdf-card { background: #eb1c2d; border-color: #eb1c2d; color: #fff; font-weight: 700; }
   /* buscador al centro de la cabecera */
   .head-search { display: flex; align-items: center; gap: 8px; flex: 0 1 420px; min-width: 0; height: 36px; padding: 0 14px;
@@ -369,6 +368,11 @@
     .head-search { order: 10; flex: 1 1 100%; height: 34px; }
     header .spacer + .head-search + .spacer { display: none; }
   }
+  /* módulo Imagen: el PDF del requerimiento es el botón principal */
+  .img-sec .pdf-wide { width: 100%; height: 42px; justify-content: center; font-size: 14px; margin-bottom: 8px; }
+  .img-sec .pdf-wide span { display: inline !important; }
+  .img-sec .copy-btn { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+  .img-sec .copy-btn svg { width: 16px; height: 16px; }
   .head-sep { width: 1px; height: 22px; background: var(--header-line); margin: 0 2px; }
   /* avisos: aparecen abajo al centro */
   .msg.toast { margin: 0; min-height: 0; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 80; max-width: min(560px, calc(100% - 32px));
@@ -558,8 +562,6 @@
     <input id="headSearch" type="search" placeholder="Buscar requerimiento · ej. 18 1 4" autocomplete="off" aria-label="Buscar requerimientos">
   </label>
   <div class="spacer"></div>
-  <button type="button" id="btnFicha" class="pdf-btn" title="Ficha de requerimientos (PDF)" aria-label="Ficha de requerimientos (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg><span>Requerimiento PDF</span></button>
-  <button type="button" id="btnCopy" class="icon-btn" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
   <div class="user-box" id="userBox" hidden>
     <span class="user-dot" id="userDot"></span>
     <span class="user-email" id="userEmail"></span>
@@ -629,6 +631,11 @@
       </div>
       <p class="hint" id="saveHint" style="margin-top:8px"></p>
       <button class="primary" id="btnSave" style="width:100%">Guardar requerimiento</button>
+    </section>
+    <section class="compact img-sec">
+      <h2>Imagen</h2>
+      <button type="button" id="btnFicha" class="pdf-btn pdf-wide" title="Ficha de requerimientos (PDF)" aria-label="Ficha de requerimientos (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg><span>Requerimiento PDF</span></button>
+      <button type="button" id="btnCopy" class="copy-btn" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar imagen</span></button>
     </section>
   </aside>
 </main>
