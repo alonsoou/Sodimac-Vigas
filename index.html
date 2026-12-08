@@ -595,7 +595,7 @@
       <div class="fields">
         <label>Perforaciones <input id="inpN" type="number" min="10" max="120" step="1"></label>
         <label>Color del rack
-          <select id="selRackColor"><option value="gris">Gris</option><option value="amarillo">Amarillo</option></select>
+          <select id="selRackColor"><option value="gris">Gris</option><option value="amarillo">Amarillo</option><option value="negro">Negro</option></select>
         </label>
       </div>
     </section>
@@ -854,6 +854,7 @@ const f = n => Math.round(n * 100) / 100;
 const RACK_COLORS = {
   gris:     { up: '#4a4e54', upStroke: '#2b2e33', hole: '#dfe2e6', foot: '#2f3237', beam: '#55595f', beamTop: '#6c7077', beamStroke: '#2b2e33', conn: '#7d8188', connStroke: '#3a3d42', label: '#141618' },
   amarillo: { up: '#f2c200', upStroke: '#8f7200', hole: '#3a3d42', foot: '#6b5600', beam: '#f6c700', beamTop: '#ffdc4d', beamStroke: '#8f7200', conn: '#d6a900', connStroke: '#7a6100', label: '#1d1a0f' },
+  negro:    { up: '#232528', upStroke: '#000000', hole: '#9aa0a7', foot: '#000000', beam: '#2b2e33', beamTop: '#454950', beamStroke: '#000000', conn: '#55595f', connStroke: '#16181b', label: '#f1f3f5' },
 };
 const rc = () => RACK_COLORS[S.opts.rackColor] || RACK_COLORS.gris;
 
@@ -1021,6 +1022,7 @@ function holePath(cx, top, u) {
 const GOND_COLORS = {
   gris:     { up: '#a9adb3', upStroke: '#6b717a', hole: '#4a4e54' },
   amarillo: { up: '#f2c200', upStroke: '#8f7200', hole: '#3a3d42' },
+  negro:    { up: '#26282c', upStroke: '#000000', hole: '#a9adb3' },
 };
 const gondCol = () => GOND_COLORS[S.opts.rackColor] || GOND_COLORS.gris;
 const upCol = () => isGondola() ? gondCol() : rc();
@@ -2079,10 +2081,7 @@ function renderPropsInner(force) {
         </div>`}
         <label class="check full" style="flex-direction:row"><input data-prop="rear" type="checkbox"${it.rear ? ' checked' : ''}> Convertir en viga trasera (50% opacidad)</label>
       </div>
-      <div class="row" style="margin-top:10px">
-        <button data-act="up">▲ Subir</button><button data-act="down">▼ Bajar</button>
-      </div>
-      <div class="row" style="margin-top:8px"><button class="danger" data-act="del">Eliminar viga</button></div>`;
+      <div class="row" style="margin-top:10px"><button class="danger" data-act="del">Eliminar viga</button></div>`;
   } else {
     const K = KINDS[it.kind];
     let extra = '';
@@ -2114,8 +2113,8 @@ function renderPropsInner(force) {
     if (KINDS[it.kind].wide) extra = `
         <label>Desde (% ancho) <input data-prop="l" type="number" min="${X_MIN}" max="${X_MAX}" step="1" value="${it.l ?? 0}"></label>
         <label>Hasta (% ancho) <input data-prop="r" type="number" min="${X_MIN}" max="${X_MAX}" step="1" value="${it.r ?? 100}"></label>
-        <label>Color <input data-prop="color" type="color" value="${esc(it.color)}" style="height:34px;padding:2px"></label>
-        <div class="swatches">${COLOR_PRESETS.map(([c, n]) => `<button type="button" data-color="${c}" title="${n}" aria-label="${n}" class="${(it.color || '').toLowerCase() === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>`;
+        ${isFondo(it.kind) ? '' : `<label>Color <input data-prop="color" type="color" value="${esc(it.color)}" style="height:34px;padding:2px"></label>`}
+        <div class="swatches${isFondo(it.kind) ? ' full' : ''}">${(isFondo(it.kind) ? COLOR_PRESETS.slice(0, 4) : COLOR_PRESETS).map(([c, n]) => `<button type="button" data-color="${c}" title="${n}" aria-label="${n}" class="${(it.color || '').toLowerCase() === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>`;
     propsEl.innerHTML = `
       <p class="sel-title"><span>${esc(K.name)}</span>${selIcons(it)}</p>
       ${lastGeo ? (() => { const z = sizeOf(it, lastGeo); return `<p class="size-spec">Mide <b>${z.w} × ${z.h} cm</b> (ancho × alto)</p>`; })() : ''}
@@ -2126,12 +2125,6 @@ function renderPropsInner(force) {
       ${isFondo(it.kind) ? `<div class="fields" style="margin-top:8px">
         <label class="full">Columnas ${stepper('cols', fondoCols(it), 1, 4)}</label>
         ${isGondola() ? '' : `<label class="check full" style="flex-direction:row"><input data-prop="pillars" type="checkbox"${it.pillars ? ' checked' : ''}> Pilares de góndola</label>`}
-      </div>` : ''}
-      <div class="row" style="margin-top:4px">
-        <button data-act="up">▲ Subir</button><button data-act="down">▼ Bajar</button>
-      </div>${KINDS[it.kind].wide ? `
-      <div class="row" style="margin-top:8px">
-        <button data-act="left">◀ Izquierda</button><button data-act="right">Derecha ▶</button>
       </div>` : ''}
       <div class="row" style="margin-top:8px"><button class="danger" data-act="del">Eliminar</button></div>`;
   }
@@ -2449,14 +2442,15 @@ function exhibAuto(name) {
 const siOf = (group, name) => { const v = fichaOf()[group][name]; return v && typeof v.si === 'boolean' ? v.si : (group === 'exhib' ? exhibAuto(name) : false); };
 const detOf = (group, name) => (fichaOf()[group][name] || {}).det || '';
 
-// Accesorios que salen del rack: cada nivel de viga lleva frente y fondo (2 vigas); la viga trasera sola es 1.
+// Accesorios que salen del rack (por bay): vigas, charolas, gancheras, fondos, etc.
 function accesoriosAuto() {
   const a = largoCm(), bays = Math.max(1, parseInt(S.meta.bays, 10) || 1);
   const rows = new Map();
   const add = (name, n) => rows.set(name, (rows.get(name) || 0) + n * bays);
   const BEAM = { inicio: 'Viga Inicio 10', v7: 'Viga Intermedia 7', v10: 'Viga Intermedia 10', termino: 'Viga Termino 10' };
+  // cada viga dibujada (al frente o trasera) cuenta 1; con tarima cuenta 2, porque la tarima se apoya en dos vigas
   for (const t of ['inicio', 'v7', 'v10', 'termino'])
-    for (const b of S.items) if (b.kind === 'beam' && b.type === t) add(`${BEAM[t]} (a=${a})`, b.rear ? 1 : 2);
+    for (const b of S.items) if (b.kind === 'beam' && b.type === t) add(`${BEAM[t]} (a=${a})`, b.acc === 'tarima' && !b.rear ? 2 : 1);
   for (const it of S.items) {
     if (it.kind === 'beam') continue;
     const sides = KINDS[it.kind] && KINDS[it.kind].sided && it.side === 'B' && !oneCol() ? 2 : 1;
