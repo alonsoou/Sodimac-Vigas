@@ -349,8 +349,8 @@
   /* botón principal de la cabecera: la ficha de requerimientos en PDF */
   .pdf-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 11px; border-radius: 999px;
     background: #eb1c2d !important; color: #fff !important; border: 0 !important; font-weight: 700; font-size: 13px; letter-spacing: .01em;
-    box-shadow: 0 2px 8px rgba(235,28,45,.35); }
-  .pdf-btn:hover { filter: brightness(1.06); box-shadow: 0 4px 14px rgba(235,28,45,.45); }
+    box-shadow: none; }
+  .pdf-btn:hover { filter: brightness(1.06); }
   .pdf-btn svg { width: 17px; height: 17px; }
   .pdf-card { background: #eb1c2d; border-color: #eb1c2d; color: #fff; font-weight: 700; }
   /* buscador al centro de la cabecera */
@@ -372,8 +372,9 @@
   .img-row { display: flex; gap: 8px; align-items: center; }
   .img-sec .pdf-wide { flex: 1; height: 42px; justify-content: center; font-size: 14px; }
   .img-sec .pdf-wide span { display: inline !important; }
-  .img-sec .copy-btn { flex: none; width: 42px; height: 42px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; }
-  .img-sec .copy-btn svg { width: 18px; height: 18px; }
+  .img-sec .pdf-wide svg { width: 19px; height: 19px; }
+  .copy-in-ficha { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .copy-in-ficha svg { width: 15px; height: 15px; }
   .head-sep { width: 1px; height: 22px; background: var(--header-line); margin: 0 2px; }
   /* avisos: aparecen abajo al centro */
   .msg.toast { margin: 0; min-height: 0; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 80; max-width: min(560px, calc(100% - 32px));
@@ -523,7 +524,7 @@
 <div class="search-veil ficha-veil" id="fichaVeil" hidden>
   <section class="search-box ficha-box" role="dialog" aria-modal="true" aria-label="Ficha de requerimientos">
     <div class="search-head"><h2>Ficha de requerimientos</h2>
-      <div class="row" style="gap:8px"><button type="button" id="fichaSave">Guardar requerimiento</button><button type="button" class="primary" id="fichaPdf">Descargar PDF</button><button type="button" class="search-close" id="fichaClose" aria-label="Cerrar">✕</button></div>
+      <div class="row" style="gap:8px"><button type="button" id="btnCopy" class="copy-in-ficha" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copiar imagen</button><button type="button" id="fichaSave">Guardar requerimiento</button><button type="button" class="primary" id="fichaPdf">Descargar PDF</button><button type="button" class="search-close" id="fichaClose" aria-label="Cerrar">✕</button></div>
     </div>
     <div class="ficha-body">
       <div class="ficha-form" id="fichaForm"></div>
@@ -635,7 +636,7 @@
     </section>
     <section class="compact img-sec">
       <h2>Imagen</h2>
-      <div class="img-row"><button type="button" id="btnFicha" class="pdf-btn pdf-wide" title="Ver el requerimiento (ficha y PDF)" aria-label="Ver Requerimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg><span>Ver Requerimiento</span></button><button type="button" id="btnCopy" class="icon-btn copy-btn" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div>
+      <div class="img-row"><button type="button" id="btnFicha" class="pdf-btn pdf-wide" title="Ver el requerimiento (ficha y PDF)" aria-label="Ver Requerimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Ver Requerimiento</span></button></div>
     </section>
   </aside>
 </main>
@@ -912,7 +913,10 @@ function geometry(W, H, N, withTable, extra) {
   const innerFull = W - 2 * 52 - 2 * upW;
   // Dibujo a escala: el mismo número de píxeles por cm a lo alto y a lo ancho (un fondo de 120 x 30 se ve 4:1).
   // Si a lo ancho no cabe, se achica todo parejo y el mueble queda apoyado en el piso.
-  let u = (floorY - 18) / T;
+  // misma escala para todos los muebles: la que usa un rack de 3.66 m (o el propio mueble si es más alto),
+  // así una góndola de 1.22 m se ve igual de ancha que un rack de 1.22 m, solo más baja
+  const altoCm = T * pitchCm();
+  let u = (floorY - 18) / Math.max(altoCm, 366) * pitchCm();
   let innerW = (largoCm() - 2) * u / pitchCm();
   if (innerW > innerFull) { u *= innerFull / innerW; innerW = innerFull; }
   const topY = floorY - T * u;
@@ -2491,8 +2495,10 @@ function accesoriosAuto() {
   const add = (name, n) => rows.set(name, (rows.get(name) || 0) + n * bays);
   const BEAM = { inicio: 'Viga Inicio 10', v7: 'Viga Intermedia 7', v10: 'Viga Intermedia 10', termino: 'Viga Termino 10' };
   // cada viga dibujada (al frente o trasera) cuenta 1; con tarima cuenta 2, porque la tarima se apoya en dos vigas
-  for (const t of ['inicio', 'v7', 'v10', 'termino'])
-    for (const b of S.items) if (b.kind === 'beam' && b.type === t) add(`${BEAM[t]} (a=${a})`, b.acc === 'tarima' && !b.rear ? 2 : 1);
+  for (const rear of [false, true])
+    for (const t of ['inicio', 'v7', 'v10', 'termino'])
+      for (const b of S.items) if (b.kind === 'beam' && b.type === t && !!b.rear === rear)
+        add(`${BEAM[t]}${rear ? ' trasera' : ''} (a=${a})`, b.acc === 'tarima' && !b.rear ? 2 : 1);
   for (const it of S.items) {
     if (it.kind === 'beam') continue;
     const sides = KINDS[it.kind] && KINDS[it.kind].sided && it.side === 'B' && !oneCol() ? 2 : 1;
