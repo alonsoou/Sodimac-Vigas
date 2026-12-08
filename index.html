@@ -354,6 +354,21 @@
   .pdf-btn svg { width: 17px; height: 17px; }
   @media (max-width: 560px) { .pdf-btn span { display: none; } .pdf-btn { width: 36px; padding: 0; justify-content: center; } }
   .pdf-card { background: #eb1c2d; border-color: #eb1c2d; color: #fff; font-weight: 700; }
+  /* buscador al centro de la cabecera */
+  .head-search { display: flex; align-items: center; gap: 8px; flex: 0 1 420px; min-width: 0; height: 36px; padding: 0 14px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--muted); cursor: text; }
+  .head-search:focus-within { border-color: var(--accent); }
+  .head-search svg { width: 16px; height: 16px; flex: none; }
+  .head-search input { border: 0; outline: none; background: transparent; padding: 0; height: 100%; flex: 1; min-width: 0; font-size: 13.5px; color: var(--ink); box-shadow: none; }
+  header { position: relative; }
+  /* en pantallas anchas queda justo al centro de la cabecera */
+  @media (min-width: 1000px) { .head-search { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, 34vw); } }
+  /* en pantallas angostas va en un renglón propio, debajo del logo y los botones */
+  @media (max-width: 999px) {
+    header { flex-wrap: wrap; row-gap: 8px; }
+    .head-search { order: 10; flex: 1 1 100%; height: 34px; }
+    header .spacer + .head-search + .spacer { display: none; }
+  }
   .head-sep { width: 1px; height: 22px; background: var(--header-line); margin: 0 2px; }
   /* avisos: aparecen abajo al centro */
   .msg.toast { margin: 0; min-height: 0; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 80; max-width: min(560px, calc(100% - 32px));
@@ -538,10 +553,13 @@
     <!--LOGO--><svg class="logo" role="img" aria-label="Sodimac" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 793" style="fill-rule:evenodd;clip-rule:evenodd"><g transform="translate(-11.493274 -143.544411)"><path class="house" d="M813.47,219.089L1068.507,511.595L1068.507,936.456L11.493,936.456L11.493,511.595L267.135,219.089L464.758,219.089L464.758,143.544L615.846,143.544L615.846,219.089L813.47,219.089ZM992.963,587.14L577.772,587.14L577.772,860.307L992.963,860.307L992.963,587.14Z"/><g transform="matrix(60.435303,0,0,60.435303,11.493274,143.544411)"><rect x="1.25" y="7.34" width="6.87" height="4.52" fill="#eb1c2d"/><path d="M15.93,6.08L12.79,2.49L6.24,2.49L9.38,6.08L15.93,6.08Z" fill="#0071b9"/><path d="M7.81,6.09L4.74,2.48L1.58,6.09L7.81,6.09Z" fill="#fcdd00"/></g></g></svg><!--/LOGO-->
   </div>
   <div class="spacer"></div>
+  <label class="head-search" title="Buscar requerimientos (Ctrl+K)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="headSearch" type="search" placeholder="Buscar requerimiento · ej. 18 1 4" autocomplete="off" aria-label="Buscar requerimientos">
+  </label>
+  <div class="spacer"></div>
   <button type="button" id="btnFicha" class="pdf-btn" title="Ficha de requerimientos (PDF)" aria-label="Ficha de requerimientos (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg><span>Requerimiento PDF</span></button>
   <button type="button" id="btnCopy" class="icon-btn" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
-  <span class="head-sep" aria-hidden="true"></span>
-  <button type="button" id="btnSearch" class="icon-btn" title="Buscar requerimientos (Ctrl+K)" aria-label="Buscar requerimientos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <div class="user-box" id="userBox" hidden>
     <span class="user-dot" id="userDot"></span>
     <span class="user-email" id="userEmail"></span>
@@ -900,6 +918,7 @@ function geometry(W, H, N, withTable, extra) {
   };
 }
 
+let drawHighlights = false;   // la ficha también marca dónde van las vigas (amarillo al frente, rojo atrás)
 function buildSVG(W, H, interactive) {
   const N = S.N;
   const items = preview ? [...S.items, preview] : S.items;
@@ -920,12 +939,12 @@ function buildSVG(W, H, interactive) {
   const fsNum = clamp(u * 0.74, 5, 15);
   for (let p = 1; p <= N; p++) {
     const y = g.slotTop(p) + u / 2;
-    const hot = interactive && occupiedTops.has(p);
+    const hot = (interactive || drawHighlights) && occupiedTops.has(p);
     if (hot) out.push(`<rect x="${f(g.upL - 34)}" y="${f(g.slotTop(p) + u * 0.06)}" width="30" height="${f(u * 0.88)}" rx="3" fill="#f2d600"/>`);
     out.push(`<text x="${f(g.upL - 7)}" y="${f(y)}" text-anchor="end" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${f(fsNum)}" fill="${hot ? '#1d2126' : P.num}">${p}</text>`);
     // numeración de la derecha: el highlight rojo marca las vigas traseras
     const xr = g.upR + g.upW;
-    const hotR = interactive && rearTops.has(p);
+    const hotR = (interactive || drawHighlights) && rearTops.has(p);
     if (hotR) out.push(`<rect x="${f(xr + 4)}" y="${f(g.slotTop(p) + u * 0.06)}" width="30" height="${f(u * 0.88)}" rx="3" fill="#e53935"/>`);
     out.push(`<text x="${f(xr + 7)}" y="${f(y)}" text-anchor="start" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${f(fsNum)}" fill="${hotR ? '#ffffff' : P.num}">${p}</text>`);
   }
@@ -2509,7 +2528,9 @@ function fichaSVG() {
   const box = imageBox(), RW = 600, RH = Math.round(RW * box.h / box.w);
   const savedSel = sel, savedPrev = preview;
   sel = null; preview = null;
+  drawHighlights = true;
   const rackInner = buildSVG(RW, RH, false).inner;
+  drawHighlights = false;
   sel = savedSel; preview = savedPrev;
   const rh = ph - 92, rw = rh * RW / RH;
   out.push(`<svg x="${f(M + (pw - rw) / 2)}" y="${py + 26}" width="${f(rw)}" height="${f(rh)}" viewBox="0 0 ${RW} ${RH}">${rackInner}</svg>`);
@@ -3212,20 +3233,31 @@ function openSearch() {
   if (!searchVeil.hidden) return;
   searchVeil.hidden = false;
   renderBrowser();
+  document.getElementById('qSearch').focus({ preventScroll: true });   // el cursor pasa directo al buscador
   requestAnimationFrame(() => requestAnimationFrame(() => searchVeil.classList.add('open')));
-  setTimeout(() => document.getElementById('qSearch').focus(), 120);
 }
 function closeSearch() {
   if (searchVeil.hidden) return;
   searchVeil.classList.remove('open');
   setTimeout(() => { if (!searchVeil.classList.contains('open')) searchVeil.hidden = true; }, 280);
 }
-document.getElementById('btnSearch').onclick = openSearch;
+// el campo de la cabecera abre la búsqueda con lo escrito y sigue ahí el cursor
+const headSearch = document.getElementById('headSearch');
+function openSearchWith(text) {
+  const q = document.getElementById('qSearch');
+  if (text) q.value = text;
+  headSearch.value = '';
+  openSearch(); renderBrowser();
+  q.focus({ preventScroll: true });
+  const n = q.value.length; q.setSelectionRange(n, n);
+}
+headSearch.addEventListener('input', () => openSearchWith(headSearch.value));
+headSearch.addEventListener('focus', () => openSearchWith(null));
 document.getElementById('searchClose').onclick = closeSearch;
 searchVeil.addEventListener('mousedown', e => { if (e.target === searchVeil) closeSearch(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !searchVeil.hidden) { e.preventDefault(); closeSearch(); }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearchWith(null); }
 }, true);
 
 /* ---------- Inicio ---------- */
