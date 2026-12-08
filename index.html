@@ -369,10 +369,11 @@
     header .spacer + .head-search + .spacer { display: none; }
   }
   /* módulo Imagen: el PDF del requerimiento es el botón principal */
-  .img-sec .pdf-wide { width: 100%; height: 42px; justify-content: center; font-size: 14px; margin-bottom: 8px; }
+  .img-row { display: flex; gap: 8px; align-items: center; }
+  .img-sec .pdf-wide { flex: 1; height: 42px; justify-content: center; font-size: 14px; }
   .img-sec .pdf-wide span { display: inline !important; }
-  .img-sec .copy-btn { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-  .img-sec .copy-btn svg { width: 16px; height: 16px; }
+  .img-sec .copy-btn { flex: none; width: 42px; height: 42px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; }
+  .img-sec .copy-btn svg { width: 18px; height: 18px; }
   .head-sep { width: 1px; height: 22px; background: var(--header-line); margin: 0 2px; }
   /* avisos: aparecen abajo al centro */
   .msg.toast { margin: 0; min-height: 0; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 80; max-width: min(560px, calc(100% - 32px));
@@ -634,8 +635,7 @@
     </section>
     <section class="compact img-sec">
       <h2>Imagen</h2>
-      <button type="button" id="btnFicha" class="pdf-btn pdf-wide" title="Ficha de requerimientos (PDF)" aria-label="Ficha de requerimientos (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg><span>Requerimiento PDF</span></button>
-      <button type="button" id="btnCopy" class="copy-btn" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar imagen</span></button>
+      <div class="img-row"><button type="button" id="btnFicha" class="pdf-btn pdf-wide" title="Ver el requerimiento (ficha y PDF)" aria-label="Ver Requerimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg><span>Ver Requerimiento</span></button><button type="button" id="btnCopy" class="icon-btn copy-btn" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div>
     </section>
   </aside>
 </main>
@@ -901,19 +901,21 @@ function drawPal(interactive) {
 const largoCm = () => clamp(+S.meta.largo || 122, 30, 400);
 const oneCol = () => largoCm() < 200;                       // desde 200 cm el hueco se divide en dos columnas
 const fondoColsFor = () => Math.max(1, Math.min(4, Math.floor((largoCm() + 20) / 122)));   // paneles de 120 cm
-const rackWidthFactor = () => clamp(0.62 + (largoCm() - 122) * 0.38 / 128, 0.3, 1);
 
 function geometry(W, H, N, withTable, extra) {
   const tableH = withTable ? 74 : 0;
   const tableGap = withTable ? 22 : 0;
-  const topY = 18;
   const floorY = H - 16 - tableH - tableGap - 12;
   const gond = S.opts.rackType === 'gondola';
   const T = N + (extra || 0) + (gond ? 4 : 0);            // la góndola deja 4 hoyitos (10 cm) de alto para el zócalo
-  const u = (floorY - topY) / T;
   const upW = gond ? 15 : 22;                             // la góndola tiene el parante más delgado
   const innerFull = W - 2 * 52 - 2 * upW;
-  const innerW = innerFull * rackWidthFactor();
+  // Dibujo a escala: el mismo número de píxeles por cm a lo alto y a lo ancho (un fondo de 120 x 30 se ve 4:1).
+  // Si a lo ancho no cabe, se achica todo parejo y el mueble queda apoyado en el piso.
+  let u = (floorY - 18) / T;
+  let innerW = (largoCm() - 2) * u / pitchCm();
+  if (innerW > innerFull) { u *= innerFull / innerW; innerW = innerFull; }
+  const topY = floorY - T * u;
   const upL = 52 + (innerFull - innerW) / 2, upR = upL + upW + innerW;
   const innerL = upL + upW, innerR = upR;
   return {
@@ -943,16 +945,20 @@ function buildSVG(W, H, interactive) {
   // números resaltados: solo la perforación de cada viga (amarillo delante, rojo detrás)
   const occupiedTops = new Set(beams().filter(b => !b.rear).map(b => b.pos));
   const rearTops = new Set(beams().filter(b => b.rear).map(b => b.pos));
-  const fsNum = clamp(u * 0.74, 5, 15);
+  const numStep = u < 6 ? 4 : u < 11 ? 2 : 1;
+  const fsNum = clamp(u * 0.74 * (numStep > 1 ? 1.6 : 1), 7, 15);
   for (let p = 1; p <= N; p++) {
     const y = g.slotTop(p) + u / 2;
     const hot = (interactive || drawHighlights) && occupiedTops.has(p);
-    if (hot) out.push(`<rect x="${f(g.upL - 34)}" y="${f(g.slotTop(p) + u * 0.06)}" width="30" height="${f(u * 0.88)}" rx="3" fill="#f2d600"/>`);
+    const hotR0 = (interactive || drawHighlights) && rearTops.has(p);
+    if (numStep > 1 && p % numStep && p !== 1 && p !== N && !hot && !hotR0) continue;
+    const hh = Math.max(u * 0.88, fsNum + 3);   // el resaltado siempre alcanza para el número
+    if (hot) out.push(`<rect x="${f(g.upL - 34)}" y="${f(y - hh / 2)}" width="30" height="${f(hh)}" rx="3" fill="#f2d600"/>`);
     out.push(`<text x="${f(g.upL - 7)}" y="${f(y)}" text-anchor="end" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${f(fsNum)}" fill="${hot ? '#1d2126' : P.num}">${p}</text>`);
     // numeración de la derecha: el highlight rojo marca las vigas traseras
     const xr = g.upR + g.upW;
     const hotR = (interactive || drawHighlights) && rearTops.has(p);
-    if (hotR) out.push(`<rect x="${f(xr + 4)}" y="${f(g.slotTop(p) + u * 0.06)}" width="30" height="${f(u * 0.88)}" rx="3" fill="#e53935"/>`);
+    if (hotR) out.push(`<rect x="${f(xr + 4)}" y="${f(y - hh / 2)}" width="30" height="${f(hh)}" rx="3" fill="#e53935"/>`);
     out.push(`<text x="${f(xr + 7)}" y="${f(y)}" text-anchor="start" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${f(fsNum)}" fill="${hotR ? '#ffffff' : P.num}">${p}</text>`);
   }
 
@@ -2536,11 +2542,14 @@ function fichaSVG() {
   const savedSel = sel, savedPrev = preview;
   sel = null; preview = null;
   drawHighlights = true;
-  const rackInner = buildSVG(RW, RH, false).inner;
+  const built = buildSVG(RW, RH, false), rackInner = built.inner;
   drawHighlights = false;
   sel = savedSel; preview = savedPrev;
-  const rh = ph - 92, rw = rh * RW / RH;
-  out.push(`<svg x="${f(M + (pw - rw) / 2)}" y="${py + 26}" width="${f(rw)}" height="${f(rh)}" viewBox="0 0 ${RW} ${RH}">${rackInner}</svg>`);
+  // se recorta el espacio vacío de arriba (el dibujo va a escala) y el rack llena el recuadro
+  const vy = Math.max(0, Math.floor((built.geo ? built.geo.topY : 0) - 28)), vh = RH - vy;
+  const boxW = pw - 24, boxH = ph - 92, k = Math.min(boxW / RW, boxH / vh);
+  const rw = RW * k, rh = vh * k;
+  out.push(`<svg x="${f(M + (pw - rw) / 2)}" y="${f(py + 26 + (boxH - rh))}" width="${f(rw)}" height="${f(rh)}" viewBox="0 ${vy} ${RW} ${vh}">${rackInner}</svg>`);
   // tabla pasillo / lado / metro / bays
   const tx = M + 16, tw = pw - 32, ty = py + ph - 58;
   const tc = [['Pasillo', m.pasillo, 0.18], ['Lado', ladoName(m.lado).replace('Lado ', ''), 0.18], ['Metro', metroText(m), 0.28], ['Cantidad de Bays', m.bays, 0.36]];
