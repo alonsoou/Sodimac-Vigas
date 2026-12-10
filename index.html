@@ -349,11 +349,32 @@
   /* botón principal de la cabecera: la ficha de requerimientos en PDF */
   .pdf-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 11px; border-radius: 999px;
     background: #eb1c2d !important; color: #fff !important; border: 0 !important; font-weight: 700; font-size: 13px; letter-spacing: .01em;
-    box-shadow: 0 2px 8px rgba(235,28,45,.35); }
-  .pdf-btn:hover { filter: brightness(1.06); box-shadow: 0 4px 14px rgba(235,28,45,.45); }
+    box-shadow: none; }
+  .pdf-btn:hover { filter: brightness(1.06); }
   .pdf-btn svg { width: 17px; height: 17px; }
-  @media (max-width: 560px) { .pdf-btn span { display: none; } .pdf-btn { width: 36px; padding: 0; justify-content: center; } }
   .pdf-card { background: #eb1c2d; border-color: #eb1c2d; color: #fff; font-weight: 700; }
+  /* buscador al centro de la cabecera */
+  .head-search { display: flex; align-items: center; gap: 8px; flex: 0 1 420px; min-width: 0; height: 36px; padding: 0 14px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--muted); cursor: text; }
+  .head-search:focus-within { border-color: var(--accent); }
+  .head-search svg { width: 16px; height: 16px; flex: none; }
+  .head-search input { border: 0; outline: none; background: transparent; padding: 0; height: 100%; flex: 1; min-width: 0; font-size: 13.5px; color: var(--ink); box-shadow: none; }
+  header { position: relative; }
+  /* en pantallas anchas queda justo al centro de la cabecera */
+  @media (min-width: 1000px) { .head-search { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, 34vw); } }
+  /* en pantallas angostas va en un renglón propio, debajo del logo y los botones */
+  @media (max-width: 999px) {
+    header { flex-wrap: wrap; row-gap: 8px; }
+    .head-search { order: 10; flex: 1 1 100%; height: 34px; }
+    header .spacer + .head-search + .spacer { display: none; }
+  }
+  /* módulo Imagen: el PDF del requerimiento es el botón principal */
+  .img-row { display: flex; gap: 8px; align-items: center; }
+  .img-sec .pdf-wide { flex: 1; height: 42px; justify-content: center; font-size: 14px; }
+  .img-sec .pdf-wide span { display: inline !important; }
+  .img-sec .pdf-wide svg { width: 19px; height: 19px; }
+  .copy-in-ficha { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .copy-in-ficha svg { width: 15px; height: 15px; }
   .head-sep { width: 1px; height: 22px; background: var(--header-line); margin: 0 2px; }
   /* avisos: aparecen abajo al centro */
   .msg.toast { margin: 0; min-height: 0; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 80; max-width: min(560px, calc(100% - 32px));
@@ -503,7 +524,7 @@
 <div class="search-veil ficha-veil" id="fichaVeil" hidden>
   <section class="search-box ficha-box" role="dialog" aria-modal="true" aria-label="Ficha de requerimientos">
     <div class="search-head"><h2>Ficha de requerimientos</h2>
-      <div class="row" style="gap:8px"><button type="button" id="fichaSave">Guardar requerimiento</button><button type="button" class="primary" id="fichaPdf">Descargar PDF</button><button type="button" class="search-close" id="fichaClose" aria-label="Cerrar">✕</button></div>
+      <div class="row" style="gap:8px"><button type="button" id="btnCopy" class="copy-in-ficha" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copiar imagen</button><button type="button" id="fichaSave">Guardar requerimiento</button><button type="button" class="primary" id="fichaPdf">Descargar PDF</button><button type="button" class="search-close" id="fichaClose" aria-label="Cerrar">✕</button></div>
     </div>
     <div class="ficha-body">
       <div class="ficha-form" id="fichaForm"></div>
@@ -538,10 +559,11 @@
     <!--LOGO--><svg class="logo" role="img" aria-label="Sodimac" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 793" style="fill-rule:evenodd;clip-rule:evenodd"><g transform="translate(-11.493274 -143.544411)"><path class="house" d="M813.47,219.089L1068.507,511.595L1068.507,936.456L11.493,936.456L11.493,511.595L267.135,219.089L464.758,219.089L464.758,143.544L615.846,143.544L615.846,219.089L813.47,219.089ZM992.963,587.14L577.772,587.14L577.772,860.307L992.963,860.307L992.963,587.14Z"/><g transform="matrix(60.435303,0,0,60.435303,11.493274,143.544411)"><rect x="1.25" y="7.34" width="6.87" height="4.52" fill="#eb1c2d"/><path d="M15.93,6.08L12.79,2.49L6.24,2.49L9.38,6.08L15.93,6.08Z" fill="#0071b9"/><path d="M7.81,6.09L4.74,2.48L1.58,6.09L7.81,6.09Z" fill="#fcdd00"/></g></g></svg><!--/LOGO-->
   </div>
   <div class="spacer"></div>
-  <button type="button" id="btnFicha" class="pdf-btn" title="Ficha de requerimientos (PDF)" aria-label="Ficha de requerimientos (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg><span>Requerimiento PDF</span></button>
-  <button type="button" id="btnCopy" class="icon-btn" title="Copiar imagen" aria-label="Copiar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
-  <span class="head-sep" aria-hidden="true"></span>
-  <button type="button" id="btnSearch" class="icon-btn" title="Buscar requerimientos (Ctrl+K)" aria-label="Buscar requerimientos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  <label class="head-search" title="Buscar requerimientos (Ctrl+K)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="headSearch" type="search" placeholder="Buscar requerimiento · ej. 18 1 4" autocomplete="off" aria-label="Buscar requerimientos">
+  </label>
+  <div class="spacer"></div>
   <div class="user-box" id="userBox" hidden>
     <span class="user-dot" id="userDot"></span>
     <span class="user-email" id="userEmail"></span>
@@ -611,6 +633,10 @@
       </div>
       <p class="hint" id="saveHint" style="margin-top:8px"></p>
       <button class="primary" id="btnSave" style="width:100%">Guardar requerimiento</button>
+    </section>
+    <section class="compact img-sec">
+      <h2>Imagen</h2>
+      <div class="img-row"><button type="button" id="btnFicha" class="pdf-btn pdf-wide" title="Ver el requerimiento (ficha y PDF)" aria-label="Ver Requerimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Ver Requerimiento</span></button></div>
     </section>
   </aside>
 </main>
@@ -876,19 +902,24 @@ function drawPal(interactive) {
 const largoCm = () => clamp(+S.meta.largo || 122, 30, 400);
 const oneCol = () => largoCm() < 200;                       // desde 200 cm el hueco se divide en dos columnas
 const fondoColsFor = () => Math.max(1, Math.min(4, Math.floor((largoCm() + 20) / 122)));   // paneles de 120 cm
-const rackWidthFactor = () => clamp(0.62 + (largoCm() - 122) * 0.38 / 128, 0.3, 1);
 
 function geometry(W, H, N, withTable, extra) {
   const tableH = withTable ? 74 : 0;
   const tableGap = withTable ? 22 : 0;
-  const topY = 18;
   const floorY = H - 16 - tableH - tableGap - 12;
   const gond = S.opts.rackType === 'gondola';
   const T = N + (extra || 0) + (gond ? 4 : 0);            // la góndola deja 4 hoyitos (10 cm) de alto para el zócalo
-  const u = (floorY - topY) / T;
   const upW = gond ? 15 : 22;                             // la góndola tiene el parante más delgado
   const innerFull = W - 2 * 52 - 2 * upW;
-  const innerW = innerFull * rackWidthFactor();
+  // Dibujo a escala: el mismo número de píxeles por cm a lo alto y a lo ancho (un fondo de 120 x 30 se ve 4:1).
+  // Si a lo ancho no cabe, se achica todo parejo y el mueble queda apoyado en el piso.
+  // misma escala para todos los muebles: la que usa un rack de 3.66 m (o el propio mueble si es más alto),
+  // así una góndola de 1.22 m se ve igual de ancha que un rack de 1.22 m, solo más baja
+  const altoCm = T * pitchCm();
+  let u = (floorY - 18) / Math.max(altoCm, 366) * pitchCm();
+  let innerW = (largoCm() - 2) * u / pitchCm();
+  if (innerW > innerFull) { u *= innerFull / innerW; innerW = innerFull; }
+  const topY = floorY - T * u;
   const upL = 52 + (innerFull - innerW) / 2, upR = upL + upW + innerW;
   const innerL = upL + upW, innerR = upR;
   return {
@@ -900,6 +931,7 @@ function geometry(W, H, N, withTable, extra) {
   };
 }
 
+let drawHighlights = false;   // la ficha también marca dónde van las vigas (amarillo al frente, rojo atrás)
 function buildSVG(W, H, interactive) {
   const N = S.N;
   const items = preview ? [...S.items, preview] : S.items;
@@ -917,16 +949,20 @@ function buildSVG(W, H, interactive) {
   // números resaltados: solo la perforación de cada viga (amarillo delante, rojo detrás)
   const occupiedTops = new Set(beams().filter(b => !b.rear).map(b => b.pos));
   const rearTops = new Set(beams().filter(b => b.rear).map(b => b.pos));
-  const fsNum = clamp(u * 0.74, 5, 15);
+  const numStep = u < 6 ? 4 : u < 11 ? 2 : 1;
+  const fsNum = clamp(u * 0.74 * (numStep > 1 ? 1.6 : 1), 7, 15);
   for (let p = 1; p <= N; p++) {
     const y = g.slotTop(p) + u / 2;
-    const hot = interactive && occupiedTops.has(p);
-    if (hot) out.push(`<rect x="${f(g.upL - 34)}" y="${f(g.slotTop(p) + u * 0.06)}" width="30" height="${f(u * 0.88)}" rx="3" fill="#f2d600"/>`);
+    const hot = (interactive || drawHighlights) && occupiedTops.has(p);
+    const hotR0 = (interactive || drawHighlights) && rearTops.has(p);
+    if (numStep > 1 && p % numStep && p !== 1 && p !== N && !hot && !hotR0) continue;
+    const hh = Math.max(u * 0.88, fsNum + 3);   // el resaltado siempre alcanza para el número
+    if (hot) out.push(`<rect x="${f(g.upL - 34)}" y="${f(y - hh / 2)}" width="30" height="${f(hh)}" rx="3" fill="#f2d600"/>`);
     out.push(`<text x="${f(g.upL - 7)}" y="${f(y)}" text-anchor="end" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${f(fsNum)}" fill="${hot ? '#1d2126' : P.num}">${p}</text>`);
     // numeración de la derecha: el highlight rojo marca las vigas traseras
     const xr = g.upR + g.upW;
-    const hotR = interactive && rearTops.has(p);
-    if (hotR) out.push(`<rect x="${f(xr + 4)}" y="${f(g.slotTop(p) + u * 0.06)}" width="30" height="${f(u * 0.88)}" rx="3" fill="#e53935"/>`);
+    const hotR = (interactive || drawHighlights) && rearTops.has(p);
+    if (hotR) out.push(`<rect x="${f(xr + 4)}" y="${f(y - hh / 2)}" width="30" height="${f(hh)}" rx="3" fill="#e53935"/>`);
     out.push(`<text x="${f(xr + 7)}" y="${f(y)}" text-anchor="start" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${f(fsNum)}" fill="${hotR ? '#ffffff' : P.num}">${p}</text>`);
   }
 
@@ -2255,7 +2291,17 @@ function syncInputs() {
 }
 // largo: solo 1.22 m o 2.50 m (rack y góndola)
 function syncWidthLock() {
-  document.querySelectorAll('#largoSeg [data-largo]').forEach(b => b.classList.toggle('on', String(+S.meta.largo) === b.dataset.largo));
+  // las góndolas solo existen de 1.22 m
+  if (isGondola() && String(+S.meta.largo) !== '122') {
+    S.meta.largo = '122'; S.meta.rack = rackCodeOf(S.meta);
+    for (const it of S.items) if (isFondo(it.kind)) it.cols = fondoColsFor();
+  }
+  document.querySelectorAll('#largoSeg [data-largo]').forEach(b => {
+    b.classList.toggle('on', String(+S.meta.largo) === b.dataset.largo);
+    const off = isGondola() && b.dataset.largo === '250';
+    b.disabled = off;
+    b.title = off ? 'Las góndolas solo existen de 1.22 m' : '';
+  });
 }
 document.querySelectorAll('#largoSeg [data-largo]').forEach(b => b.addEventListener('click', () => {
   const before = snapshot();
@@ -2449,8 +2495,10 @@ function accesoriosAuto() {
   const add = (name, n) => rows.set(name, (rows.get(name) || 0) + n * bays);
   const BEAM = { inicio: 'Viga Inicio 10', v7: 'Viga Intermedia 7', v10: 'Viga Intermedia 10', termino: 'Viga Termino 10' };
   // cada viga dibujada (al frente o trasera) cuenta 1; con tarima cuenta 2, porque la tarima se apoya en dos vigas
-  for (const t of ['inicio', 'v7', 'v10', 'termino'])
-    for (const b of S.items) if (b.kind === 'beam' && b.type === t) add(`${BEAM[t]} (a=${a})`, b.acc === 'tarima' && !b.rear ? 2 : 1);
+  for (const rear of [false, true])
+    for (const t of ['inicio', 'v7', 'v10', 'termino'])
+      for (const b of S.items) if (b.kind === 'beam' && b.type === t && !!b.rear === rear)
+        add(`${BEAM[t]}${rear ? ' trasera' : ''} (a=${a})`, b.acc === 'tarima' && !b.rear ? 2 : 1);
   for (const it of S.items) {
     if (it.kind === 'beam') continue;
     const sides = KINDS[it.kind] && KINDS[it.kind].sided && it.side === 'B' && !oneCol() ? 2 : 1;
@@ -2509,10 +2557,15 @@ function fichaSVG() {
   const box = imageBox(), RW = 600, RH = Math.round(RW * box.h / box.w);
   const savedSel = sel, savedPrev = preview;
   sel = null; preview = null;
-  const rackInner = buildSVG(RW, RH, false).inner;
+  drawHighlights = true;
+  const built = buildSVG(RW, RH, false), rackInner = built.inner;
+  drawHighlights = false;
   sel = savedSel; preview = savedPrev;
-  const rh = ph - 92, rw = rh * RW / RH;
-  out.push(`<svg x="${f(M + (pw - rw) / 2)}" y="${py + 26}" width="${f(rw)}" height="${f(rh)}" viewBox="0 0 ${RW} ${RH}">${rackInner}</svg>`);
+  // se recorta el espacio vacío de arriba (el dibujo va a escala) y el rack llena el recuadro
+  const vy = Math.max(0, Math.floor((built.geo ? built.geo.topY : 0) - 28)), vh = RH - vy;
+  const boxW = pw - 24, boxH = ph - 92, k = Math.min(boxW / RW, boxH / vh);
+  const rw = RW * k, rh = vh * k;
+  out.push(`<svg x="${f(M + (pw - rw) / 2)}" y="${f(py + 26 + (boxH - rh))}" width="${f(rw)}" height="${f(rh)}" viewBox="0 ${vy} ${RW} ${vh}">${rackInner}</svg>`);
   // tabla pasillo / lado / metro / bays
   const tx = M + 16, tw = pw - 32, ty = py + ph - 58;
   const tc = [['Pasillo', m.pasillo, 0.18], ['Lado', ladoName(m.lado).replace('Lado ', ''), 0.18], ['Metro', metroText(m), 0.28], ['Cantidad de Bays', m.bays, 0.36]];
@@ -3212,20 +3265,31 @@ function openSearch() {
   if (!searchVeil.hidden) return;
   searchVeil.hidden = false;
   renderBrowser();
+  document.getElementById('qSearch').focus({ preventScroll: true });   // el cursor pasa directo al buscador
   requestAnimationFrame(() => requestAnimationFrame(() => searchVeil.classList.add('open')));
-  setTimeout(() => document.getElementById('qSearch').focus(), 120);
 }
 function closeSearch() {
   if (searchVeil.hidden) return;
   searchVeil.classList.remove('open');
   setTimeout(() => { if (!searchVeil.classList.contains('open')) searchVeil.hidden = true; }, 280);
 }
-document.getElementById('btnSearch').onclick = openSearch;
+// el campo de la cabecera abre la búsqueda con lo escrito y sigue ahí el cursor
+const headSearch = document.getElementById('headSearch');
+function openSearchWith(text) {
+  const q = document.getElementById('qSearch');
+  if (text) q.value = text;
+  headSearch.value = '';
+  openSearch(); renderBrowser();
+  q.focus({ preventScroll: true });
+  const n = q.value.length; q.setSelectionRange(n, n);
+}
+headSearch.addEventListener('input', () => openSearchWith(headSearch.value));
+headSearch.addEventListener('focus', () => openSearchWith(null));
 document.getElementById('searchClose').onclick = closeSearch;
 searchVeil.addEventListener('mousedown', e => { if (e.target === searchVeil) closeSearch(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !searchVeil.hidden) { e.preventDefault(); closeSearch(); }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearchWith(null); }
 }, true);
 
 /* ---------- Inicio ---------- */
