@@ -479,6 +479,9 @@
   }
   /* celular vertical: botones y campos cómodos para el dedo */
   @media (max-width: 700px) and (orientation: portrait) {
+    /* el recuadro del dibujo toma el alto real del rack o la góndola, sin huecos */
+    .stage { height: auto; }
+    #rack { width: 100%; height: auto; flex: none; }
     .stepper button { min-height: 36px; }
     .search-veil { padding: 8px; }
     .search-box { max-height: calc(100vh - 16px); padding: 12px; }
@@ -871,7 +874,10 @@ function firstFreePos(type, rear) {
 /* ---------- Tamaño de la imagen ---------- */
 // Proporción fija de la imagen (la misma que tenía el rango D8:H50 de Excel)
 const IMAGE_BOX = { w: 480, h: 860 };
-const imageBox = () => IMAGE_BOX;
+// La góndola (1.22 x 1.80 m) usa un lienzo menos alto que el rack (3.65 m): así se dibuja grande,
+// a escala y sin espacio vacío arriba.
+const GONDOLA_BOX = { w: 480, h: 660 };
+const imageBox = () => isGondola() ? GONDOLA_BOX : IMAGE_BOX;
 
 /* ---------- Dibujo (SVG) ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -913,10 +919,7 @@ function geometry(W, H, N, withTable, extra) {
   const innerFull = W - 2 * 52 - 2 * upW;
   // Dibujo a escala: el mismo número de píxeles por cm a lo alto y a lo ancho (un fondo de 120 x 30 se ve 4:1).
   // Si a lo ancho no cabe, se achica todo parejo y el mueble queda apoyado en el piso.
-  // misma escala para todos los muebles: la que usa un rack de 3.66 m (o el propio mueble si es más alto),
-  // así una góndola de 1.22 m se ve igual de ancha que un rack de 1.22 m, solo más baja
-  const altoCm = T * pitchCm();
-  let u = (floorY - 18) / Math.max(altoCm, 366) * pitchCm();
+  let u = (floorY - 18) / T;
   let innerW = (largoCm() - 2) * u / pitchCm();
   if (innerW > innerFull) { u *= innerFull / innerW; innerW = innerFull; }
   const topY = floorY - T * u;
