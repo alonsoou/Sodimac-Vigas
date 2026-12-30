@@ -652,10 +652,11 @@
 const TYPES = {
   termino: { name: 'Viga Término 10',     label: 'VIGA DE TERMINO 10 CM', short: 'Término 10', cm: 10, slots: 2, up: 0 },
   v10:     { name: 'Viga Intermedia 10',  label: 'VIGA DE 10 CMS',        short: 'Viga 10',    cm: 10, slots: 2, up: 0 },
+  v15:     { name: 'Viga Intermedia 15',  label: 'VIGA DE 15 CMS',        short: 'Viga 15',    cm: 15, slots: 2, up: 0 },
   v7:      { name: 'Viga Intermedia 7',   label: 'VIGA DE 7 CMS',         short: 'Viga 7',     cm: 7,  slots: 1, up: 0 },
   inicio:  { name: 'Viga Inicio 10',      label: 'VIGA DE INICIO 10 cm',  short: 'Inicio 10',  cm: 10, slots: 2, up: 0 },
 };
-const TYPE_ORDER = ['inicio', 'v7', 'v10', 'termino'];
+const TYPE_ORDER = ['inicio', 'v7', 'v10', 'v15', 'termino'];
 // Piezas que ocupan un rango de perforaciones (arriba / abajo)
 const KINDS = {
   panel:  { name: 'Panel',               sub: 'panel de fondo',         h: 12, defaults: {} },
@@ -862,7 +863,7 @@ function autoName(list) {
   for (const rear of [false, true]) {
     const bs = list.filter(i => i.kind === 'beam' && !!i.rear === rear).sort((a, b) => b.pos - a.pos);
     bs.forEach((b, i) => {
-      if (!b.mid) b.mid = b.type === 'v7' ? 'v7' : 'v10';
+      if (!b.mid) b.mid = b.type === 'v7' || b.type === 'v15' ? b.type : 'v10';
       if (rear && b.mid === 'v7') { b.type = 'v7'; return; }   // la viga 7 trasera (forrado) no cambia de tamaño
       if (bs.length === 1) b.type = b.pos > S.N / 2 ? 'termino' : 'inicio';
       else b.type = i === 0 ? 'termino' : i === bs.length - 1 ? 'inicio' : b.mid;
@@ -1782,9 +1783,9 @@ function showTip(text, bad) {
 /* ---------- Paleta ---------- */
 const palette = document.querySelector('aside.left');
 function buildPalette() {
-  document.getElementById('paletteBeams').innerHTML = ['v7', 'v10'].map(k => {
+  document.getElementById('paletteBeams').innerHTML = ['v7', 'v10', 'v15'].map(k => {
     const t = TYPES[k];
-    return `<div class="pal-item" data-kind="beam" data-type="${k}" title="${t.cm} cm · ${t.slots} perf."><div class="pal-swatch beam" style="height:${t.cm === 10 ? 20 : 14}px"></div><div><b>Viga ${t.cm} cm</b><small>${t.slots} perf.</small></div></div>`;
+    return `<div class="pal-item" data-kind="beam" data-type="${k}" title="${t.cm} cm · ${t.slots} perf."><div class="pal-swatch beam" style="height:${t.cm === 15 ? 26 : t.cm === 10 ? 20 : 14}px"></div><div><b>Viga ${t.cm} cm</b><small>${t.slots} perf.</small></div></div>`;
   }).join('');
   document.getElementById('paletteAcc').innerHTML = KIND_ORDER.map(k => {
     const K = KINDS[k];
@@ -2111,7 +2112,7 @@ function renderPropsInner(force) {
         <label class="full">Tipo
           ${it.type === 'termino' || it.type === 'inicio'
             ? `<input value="${esc(t.name)}" disabled title="La viga más alta es de término y la más baja de inicio">`
-            : `<select data-prop="type">${['v7', 'v10'].map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPES[k].name)}</option>`).join('')}</select>`}
+            : `<select data-prop="type">${['v7', 'v10', 'v15'].map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPES[k].name)}</option>`).join('')}</select>`}
         </label>
         <p class="hint full" style="margin:0">El nombre cambia solo: arriba de todas es de término y abajo de todas es de inicio.</p>
         <label>Perforación <input data-prop="pos" type="number" min="${posMin(it.type)}" max="${posMax(it.type)}" step="1" value="${it.pos}"></label>
@@ -2497,10 +2498,10 @@ function accesoriosAuto() {
   const a = largoCm(), bays = Math.max(1, parseInt(S.meta.bays, 10) || 1);
   const rows = new Map();
   const add = (name, n) => rows.set(name, (rows.get(name) || 0) + n * bays);
-  const BEAM = { inicio: 'Viga Inicio 10', v7: 'Viga Intermedia 7', v10: 'Viga Intermedia 10', termino: 'Viga Termino 10' };
+  const BEAM = { inicio: 'Viga Inicio 10', v7: 'Viga Intermedia 7', v10: 'Viga Intermedia 10', v15: 'Viga Intermedia 15', termino: 'Viga Termino 10' };
   // cada viga dibujada (al frente o trasera) cuenta 1; con tarima cuenta 2, porque la tarima se apoya en dos vigas
   for (const rear of [false, true])
-    for (const t of ['inicio', 'v7', 'v10', 'termino'])
+    for (const t of ['inicio', 'v7', 'v10', 'v15', 'termino'])
       for (const b of S.items) if (b.kind === 'beam' && b.type === t && !!b.rear === rear)
         add(`${BEAM[t]}${rear ? ' trasera' : ''} (a=${a})`, b.acc === 'tarima' && !b.rear ? 2 : 1);
   for (const it of S.items) {
