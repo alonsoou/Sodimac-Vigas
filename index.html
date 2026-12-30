@@ -841,8 +841,11 @@ function freeRangeTop(it, from) {
   return null;
 }
 // La viga va en medio de los 3 agujeros de su conector. Su número es la PRIMERA gota (la de arriba):
-// el conector toma pos, pos-1 y pos-2, y la viga queda centrada en pos-1. Dos vigas nunca comparten agujeros.
+// el conector toma pos, pos-1 y pos-2, y la viga va en pos-2 (inicio), pos-1 (intermedias) o pos (término). Dos vigas nunca comparten agujeros.
 function beamRange(type, pos) { return [pos - 2, pos]; }
+// En qué agujero del conector (pos, pos-1, pos-2) se apoya la viga:
+// inicio abajo (hoyito, hoyito, viga), término arriba (viga, hoyito, hoyito), intermedias en medio.
+const beamHole = it => it.type === 'inicio' ? it.pos - 2 : it.type === 'termino' ? it.pos : it.pos - 1;
 // Las vigas delanteras y las traseras solo chocan entre las de su mismo plano
 function canPlaceBeam(type, pos, ignoreId, rear) {
   const [a, b] = beamRange(type, pos);
@@ -1132,7 +1135,7 @@ function beamSVG(it, g, interactive) {
   const C = isForrado(it) ? RACK_COLORS.gris : rc();
   const u = g.u;
   const h = (t.cm / 7) * 0.92 * u;
-  const y = g.slotTop(it.pos - 1) + u / 2 - h / 2;   // centrada en el agujero del medio del conector
+  const y = g.slotTop(beamHole(it)) + u / 2 - h / 2;   // inicio abajo, término arriba, intermedias en medio del conector
   const x1 = g.innerL, x2 = g.innerR, w = x2 - x1;
   const { isSel, isPrev, bad } = stateOf(it);
   const parts = [];
@@ -1301,7 +1304,7 @@ function selectionOverlay(g) {
   if (!it || (drag && drag.removing)) return '';
   if (it.kind === 'beam') {
     const t = TYPES[it.type];
-    const h = (t.cm / 7) * 0.92 * g.u, y = g.slotTop(it.pos - 1) + g.u / 2 - h / 2;
+    const h = (t.cm / 7) * 0.92 * g.u, y = g.slotTop(beamHole(it)) + g.u / 2 - h / 2;
     return `<g data-id="${it.id}"><rect x="${f(g.innerL)}" y="${f(y)}" width="${f(g.innerR - g.innerL)}" height="${f(h)}" fill="transparent"/></g>`
       + (drag ? '' : itemTools(g, g.innerR, y, y + h));
   }
@@ -1318,7 +1321,7 @@ const ICON_LOCK = 'M-3.5 -0.5h7v5h-7z M-2 -0.5v-2a2 2 0 0 1 4 0v2';
 const ICON_UNLOCK = 'M-3.5 -0.5h7v5h-7z M-2 -0.5v-2a2 2 0 0 1 4 0';
 function lockBadge(it, g) {
   let x, y;
-  if (it.kind === 'beam') { const h = (TYPES[it.type].cm / 7) * 0.92 * g.u; x = g.innerL + 8; y = g.slotTop(it.pos - 1) + g.u / 2 - h / 2 + h / 2; }
+  if (it.kind === 'beam') { const h = (TYPES[it.type].cm / 7) * 0.92 * g.u; x = g.innerL + 8; y = g.slotTop(beamHole(it)) + g.u / 2 - h / 2 + h / 2; }
   else { const b = rangeBox(it, g); x = b.x1 + 9; y = b.y1 + 9; }
   return `<g pointer-events="none"><circle cx="${f(x)}" cy="${f(y)}" r="7" fill="#ffffff" stroke="#b26a00" stroke-width="1.2"/>`
     + `<path d="${ICON_LOCK}" transform="translate(${f(x)} ${f(y)}) scale(0.95)" fill="none" stroke="#b26a00" stroke-width="1.2" stroke-linejoin="round"/></g>`;
