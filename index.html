@@ -2086,7 +2086,7 @@ function renderProps(force) {
   renderPropsInner(force);
   const it = sel != null ? byId(sel) : null;
   if (it && it.locked) {
-    propsEl.querySelectorAll('input, select, button').forEach(el => { if (!el.matches('[data-act="lock"], [data-act="dup"]')) el.disabled = true; });
+    propsEl.querySelectorAll('input, select, button').forEach(el => { if (!el.matches('[data-act="lock"], [data-act="dup"], [data-prop="size"]')) el.disabled = true; });   // el candado no impide cambiar el tamaño de la viga
     if (!propsEl.querySelector('.lock-note')) propsEl.querySelector('.sel-title')?.insertAdjacentHTML('afterend', '<p class="lock-note">🔒 Bloqueada</p>');
   }
 }
