@@ -863,7 +863,9 @@ function autoName(list) {
   for (const rear of [false, true]) {
     const bs = list.filter(i => i.kind === 'beam' && !!i.rear === rear).sort((a, b) => b.pos - a.pos);
     bs.forEach((b, i) => {
-      if (!b.mid) b.mid = b.type === 'v7' || b.type === 'v15' ? b.type : 'v10';
+      // tamaño elegido (7, 10 o 15 cm); las de inicio y término de antes eran de 10
+      if (!b.size) b.size = b.type === 'inicio' || b.type === 'termino' ? 10 : TYPES[b.type].cm;
+      b.mid = 'v' + b.size;
       if (rear && b.mid === 'v7') { b.type = 'v7'; return; }   // la viga 7 trasera (forrado) no cambia de tamaño
       if (bs.length === 1) b.type = b.pos > S.N / 2 ? 'termino' : 'inicio';
       else b.type = i === 0 ? 'termino' : i === bs.length - 1 ? 'inicio' : b.mid;
@@ -1130,12 +1132,14 @@ const connectorsSVG = connectorSVG;
 
 // Viga de 7 cm trasera: "Viga 7cm para forrado", siempre gris
 const isForrado = it => it.kind === 'beam' && it.rear && it.type === 'v7';
-const beamName = it => isForrado(it) ? 'Viga 7cm para forrado' : TYPES[it.type].name + (it.rear ? ' (trasera)' : '');
+const beamCm = it => it.size || (it.type === 'inicio' || it.type === 'termino' ? 10 : TYPES[it.type].cm);
+const beamBase = it => it.type === 'inicio' ? `Viga Inicio ${beamCm(it)}` : it.type === 'termino' ? `Viga Término ${beamCm(it)}` : `Viga Intermedia ${beamCm(it)}`;
+const beamName = it => isForrado(it) ? 'Viga 7cm para forrado' : beamBase(it) + (it.rear ? ' (trasera)' : '');
 function beamSVG(it, g, interactive) {
   const t = TYPES[it.type];
   const C = isForrado(it) ? RACK_COLORS.gris : rc();
   const u = g.u;
-  const h = (t.cm / 7) * 0.92 * u;
+  const h = (beamCm(it) / 7) * 0.92 * u;
   const y = g.slotTop(beamHole(it)) + u / 2 - h / 2;   // inicio abajo, término arriba, intermedias en medio del conector
   const x1 = g.innerL, x2 = g.innerR, w = x2 - x1;
   const { isSel, isPrev, bad } = stateOf(it);
@@ -1159,7 +1163,7 @@ function beamSVG(it, g, interactive) {
   // el texto y la etiqueta van fuera del grupo con opacidad: la viga trasera se ve al 50% pero se lee bien
   parts.push('</g>');
   parts.push(`<g${interactive && !isPrev ? ` data-id="${it.id}"` : ''}${isPrev ? ' opacity="0.65"' : ''}>`);
-  const label = isForrado(it) ? 'Viga 7cm para forrado' : it.rear ? 'VIGA TRASERA' : t.label;
+  const label = isForrado(it) ? 'Viga 7cm para forrado' : it.rear ? 'VIGA TRASERA' : it.type === 'inicio' ? `VIGA DE INICIO ${beamCm(it)} cm` : it.type === 'termino' ? `VIGA DE TERMINO ${beamCm(it)} CM` : t.label;
   const fs = Math.max(4, Math.min(h * 0.8, 17, (w * 0.86) / (label.length * 0.62)));
   parts.push(`<text x="${f(x1 + w / 2)}" y="${f(y + h / 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="${f(fs)}" fill="${C.label}">${esc(label)}</text>`);
   if (interactive) {
@@ -1305,7 +1309,7 @@ function selectionOverlay(g) {
   if (!it || (drag && drag.removing)) return '';
   if (it.kind === 'beam') {
     const t = TYPES[it.type];
-    const h = (t.cm / 7) * 0.92 * g.u, y = g.slotTop(beamHole(it)) + g.u / 2 - h / 2;
+    const h = (beamCm(it) / 7) * 0.92 * g.u, y = g.slotTop(beamHole(it)) + g.u / 2 - h / 2;
     return `<g data-id="${it.id}"><rect x="${f(g.innerL)}" y="${f(y)}" width="${f(g.innerR - g.innerL)}" height="${f(h)}" fill="transparent"/></g>`
       + (drag ? '' : itemTools(g, g.innerR, y, y + h));
   }
@@ -1322,7 +1326,7 @@ const ICON_LOCK = 'M-3.5 -0.5h7v5h-7z M-2 -0.5v-2a2 2 0 0 1 4 0v2';
 const ICON_UNLOCK = 'M-3.5 -0.5h7v5h-7z M-2 -0.5v-2a2 2 0 0 1 4 0';
 function lockBadge(it, g) {
   let x, y;
-  if (it.kind === 'beam') { const h = (TYPES[it.type].cm / 7) * 0.92 * g.u; x = g.innerL + 8; y = g.slotTop(beamHole(it)) + g.u / 2 - h / 2 + h / 2; }
+  if (it.kind === 'beam') { const h = (beamCm(it) / 7) * 0.92 * g.u; x = g.innerL + 8; y = g.slotTop(beamHole(it)) + g.u / 2 - h / 2 + h / 2; }
   else { const b = rangeBox(it, g); x = b.x1 + 9; y = b.y1 + 9; }
   return `<g pointer-events="none"><circle cx="${f(x)}" cy="${f(y)}" r="7" fill="#ffffff" stroke="#b26a00" stroke-width="1.2"/>`
     + `<path d="${ICON_LOCK}" transform="translate(${f(x)} ${f(y)}) scale(0.95)" fill="none" stroke="#b26a00" stroke-width="1.2" stroke-linejoin="round"/></g>`;
@@ -2110,9 +2114,7 @@ function renderPropsInner(force) {
       <p class="sel-title"><span>${esc(beamName(it))}</span>${selIcons(it)}</p>
       <div class="fields">
         <label class="full">Tipo
-          ${it.type === 'termino' || it.type === 'inicio'
-            ? `<input value="${esc(t.name)}" disabled title="La viga más alta es de término y la más baja de inicio">`
-            : `<select data-prop="type">${['v7', 'v10', 'v15'].map(k => `<option value="${k}"${k === it.type ? ' selected' : ''}>${esc(TYPES[k].name)}</option>`).join('')}</select>`}
+          <select data-prop="size">${[7, 10, 15].map(c => `<option value="${c}"${c === beamCm(it) ? ' selected' : ''}>${esc(beamBase({ ...it, size: c }))}</option>`).join('')}</select>
         </label>
         <p class="hint full" style="margin:0">El nombre cambia solo: arriba de todas es de término y abajo de todas es de inicio.</p>
         <label>Perforación <input data-prop="pos" type="number" min="${posMin(it.type)}" max="${posMax(it.type)}" step="1" value="${it.pos}"></label>
@@ -2185,10 +2187,11 @@ propsEl.addEventListener('change', e => {
   propBefore = snapshot();
   const raw = e.target.value;
   if (it.kind === 'beam') {
-    if (prop === 'type') {
-      const pos = clamp(it.pos, posMin(raw), posMax(raw));
-      if (!canPlaceBeam(raw, pos, it.id, it.rear)) { flash('Ese tipo no cabe en esa posición.', true); render(true); return; }
-      it.type = raw; it.mid = raw; it.pos = pos;
+    if (prop === 'size') {
+      const cm = +raw, ends = it.type === 'inicio' || it.type === 'termino', tp = ends ? it.type : 'v' + cm;
+      const pos = clamp(it.pos, posMin(tp), posMax(tp));
+      if (!canPlaceBeam(tp, pos, it.id, it.rear)) { flash('Ese tamaño no cabe en esa posición.', true); render(true); return; }
+      it.size = cm; it.mid = 'v' + cm; it.type = tp; it.pos = pos;
     } else if (prop === 'pos') {
       const pos = clamp(Math.round(+raw || 0), posMin(it.type), posMax(it.type));
       if (!canPlaceBeam(it.type, pos, it.id, it.rear)) { flash('Choca con otra viga.', true); render(true); return; }
@@ -2498,12 +2501,13 @@ function accesoriosAuto() {
   const a = largoCm(), bays = Math.max(1, parseInt(S.meta.bays, 10) || 1);
   const rows = new Map();
   const add = (name, n) => rows.set(name, (rows.get(name) || 0) + n * bays);
-  const BEAM = { inicio: 'Viga Inicio 10', v7: 'Viga Intermedia 7', v10: 'Viga Intermedia 10', v15: 'Viga Intermedia 15', termino: 'Viga Termino 10' };
+  const BEAM = { inicio: 'Viga Inicio', v7: 'Viga Intermedia', v10: 'Viga Intermedia', v15: 'Viga Intermedia', termino: 'Viga Termino' };
   // cada viga dibujada (al frente o trasera) cuenta 1; con tarima cuenta 2, porque la tarima se apoya en dos vigas
   for (const rear of [false, true])
     for (const t of ['inicio', 'v7', 'v10', 'v15', 'termino'])
-      for (const b of S.items) if (b.kind === 'beam' && b.type === t && !!b.rear === rear)
-        add(`${BEAM[t]}${rear ? ' trasera' : ''} (a=${a})`, b.acc === 'tarima' && !b.rear ? 2 : 1);
+      for (const cm of [7, 10, 15])
+        for (const b of S.items) if (b.kind === 'beam' && b.type === t && !!b.rear === rear && beamCm(b) === cm)
+          add(`${BEAM[t]} ${cm}${rear ? ' trasera' : ''} (a=${a})`, b.acc === 'tarima' && !b.rear ? 2 : 1);
   for (const it of S.items) {
     if (it.kind === 'beam') continue;
     const sides = KINDS[it.kind] && KINDS[it.kind].sided && it.side === 'B' && !oneCol() ? 2 : 1;
